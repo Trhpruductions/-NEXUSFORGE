@@ -42,6 +42,12 @@ export function OAuthConsent() {
     setError(null);
     try {
       const { data } = await api.post<{ redirect: string }>(`/api/oauth/authorize/${choice === "allow" ? "approve" : "deny"}`, request, { headers: authHeaders(accessToken, csrfToken) });
+      // Only ever leave for a web address: a javascript: address would run on this site with your sign-in.
+      if (!/^https?:\/\//i.test(data.redirect)) {
+        setError("This app's return address isn't allowed.");
+        setBusy(null);
+        return;
+      }
       window.location.assign(data.redirect);
     } catch (err) {
       setError(getApiErrorMessage(err));

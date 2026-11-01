@@ -216,12 +216,16 @@ async function getInviteAvailability(inviteCode: string, currentForgeId?: string
     };
   }
 
-  const existing = await prisma.forge.findUnique({
-    where: { inviteCode: normalizedInviteCode },
-    select: { id: true },
-  });
+  // Custom codes and invite links share one namespace, and a custom code wins when both match
+  // (lib/forge-invites.ts). Without the second lookup anyone could claim another forge's shared invite link as
+  // their own custom code and send everyone who uses that link to their forge. Expired and revoked links count too.
+  const [existing, existingInvite] = await Promise.all([
+    prisma.forge.findUnique({ where: { inviteCode: normalizedInviteCode }, select: { id: true } }),
+    prisma.forgeInvite.findUnique({ where: { code: normalizedInviteCode }, select: { forgeId: true } }),
+  ]);
+  const takenByOtherInvite = Boolean(existingInvite && existingInvite.forgeId !== currentForgeId);
 
-  if (!existing || existing.id === currentForgeId) {
+  if ((!existing || existing.id === currentForgeId) && !takenByOtherInvite) {
     return {
       available: true,
       normalizedInviteCode,

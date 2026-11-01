@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { safePostJson } from "../lib/link-preview.js";
 import { webhookHeaders } from "../lib/webhooks.js";
+import { isSafeRedirectUri, UNSAFE_REDIRECT_MESSAGE } from "../lib/oauth-redirect.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
 
@@ -21,14 +22,16 @@ const updateWebhookSchema = z.object({
   enabled: z.boolean().optional(),
 });
 
+const redirectUriSchema = z.string().url().refine(isSafeRedirectUri, UNSAFE_REDIRECT_MESSAGE);
+
 const createOAuthClientSchema = z.object({
   name: z.string().min(2).max(80),
-  redirectUris: z.array(z.string().url()).max(10).optional(),
+  redirectUris: z.array(redirectUriSchema).max(10).optional(),
 });
 
 const updateOAuthClientSchema = z.object({
   name: z.string().min(2).max(80).optional(),
-  redirectUris: z.array(z.string().url()).max(10).optional(),
+  redirectUris: z.array(redirectUriSchema).max(10).optional(),
   enabled: z.boolean().optional(),
 });
 

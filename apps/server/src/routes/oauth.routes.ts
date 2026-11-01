@@ -6,6 +6,7 @@ import { signAccessToken, sha256, verifyAccessToken, randomToken } from "../lib/
 import { env } from "../config/env.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
+import { isSafeRedirectUri } from "../lib/oauth-redirect.js";
 
 const oauthAuthorizeSchema = z.object({
   response_type: z.literal("code"),
@@ -297,7 +298,8 @@ export async function issueAuthorizationCode(
     } as const;
   }
 
-  if (!client.redirectUris.includes(parsed.data.redirect_uri)) {
+  // Checked here too, not only when an app is saved: an address stored before the rule existed is refused.
+  if (!client.redirectUris.includes(parsed.data.redirect_uri) || !isSafeRedirectUri(parsed.data.redirect_uri)) {
     return {
       status: 400,
       body: { error: "invalid_request", error_description: "Redirect URI is not registered for this client." },
@@ -352,7 +354,7 @@ async function describeRequest(clientId: unknown, redirectUri: unknown) {
     where: { clientId },
     select: { name: true, enabled: true, redirectUris: true, createdAt: true, user: { select: { username: true } } },
   });
-  if (!client || !client.enabled || !client.redirectUris.includes(redirectUri)) return null;
+  if (!client || !client.enabled || !client.redirectUris.includes(redirectUri) || !isSafeRedirectUri(redirectUri)) return null;
   let host = redirectUri;
   try {
     host = new URL(redirectUri).host;
