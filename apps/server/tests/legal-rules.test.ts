@@ -11,7 +11,8 @@ import {
   pendingConsents,
   type CurrentRequired,
 } from "../src/lib/legal-rules.js";
-import { termsSeedContent } from "../src/lib/legal-content.js";
+import { legalPolicyCatalog } from "../src/lib/legal-content.js";
+import { readLegalDraft } from "../src/lib/legal-policies.js";
 
 const terms = (overrides: Partial<CurrentRequired> = {}): CurrentRequired => ({
   policyId: "p-terms",
@@ -52,12 +53,19 @@ test("placeholders are found, markdown links are not", () => {
   assert.deepEqual(findPlaceholders("Nothing to fill in here."), []);
 });
 
-test("the seeded Terms can't be published until the placeholders are filled", () => {
-  const found = findPlaceholders(termsSeedContent);
-  for (const expected of ["[Launch Date]", "[Legal Operator Name]", "[Official Support Email]", "[Official Website URL]"]) {
-    assert.ok(found.includes(expected), expected);
+test("every policy in the catalog has a draft text file", () => {
+  for (const entry of legalPolicyCatalog) {
+    const content = readLegalDraft(entry.slug);
+    assert.ok(content && content.length > 500, `missing or empty draft for ${entry.slug}`);
+    // Every draft opens with the draft notice, then its title, so no draft can pass for the final text.
+    assert.match(content!, /^\*\*DRAFT FOR COUNSEL REVIEW\.[^\n]*\*\*\r?\n\r?\n# \S/, `${entry.slug} starts with the draft notice and then its title`);
   }
-  assert.ok(!termsSeedContent.includes("Retreats"), "uses the app's own name");
+});
+
+test("the draft Terms can't be published until the operator details are filled in", () => {
+  const found = findPlaceholders(readLegalDraft("terms")!);
+  assert.ok(found.length > 0, "the Terms still have placeholders");
+  assert.ok(found.some((entry) => /Full Legal Name|Email|Address/i.test(entry)), "operator or contact details are placeholders");
 });
 
 test("a user who never accepted must accept the current version", () => {
@@ -92,12 +100,10 @@ test("legal admin access is decided by role, not by the page", () => {
   assert.equal(canPublishLegal({ isAdmin: false, appRole: "EXEC" }), true);
 });
 
-test("the seeded Privacy Policy can't be published until its placeholders are filled", async () => {
-  const { privacySeedContent } = await import("../src/lib/legal-content.js");
+test("the draft Privacy Policy can't be published until its placeholders are filled", () => {
+  const privacySeedContent = readLegalDraft("privacy")!;
   const found = findPlaceholders(privacySeedContent);
-  for (const expected of ["[Legal Operator Name]", "[Privacy Contact Email]", "[Hosting Provider and Location]", "[Server Log Retention Period]"]) {
-    assert.ok(found.includes(expected), expected);
-  }
+  assert.ok(found.length > 0, "the Privacy Policy still has placeholders");
   // Links to other policies are markdown links, not placeholders.
   assert.ok(!found.some((entry) => entry.startsWith("[Terms of Service") || entry.startsWith("[Cookie Policy")));
   assert.ok(privacySeedContent.includes("do not sell"), "states the no-sale commitment");

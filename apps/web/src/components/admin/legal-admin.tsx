@@ -141,7 +141,7 @@ function PolicyButton({ policy, active, onClick }: { policy: AdminPolicy; active
   const published = policy.versions.find((version) => version.status === "PUBLISHED");
   const open = policy.versions.find((version) => version.status === "DRAFT" || version.status === "IN_REVIEW");
   return (
-    <button type="button" onClick={onClick} className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition ${active ? "bg-violet-500/15 text-white shadow-[inset_2px_0_0_#a78bfa]" : "text-slate-300 hover:bg-white/[0.04]"}`}>
+    <button type="button" onClick={onClick} aria-current={active ? "true" : undefined} className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition ${active ? "bg-violet-500/15 text-white shadow-[inset_2px_0_0_#a78bfa]" : "text-slate-300 hover:bg-white/[0.04]"}`}>
       <span className="min-w-0 truncate">{policy.title}</span>
       <span className="flex shrink-0 gap-1">
         {published ? <span className="rounded-full bg-emerald-500/15 px-1.5 text-[10px] text-emerald-200">v{published.version}</span> : null}
