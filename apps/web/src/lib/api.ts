@@ -261,10 +261,6 @@ export type PublicForgeInvite = {
   inviteCode: string;
   createdAt: string;
   memberCount: number;
-  inviteViewCount: number;
-  inviteJoinCount: number;
-  inviteLastViewedAt?: string | null;
-  inviteLastJoinedAt?: string | null;
   inviteSource: string;
   owner: {
     username: string;
@@ -1171,7 +1167,10 @@ export async function joinForge(accessToken: string, csrfToken: string, inviteCo
   return response.data;
 }
 
-export async function getPublicForgeInvite(inviteCode: string, source?: string) {
+export async function getPublicForgeInvite(
+  inviteCode: string,
+  source?: string,
+): Promise<{ forge: PublicForgeInvite | null; expired?: boolean }> {
   try {
     const response = await api.get<{ forge: PublicForgeInvite }>(`/api/forges/public/${encodeURIComponent(inviteCode)}`, {
       params: source ? { src: source } : {},
@@ -1181,6 +1180,10 @@ export async function getPublicForgeInvite(inviteCode: string, source?: string) 
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 404) {
       return { forge: null };
+    }
+    // A limited invite that ran out of uses, passed its expiry date or was switched off.
+    if (axios.isAxiosError(error) && error.response?.status === 410) {
+      return { forge: null, expired: true };
     }
 
     throw error;

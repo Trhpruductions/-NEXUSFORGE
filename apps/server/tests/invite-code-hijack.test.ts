@@ -85,8 +85,29 @@ test("an existing forge can't switch its custom code to another forge's invite l
   assert.notEqual(forge?.inviteCode, sharedLink);
 });
 
+test("the public invite page shows a visitor only what they need", async () => {
+  const opened = await call("GET", `/public/${sharedLink}`, null);
+  assert.equal(opened.status, 200);
+  const forge = opened.json?.forge as Record<string, unknown>;
+  assert.equal(forge.name, "Victim forge");
+  assert.equal(typeof forge.memberCount, "number");
+  // A limited link must not reveal the server's permanent code, which works without limits.
+  assert.equal(forge.inviteCode, sharedLink);
+  assert.ok(!JSON.stringify(opened.json).includes(`v${RUN}`.slice(0, 16)));
+  // View and join counts are for the server's members, not anyone holding a link.
+  for (const key of ["inviteViewCount", "inviteJoinCount", "inviteLastViewedAt", "inviteLastJoinedAt", "_count"]) {
+    assert.equal(key in forge, false, `${key} should not be public`);
+  }
+});
+
 test("a revoked or expired link stays reserved for its forge", async () => {
   await prisma.forgeInvite.update({ where: { code: sharedLink }, data: { revokedAt: new Date() } });
   const changed = await call("PATCH", `/${attackerForgeId}/invite`, attacker, { inviteCode: sharedLink });
   assert.equal(changed.status, 409);
+});
+
+test("a revoked link tells visitors it has run out", async () => {
+  const opened = await call("GET", `/public/${sharedLink}`, null);
+  assert.equal(opened.status, 410);
+  assert.equal(opened.json?.forge, undefined);
 });

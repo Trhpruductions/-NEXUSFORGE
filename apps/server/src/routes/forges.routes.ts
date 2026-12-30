@@ -258,7 +258,8 @@ forgesRouter.get("/availability/:inviteCode", async (req, res) => {
 });
 
 forgesRouter.get("/public/:inviteCode", async (req, res) => {
-  const resolved = await resolveInviteCode(normalizeInviteCode(req.params.inviteCode));
+  const requestedCode = normalizeInviteCode(req.params.inviteCode);
+  const resolved = await resolveInviteCode(requestedCode);
   if (!resolved.ok) {
     res.status(resolved.status).json({ error: resolved.status === 410 ? resolved.error : "Invite link not found" });
     return;
@@ -279,10 +280,7 @@ forgesRouter.get("/public/:inviteCode", async (req, res) => {
       icon: true,
       banner: true,
       inviteCode: true,
-      inviteViewCount: true,
-      inviteJoinCount: true,
-      inviteLastViewedAt: true,
-      inviteLastJoinedAt: true,
+      // View and join counts stay private to the server's members (GET /:id/invite-analytics).
       createdAt: true,
       owner: {
         select: {
@@ -329,10 +327,13 @@ forgesRouter.get("/public/:inviteCode", async (req, res) => {
     },
   });
 
+  const { _count, ...publicForge } = forge;
   res.json({
     forge: {
-      ...forge,
-      memberCount: forge._count.members,
+      ...publicForge,
+      // Echo the code that was opened: a limited invite must not reveal the server's permanent code.
+      inviteCode: requestedCode,
+      memberCount: _count.members,
       inviteSource,
     },
   });
