@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { ServerMenuItem } from "@/components/layout/server-menu-model";
+import { returnFocusToOpener } from "@/lib/a11y/menu-keys";
 
 const MENU_WIDTH = 224;
 const ITEM_HEIGHT = 36;
 
 /**
- * The right-click menu on a server in the rail. Keyboard: arrow keys move between items, Escape closes, and the
- * menu closes on any click outside it, on resize and on scroll. Items are plain buttons, so Enter and Space work.
+ * The right-click menu on a server in the rail. Keyboard: arrow keys move between items, Escape or Tab closes and
+ * returns focus to the server, and the menu closes on any click outside it, on resize and on scroll. Items are plain buttons, so Enter and Space work.
  */
 export function ServerContextMenu({
   serverName,
@@ -36,6 +37,9 @@ export function ServerContextMenu({
   }, [onClose]);
 
   useEffect(() => {
+    const menu = ref.current;
+    // The server tile the menu was opened on; focus goes back to it when the menu closes.
+    const opener = document.activeElement as HTMLElement | null;
     ref.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
     const close = () => closeRef.current();
     const onPointerDown = (event: PointerEvent) => {
@@ -53,10 +57,17 @@ export function ServerContextMenu({
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", close);
       window.removeEventListener("scroll", close, true);
+      returnFocusToOpener(menu, opener);
     };
   }, []);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Tab leaves a menu, so close it rather than leave it open behind the focus.
+    if (event.key === "Tab") {
+      event.preventDefault();
+      onClose();
+      return;
+    }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const buttons = Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
     if (buttons.length === 0) return;

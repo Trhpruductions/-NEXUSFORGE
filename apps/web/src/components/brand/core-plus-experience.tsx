@@ -18,28 +18,28 @@ const tierCheckoutMeta = {
     monthly: CORE_PLUS_TIER_PRICING.CORE.monthly,
     yearly: CORE_PLUS_TIER_PRICING.CORE.yearly,
     savings: `${CORE_PLUS_TIER_PRICING.CORE.yearlySavings} yearly`,
-    outcome: "Best for players upgrading identity and access without overspending.",
+    outcome: "Bigger uploads and more servers than Free.",
   },
   PLUS: {
     label: CORE_PLUS_TIER_PRICING.PLUS.label,
     monthly: CORE_PLUS_TIER_PRICING.PLUS.monthly,
     yearly: CORE_PLUS_TIER_PRICING.PLUS.yearly,
     savings: `${CORE_PLUS_TIER_PRICING.PLUS.yearlySavings} yearly`,
-    outcome: "Best value for active squads, daily users, and fast-growing forges.",
+    outcome: "Adds ultra-quality video.",
   },
   ELITE: {
     label: CORE_PLUS_TIER_PRICING.ELITE.label,
     monthly: CORE_PLUS_TIER_PRICING.ELITE.monthly,
     yearly: CORE_PLUS_TIER_PRICING.ELITE.yearly,
     savings: `${CORE_PLUS_TIER_PRICING.ELITE.yearlySavings} yearly`,
-    outcome: "Built for creators turning events and campaigns into real growth.",
+    outcome: "More servers than Plus.",
   },
   INFINITE: {
     label: CORE_PLUS_TIER_PRICING.INFINITE.label,
     monthly: CORE_PLUS_TIER_PRICING.INFINITE.monthly,
     yearly: CORE_PLUS_TIER_PRICING.INFINITE.yearly,
     savings: `${CORE_PLUS_TIER_PRICING.INFINITE.yearlySavings} yearly`,
-    outcome: "Maximum power for premium brands, top leagues, and high-volume ops.",
+    outcome: "The highest upload and server limits.",
   },
 } as const;
 
@@ -64,7 +64,7 @@ const checkoutAssurances = [
 const portalAssurances = [
   "Update payment methods",
   "Switch plans later",
-  "Cancel without losing historical billing visibility",
+  "Cancel your plan; it stays active until the end of the paid period",
 ];
 
 export function CorePlusExperience({ checkoutState, checkoutSessionId }: { checkoutState?: string; checkoutSessionId?: string }) {
@@ -273,6 +273,9 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
           </div>
         </div>
 
+        {billing?.testMode ? (
+          <p className="mt-3 text-xs text-amber-200">Beta note: payments are in test mode during the beta. No real charges are made.</p>
+        ) : null}
         {billingStatusMessage ? (
           <div className="nexus-display-panel mt-4 rounded-[22px] border border-amber-400/40 bg-amber-500/10 p-3 text-xs text-amber-100">
             <p>{billingStatusMessage}</p>
@@ -298,14 +301,12 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
         <div className={`mt-4 inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs ${membershipTone}`}>
           <span className="font-semibold">Membership:</span>
           <span>{user?.premium ? user.premiumTier ?? "CORE" : "NONE"}</span>
-          <span className="text-[11px] opacity-85">Boost {user?.corePlusBoostLevel ?? 0}</span>
-          <span className="text-[11px] opacity-85">Streak {user?.corePlusStreakDays ?? 0}d</span>
         </div>
         {entitlementsQuery.data?.premium.subscription ? (
           <p className="mt-2 text-xs text-slate-300">
             Billing: {entitlementsQuery.data.premium.subscription.interval} · {entitlementsQuery.data.premium.subscription.status}
             {entitlementsQuery.data.premium.subscription.currentPeriodEnd
-              ? ` · renews ${new Date(entitlementsQuery.data.premium.subscription.currentPeriodEnd).toLocaleDateString()}`
+              ? ` · ${entitlementsQuery.data.premium.subscription.cancelAtPeriodEnd ? "ends" : "renews"} ${new Date(entitlementsQuery.data.premium.subscription.currentPeriodEnd).toLocaleDateString()}`
               : ""}
           </p>
         ) : (
@@ -421,6 +422,8 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
               <li>• Tier: {selectedPlan.label}</li>
               <li>• Billing: {billingInterval === "YEARLY" ? "Yearly lock-in" : "Monthly flexibility"}</li>
               <li>• Price: {displayedPrice} {displayedPriceSuffix}</li>
+              <li>• Renews automatically every {billingInterval === "YEARLY" ? "year" : "month"} until you cancel.</li>
+              <li>• To cancel, press Manage billing on this page. Your plan stays active until the end of the period you paid for.</li>
             </ul>
             <div className="mt-3 space-y-2 border-t border-white/10 pt-3 text-xs text-slate-400">
               {checkoutAssurances.map((item) => (

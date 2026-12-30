@@ -107,7 +107,7 @@ export function NotificationsPage() {
         <div className="min-w-0 space-y-3">
           <div className="nf-page-seg flex gap-1 rounded-xl border border-white/5 bg-[#0d1119] p-1">
             {filters.map((entry) => (
-              <button key={entry.id} type="button" data-active={filter === entry.id} onClick={() => setFilter(entry.id)} className={cn("nf-page-tab rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em]", filter === entry.id ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white")}>
+              <button key={entry.id} type="button" data-active={filter === entry.id} aria-current={filter === entry.id ? "true" : undefined} onClick={() => setFilter(entry.id)} className={cn("nf-page-tab rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em]", filter === entry.id ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white")}>
                 {entry.label}
                 {entry.id === "unread" && unread ? <span className={cn("ml-1.5 rounded-full px-1.5 text-[9px]", filter === entry.id ? "bg-slate-950/20" : "nf-badge-count text-white")}>{unread}</span> : null}
               </button>

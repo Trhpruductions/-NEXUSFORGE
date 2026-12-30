@@ -120,7 +120,7 @@ export function ShopHub() {
           )}
         </SectionCard>
 
-        <SectionCard icon={Crown} hue="var(--color-amber-400)" title="Core+ membership" blurb="Bigger uploads, more servers and extra profile perks." href="/pricing" cta="Compare plans">
+        <SectionCard icon={Crown} hue="var(--color-amber-400)" title="Core+ membership" blurb="Bigger uploads, more servers and, from Plus up, ultra-quality video." href="/pricing" cta="Compare plans">
           {shop.plans ? (
             <>
               {!shop.plans.enforced ? (

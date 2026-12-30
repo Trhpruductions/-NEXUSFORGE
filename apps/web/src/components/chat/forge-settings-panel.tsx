@@ -454,6 +454,10 @@ function ChannelAccessFields({
     : [];
   const membersOpen = memberMatches.length > 0 && !memberDismissed;
   const activeMember = Math.min(memberIndex, Math.max(0, memberMatches.length - 1));
+  // Keep the highlighted name on screen when the arrows move past the edge of the scrolling window.
+  useEffect(() => {
+    if (membersOpen) document.getElementById(`${memberListId}-${activeMember}`)?.scrollIntoView({ block: "nearest" });
+  }, [membersOpen, activeMember, memberListId]);
   const addMember = (userId: string) => {
     setDraft((current) => ({ ...current, allowedUserIds: [...current.allowedUserIds, userId] }));
     setMemberQuery("");

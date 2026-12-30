@@ -83,7 +83,9 @@ export function DesktopLaunchModeBadge() {
 
   const mode = useMemo(() => resolveBadgeMode(status), [status]);
 
-  if (!enabled || !isAppRoute) {
+  // The normal case (the desktop app showing nfgcord.com) needs no label: it covered the corner of every page for
+  // everyone. Only the developer's local stack, or a fallback to the hosted site after the local stack failed, says so.
+  if (!enabled || !isAppRoute || mode === "hosted" || mode === "detecting") {
     return null;
   }
 

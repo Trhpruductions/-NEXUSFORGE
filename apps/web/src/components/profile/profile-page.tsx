@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { Award, Clock, Crown, Loader2, Radio, Send, Shield, Sparkles, Star, UserPlus, UserCheck, Users, X, Code2, Handshake, BadgeCheck } from "lucide-react";
+import { Award, Clock, Loader2, Radio, Send, Sparkles, UserPlus, UserCheck, Users, X } from "lucide-react";
 import { LoadingNote } from "@/components/ui/loading-note";
 import {
   applyAvatarPreset,
@@ -29,7 +29,8 @@ import { PostImagePicker, usePostImage } from "@/components/social/post-image-pi
 import { useAuthStore } from "@/store/auth-store";
 import { CoverArt } from "@/components/ui/cover-art";
 import { ProfileBadgeStrip } from "@/components/profile/profile-badge-strip";
-import { badgesFromKeys } from "@/lib/brand-badges";
+import { badgesFromKeys, profileBadgeKeys } from "@/lib/brand-badges";
+import { RichText } from "@/components/chat/rich-text";
 import { safeHref } from "@/lib/safe-href";
 
 type Tab = "posts" | "clips" | "streams" | "achievements" | "friends";
@@ -160,20 +161,6 @@ function ProfileInner() {
     onError: (error) => setNotice(errorText(error)),
   });
 
-  const badges = useMemo(() => {
-    if (!profile) return [];
-    const list: Array<{ label: string; icon: typeof Crown; tone: string }> = [];
-    if (profile.user.ageVerificationLevel === "VERIFIED") list.push({ label: "Verified 18+", icon: BadgeCheck, tone: "text-emerald-300 border-emerald-400/40 bg-emerald-500/10" });
-    if (profile.user.isStaff) list.push({ label: "Staff", icon: Shield, tone: "text-sky-300 border-sky-400/40 bg-sky-500/10" });
-    if (profile.user.isPartner) list.push({ label: "Partner", icon: Handshake, tone: "text-fuchsia-300 border-fuchsia-400/40 bg-fuchsia-500/10" });
-    if (profile.user.isCreator) list.push({ label: "Creator", icon: Sparkles, tone: "text-amber-200 border-amber-400/40 bg-amber-500/10" });
-    if (profile.user.isRep) list.push({ label: "Rep", icon: Star, tone: "text-emerald-300 border-emerald-400/40 bg-emerald-500/10" });
-    if (profile.user.premium) list.push({ label: profile.user.premiumTier === "NONE" ? "Premium" : profile.user.premiumTier, icon: Crown, tone: "text-amber-300 border-amber-400/40 bg-amber-500/10" });
-    const created = new Date(profile.user.createdAt);
-    if (created.getTime() < new Date("2026-09-01").getTime()) list.push({ label: "Founder", icon: Code2, tone: "text-amber-200 border-amber-400/40 bg-amber-500/10" });
-    return list;
-  }, [profile]);
-
   const avatarConfig: AvatarConfig = (profile?.isSelf ? avatarQuery.data?.config : profile?.user.avatarConfig) ?? defaultAvatarConfig;
   // Worn gear comes from the profile summary, so other people's outfits show too.
   const equippedGear = useMemo(
@@ -196,6 +183,17 @@ function ProfileInner() {
     { id: "achievements", label: "Achievements" },
     ...(profile.isSelf ? [{ id: "friends" as Tab, label: "Friends" }] : []),
   ];
+
+  const avatarTile = "nf-ring relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-[#0d1119] bg-[#11151e]";
+  // Spans, not divs: this also sits inside the play-emote button.
+  const avatarFace = person.avatar ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={person.avatar} alt="" className="h-full w-full object-cover" />
+  ) : (
+    <span className="flex h-full w-full items-end justify-center overflow-hidden">
+      <AvatarRenderer config={avatarConfig} size={120} showBackground={false} equipped={equippedGear} className="-mb-16 -mt-2" />
+    </span>
+  );
 
   return (
     <div className="nf-page-enter space-y-4">
@@ -222,25 +220,23 @@ function ProfileInner() {
         </div>
         <div className="relative px-5 pb-5">
           <div className="-mt-12 flex flex-wrap items-end gap-4">
-            <div
-              className={`nf-ring relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-[#0d1119] bg-[#11151e] ${person.profileEmote ? "cursor-pointer" : ""} ${emotePlaying && person.profileEmote ? emoteClass(person.profileEmote.key) : ""}`}
-              title={person.profileEmote ? `Play ${person.profileEmote.name}` : undefined}
-              onClick={() => {
-                if (!person.profileEmote) return;
-                setEmotePlaying(false);
-                window.setTimeout(() => setEmotePlaying(true), 20);
-                window.setTimeout(() => setEmotePlaying(false), 2200);
-              }}
-            >
-              {person.avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={person.avatar} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <div className="flex h-full w-full items-end justify-center overflow-hidden">
-                  <AvatarRenderer config={avatarConfig} size={120} showBackground={false} equipped={equippedGear} className="-mb-16 -mt-2" />
-                </div>
-              )}
-            </div>
+            {person.profileEmote ? (
+              <button
+                type="button"
+                className={`${avatarTile} block cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${emotePlaying ? emoteClass(person.profileEmote.key) : ""}`}
+                title={`Play ${person.profileEmote.name}`}
+                aria-label={`Play ${person.profileEmote.name} emote`}
+                onClick={() => {
+                  setEmotePlaying(false);
+                  window.setTimeout(() => setEmotePlaying(true), 20);
+                  window.setTimeout(() => setEmotePlaying(false), 2200);
+                }}
+              >
+                {avatarFace}
+              </button>
+            ) : (
+              <div className={avatarTile}>{avatarFace}</div>
+            )}
             <div className="min-w-0 flex-1 pb-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="nf-heading nf-title-gradient text-2xl font-bold text-white">{displayName}</h1>
@@ -248,23 +244,16 @@ function ProfileInner() {
               </div>
               <p className="text-sm text-slate-400">@{person.username}</p>
               <ProfileBadgeStrip
-                badges={badgesFromKeys(person.badges)}
+                badges={badgesFromKeys(profileBadgeKeys(person))}
                 containerClassName="mt-2"
-                imageWidth={56}
-                imageHeight={56}
+                imageWidth={28}
+                imageHeight={28}
               />
-              {badges.length || person.profileEmote ? (
+              {person.profileEmote ? (
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {badges.map((badge) => (
-                    <span key={badge.label} className={`nf-page-glow inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${badge.tone}`}>
-                      <badge.icon className="h-3 w-3" /> {badge.label}
-                    </span>
-                  ))}
-                  {person.profileEmote ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200" title="Click the avatar to play">
-                      <Sparkles className="h-3 w-3" /> {person.profileEmote.name}
-                    </span>
-                  ) : null}
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200" title="Click the avatar to play">
+                    <Sparkles className="h-3 w-3" /> {person.profileEmote.name}
+                  </span>
                 </div>
               ) : null}
             </div>
@@ -285,7 +274,7 @@ function ProfileInner() {
               )}
             </div>
           </div>
-          {person.bio ? <p className="mt-3 max-w-2xl text-sm text-slate-300">{person.bio}</p> : null}
+          {person.bio ? <RichText content={person.bio} className="mt-3 max-w-2xl text-slate-300!" /> : null}
           {profile.followsYou && !profile.isSelf ? <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-amber-300">Follows you</p> : null}
           <div className="mt-4 grid max-w-md grid-cols-3 gap-2">
             {[

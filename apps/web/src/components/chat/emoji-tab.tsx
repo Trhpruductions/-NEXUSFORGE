@@ -75,7 +75,7 @@ export function EmojiTab({ forge, setNotice }: { forge: ForgeDetail; setNotice: 
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview} alt="" className="h-12 w-12 rounded-lg bg-black/30 object-contain p-1" />
           ) : (
-            <button type="button" onClick={() => fileInput.current?.click()} disabled={emojis.length >= max} className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-violet-400/40 text-violet-200 transition hover:bg-violet-500/10 disabled:opacity-40 nf-set-lift" title="Choose an image">
+            <button type="button" onClick={() => fileInput.current?.click()} disabled={emojis.length >= max} className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-violet-400/40 text-violet-200 transition hover:bg-violet-500/10 disabled:opacity-40 nf-set-lift" title="Choose an image" aria-label="Choose an image">
               <ImagePlus className="h-5 w-5" />
             </button>
           )}

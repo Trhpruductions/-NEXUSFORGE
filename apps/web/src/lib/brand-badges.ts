@@ -6,7 +6,8 @@ export type BadgeRarity = "common" | "rare" | "epic" | "legendary";
 export type BrandBadge = {
   key: string;
   label: string;
-  src: string;
+  /** The poster artwork shown in the badge's detail view; not every badge has one. */
+  src?: string;
   rarity: BadgeRarity;
   description: string;
 };
@@ -134,6 +135,24 @@ export const profileRoleBadges = {
     rarity: "epic",
     description: "Rep rank.",
   },
+  AGE_VERIFIED: {
+    key: "age-verified",
+    label: "Verified 18+",
+    rarity: "rare",
+    description: "Has been verified as 18 or older.",
+  },
+  PARTNER: {
+    key: "partner",
+    label: "Partner",
+    rarity: "epic",
+    description: "Official partner of Nexus Forge Gaming.",
+  },
+  CREATOR: {
+    key: "creator",
+    label: "Creator",
+    rarity: "rare",
+    description: "Makes content as a creator on Nexus Forge Gaming.",
+  },
 } as const;
 
 export const badgeKeyMap = {
@@ -154,6 +173,9 @@ export const badgeKeyMap = {
   member: profileRoleBadges.MEMBER,
   "verified-member": profileRoleBadges.VERIFIED_MEMBER,
   rep: profileRoleBadges.REP,
+  "age-verified": profileRoleBadges.AGE_VERIFIED,
+  partner: profileRoleBadges.PARTNER,
+  creator: profileRoleBadges.CREATOR,
 } as const;
 
 export type BadgeKey = keyof typeof badgeKeyMap;
@@ -165,6 +187,55 @@ export function resolveBadgeByKey(key: string): BrandBadge | null {
 /** Badges from the keys the API sends with a profile or leaderboard row, in order; unknown keys are skipped. */
 export function badgesFromKeys(keys: readonly string[] | null | undefined): BrandBadge[] {
   return (keys ?? []).map(resolveBadgeByKey).filter((badge): badge is BrandBadge => Boolean(badge));
+}
+
+/** The order badges sit in on a profile: tier, roles, honours, what they do, verification, then membership. */
+const BADGE_ORDER: BadgeKey[] = [
+  "infinite", "elite", "plus", "core",
+  "owner", "admin", "staff", "moderator", "developer",
+  "founder", "legend", "investor", "vip",
+  "partner", "creator", "rep",
+  "age-verified", "verified-member",
+  "beta-user",
+  "member",
+];
+
+/** Accounts created before this day show the Founder badge. */
+const FOUNDER_CUTOFF = Date.parse("2026-09-01");
+
+/**
+ * Every badge a profile shows, as keys in display order: the ones the API lists plus the ones that follow from the
+ * account's own fields.
+ */
+export function profileBadgeKeys(user: {
+  badges?: readonly string[] | null;
+  premium?: boolean;
+  premiumTier?: string | null;
+  isStaff?: boolean;
+  isPartner?: boolean;
+  isCreator?: boolean;
+  isRep?: boolean;
+  ageVerificationLevel?: string;
+  createdAt?: string;
+}): string[] {
+  const keys = new Set<string>(user.badges ?? []);
+  if (user.premium) {
+    const tier = getTierLogoBadge(user.premiumTier as User["premiumTier"]);
+    // Only a named plan earns a plan badge. VIP is a badge staff hand out, so it is never a stand-in for a plan.
+    if (tier) keys.add(tier.key);
+  }
+  if (user.isStaff) keys.add("staff");
+  if (user.isPartner) keys.add("partner");
+  if (user.isCreator) keys.add("creator");
+  if (user.isRep) keys.add("rep");
+  if (user.ageVerificationLevel === "VERIFIED") keys.add("age-verified");
+  if (user.createdAt && Date.parse(user.createdAt) < FOUNDER_CUTOFF) keys.add("founder");
+
+  const rank = (key: string) => {
+    const index = BADGE_ORDER.indexOf(key as BadgeKey);
+    return index < 0 ? BADGE_ORDER.length : index;
+  };
+  return [...keys].sort((a, b) => rank(a) - rank(b));
 }
 
 /** Joins badge lists, keeping the first of each badge. */

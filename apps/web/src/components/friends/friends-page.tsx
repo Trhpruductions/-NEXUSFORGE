@@ -143,7 +143,7 @@ export function FriendsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="nf-page-seg flex gap-1 rounded-xl border border-white/5 bg-[#0d1119] p-1">
               {tabs.map((entry) => (
-                <button key={entry.id} type="button" data-active={tab === entry.id} onClick={() => setTab(entry.id)} className={cn("nf-page-tab rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em]", tab === entry.id ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white")}>
+                <button key={entry.id} type="button" data-active={tab === entry.id} aria-current={tab === entry.id ? "true" : undefined} onClick={() => setTab(entry.id)} className={cn("nf-page-tab rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em]", tab === entry.id ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white")}>
                   {entry.label}
                   {entry.count ? <span className={cn("ml-1.5 rounded-full px-1.5 text-[9px]", tab === entry.id ? "bg-slate-950/20" : entry.id === "pending" ? "nf-badge-count text-white" : "bg-white/10")}>{entry.count}</span> : null}
                 </button>

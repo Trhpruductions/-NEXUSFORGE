@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardE
 import { Bookmark, BookmarkCheck, Check, CornerUpLeft, Flag, Loader2, MessagesSquare, MoreHorizontal, Pencil, Pin, PinOff, SmilePlus, Trash2, X } from "lucide-react";
 import { useSavedMessages } from "@/components/chat/use-saved";
 import { UserCard } from "@/components/social/user-card";
+import { dialogTabTarget } from "@/lib/a11y/menu-keys";
 import type { ForgeMemberEntry, ForgeRole, Message } from "@/lib/api";
 import { topRoleFor } from "@/components/chat/member-list";
 import { plainText } from "@/lib/plain-text";
@@ -434,6 +435,16 @@ const MessageRow = memo(function MessageRow({
     event.preventDefault();
   };
   const onPickerKey = (event: ReactKeyboardEvent) => {
+    if (event.key === "Tab") {
+      // The picker is a pop-up: Tab goes round inside it until Escape or a pick closes it.
+      const popup = picker.current;
+      const target = popup && dialogTabTarget(popup, popup.ownerDocument.activeElement, event.shiftKey);
+      if (target) {
+        event.preventDefault();
+        target.focus();
+      }
+      return;
+    }
     if (event.key !== "Escape") return;
     event.preventDefault();
     actions.closePicker();
@@ -683,7 +694,7 @@ const MessageRow = memo(function MessageRow({
         ) : null}
 
         {pickerOpen ? (
-          <div ref={picker} role="group" aria-label="Pick a reaction" onKeyDown={onPickerKey} className="nf-chat-popover nf-chat-pop absolute right-3 top-6 z-20 flex items-center gap-1 rounded-full border p-1">
+          <div ref={picker} role="dialog" aria-modal="true" aria-label="Pick a reaction" tabIndex={-1} onKeyDown={onPickerKey} className="nf-chat-popover nf-chat-pop absolute right-3 top-6 z-20 flex items-center gap-1 rounded-full border p-1">
             {quickReactions.map((emoji) => (
               <button key={emoji} type="button" aria-label={`React with ${emoji}`} className="nf-chat-emoji h-8 w-8 rounded-full text-lg hover:bg-slate-800" onClick={() => pick(emoji)}>
                 {emoji}

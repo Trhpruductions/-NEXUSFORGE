@@ -93,8 +93,8 @@ export function LegalAdmin() {
               </p>
             </div>
             <div className="flex gap-2">
-              <button type="button" className={tab === "versions" ? primary : btn} onClick={() => setTab("versions")}>Versions</button>
-              <button type="button" className={tab === "audit" ? primary : btn} onClick={() => setTab("audit")}><History className="h-3.5 w-3.5" /> Audit log</button>
+              <button type="button" className={tab === "versions" ? primary : btn} aria-current={tab === "versions" ? "true" : undefined} onClick={() => setTab("versions")}>Versions</button>
+              <button type="button" className={tab === "audit" ? primary : btn} aria-current={tab === "audit" ? "true" : undefined} onClick={() => setTab("audit")}><History className="h-3.5 w-3.5" /> Audit log</button>
               <Link href={`/legal/${policy.slug}`} target="_blank" className={btn}><Eye className="h-3.5 w-3.5" /> Public page</Link>
             </div>
           </div>

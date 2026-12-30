@@ -5,11 +5,12 @@ import { useEffect, useRef } from "react";
 import type { AvatarConfig } from "@/lib/api";
 import type { EquippedCosmetic } from "@/components/avatar/cosmetic-layers";
 import { buildCharacter, LOOKS } from "@/components/avatar/characters-3d";
+import { addGear, material, place, SIZES, type GearRig } from "@/components/avatar/gear-3d";
 
 /**
  * A live 3D version of the avatar, built from three.js primitives (no outside model files).
- * It reads the same settings as the flat avatar and draws owned gear on top. Loaded only on
- * the Avatar Studio page, so the rest of the site doesn't pay for it.
+ * It reads the same settings as the flat avatar and draws owned gear on top. Loaded only when
+ * someone asks for the 3D view, so the rest of the site doesn't pay for it.
  */
 
 type Lib = typeof THREE;
@@ -24,21 +25,7 @@ export function emoteFor(key: string): EmoteName {
   return "bounce";
 }
 
-/** True when this browser can draw WebGL, which the 3D view needs. */
-export function canUseWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-const SIZES = {
-  slim: { torsoW: 0.34, torsoD: 0.22, arm: 0.052, leg: 0.078, hip: 0.3 },
-  athletic: { torsoW: 0.4, torsoD: 0.25, arm: 0.062, leg: 0.09, hip: 0.36 },
-  broad: { torsoW: 0.47, torsoD: 0.29, arm: 0.074, leg: 0.105, hip: 0.42 },
-} as const;
+export { canUseWebGL } from "@/components/avatar/webgl";
 
 const EMOTE_SECONDS: Record<EmoteName, number> = { salute: 1.8, flex: 1.8, drop: 1.5, bounce: 1.3 };
 const NO_GEAR: EquippedCosmetic[] = [];
@@ -60,17 +47,9 @@ type Props = {
   zoomed?: boolean;
   className?: string;
   onUnavailable?: () => void;
+  /** Called once the figure has been built and is about to be drawn. */
+  onReady?: () => void;
 };
-
-function material(T: Lib, color: string, options: Partial<THREE.MeshStandardMaterialParameters> = {}) {
-  return new T.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.05, ...options });
-}
-
-function place<M extends THREE.Object3D>(parent: THREE.Object3D, object: M, x = 0, y = 0, z = 0) {
-  object.position.set(x, y, z);
-  parent.add(object);
-  return object;
-}
 
 /** A head-shaped shell (hair, caps) that sits just outside the skull. */
 function headShell(T: Lib, material: THREE.Material, thetaLength: number) {
@@ -79,7 +58,7 @@ function headShell(T: Lib, material: THREE.Material, thetaLength: number) {
   return shell;
 }
 
-function buildRig(T: Lib, config: AvatarConfig, equipped: EquippedCosmetic[]): Rig {
+export function buildRig(T: Lib, config: AvatarConfig, equipped: EquippedCosmetic[]): Rig {
   // A mockup look is its own model; the layered builder below handles "base".
   if (config.outfit && config.outfit !== "base") {
     const look = buildCharacter(T, config.outfit, { skin: config.skin });
@@ -97,7 +76,6 @@ function buildRig(T: Lib, config: AvatarConfig, equipped: EquippedCosmetic[]): R
   const darkMat = material(T, "#0b1220", { roughness: 0.25, metalness: 0.35 });
   const eyeMat = material(T, config.eyeColor, { emissive: config.eyeColor, emissiveIntensity: 0.4 });
   const silverMat = material(T, "#d1d5db", { roughness: 0.25, metalness: 0.85 });
-  const goldMat = material(T, "#e8b84a", { roughness: 0.3, metalness: 0.7 });
 
   const gear = (key: string) => equipped.find((item) => item.key === key);
   const gearColor = (key: string, fallback: THREE.Material) => {
@@ -111,12 +89,13 @@ function buildRig(T: Lib, config: AvatarConfig, equipped: EquippedCosmetic[]): R
   group.add(body);
 
   // Legs: each leg hangs from a hip pivot with a knee pivot, so the shoe follows the leg.
-  [-1, 1].forEach((side) => {
+  const legs = [-1, 1].map((side) => {
     const hip = place(group, new T.Group(), side * s.torsoW * 0.22, 0.92, 0);
     place(hip, new T.Mesh(new T.CapsuleGeometry(s.leg * 1.12, 0.26, 6, 16), bottomMat), 0, -0.22, 0);
     const knee = place(hip, new T.Group(), 0, -0.42, 0);
-    place(knee, new T.Mesh(new T.CapsuleGeometry(s.leg, 0.26, 6, 16), bottomMat), 0, -0.2, 0);
-    place(knee, new T.Mesh(new T.BoxGeometry(s.leg * 2.3, 0.085, 0.28), shoeMat), 0, -0.46, 0.05);
+    const shin = place(knee, new T.Mesh(new T.CapsuleGeometry(s.leg, 0.26, 6, 16), bottomMat), 0, -0.2, 0);
+    const foot = place(knee, new T.Mesh(new T.BoxGeometry(s.leg * 2.3, 0.085, 0.28), shoeMat), 0, -0.46, 0.05);
+    return { hip, knee, shin, foot };
   });
 
   // Hips, then the shirt (an oversized tee: slightly wider than the body).
@@ -131,16 +110,17 @@ function buildRig(T: Lib, config: AvatarConfig, equipped: EquippedCosmetic[]): R
   shirt.scale.z = (s.torsoD / s.torsoW) * 1.04;
 
   // Arms: pivot at the shoulder, with a short sleeve over the top of the upper arm.
-  const armPivots = [-1, 1].map((side) => {
+  const arms = [-1, 1].map((side) => {
     const shoulder = place(body, new T.Group(), side * (s.torsoW / 2 + s.arm * 0.5), 1.46, 0);
     place(shoulder, new T.Mesh(new T.CapsuleGeometry(s.arm, 0.2, 6, 14), skin), 0, -0.2, 0);
-    place(shoulder, new T.Mesh(new T.CapsuleGeometry(s.arm * 1.22, 0.09, 6, 14), topMat), 0, -0.08, 0);
+    const sleeve = place(shoulder, new T.Mesh(new T.CapsuleGeometry(s.arm * 1.22, 0.09, 6, 14), topMat), 0, -0.08, 0);
     const elbow = place(shoulder, new T.Group(), 0, -0.36, 0);
     elbow.rotation.x = -0.15;
     place(elbow, new T.Mesh(new T.CapsuleGeometry(s.arm * 0.9, 0.2, 6, 14), skin), 0, -0.17, 0);
     place(elbow, new T.Mesh(new T.SphereGeometry(s.arm * 1.15, 16, 12), skin), 0, -0.4, 0);
-    return shoulder;
+    return { shoulder, elbow, sleeve };
   });
+  const armPivots = [arms[0].shoulder, arms[1].shoulder];
 
   // Neck and head.
   place(body, new T.Mesh(new T.CylinderGeometry(0.05, 0.055, 0.12, 16), skin), 0, 1.6, 0);
@@ -181,6 +161,7 @@ function buildRig(T: Lib, config: AvatarConfig, equipped: EquippedCosmetic[]): R
 
   // Hair, by style. Length (0-100) stretches the long and curly styles.
   const len = Math.max(0, Math.min(100, config.hairLength)) / 100;
+  const beforeHair = head.children.length;
   switch (config.hair) {
     case "buzz":
       place(head, headShell(T, hairMat, 1.1), 0, 0.005, 0);
@@ -241,6 +222,8 @@ function buildRig(T: Lib, config: AvatarConfig, equipped: EquippedCosmetic[]): R
       break;
   }
 
+  const hair = head.children.slice(beforeHair) as THREE.Mesh[];
+
   // Accessories and owned gear.
   const shades = () => {
     for (const side of [-1, 1]) place(head, new T.Mesh(new T.BoxGeometry(0.068, 0.034, 0.012), darkMat), side * eyeX, eyeY + 0.01, eyeZ + 0.01);
@@ -252,7 +235,8 @@ function buildRig(T: Lib, config: AvatarConfig, equipped: EquippedCosmetic[]): R
     mic.rotation.x = Math.PI / 4;
   };
 
-  if (config.accessory === "shades" || gear("face-cyber-shades")) shades();
+  // Owned Cyber Shades (gear-3d.ts) replace the plain pair.
+  if (config.accessory === "shades" && !gear("face-cyber-shades")) shades();
   if (config.accessory === "headset" || gear("acc-headset")) headset();
   if (config.accessory === "mask") place(head, new T.Mesh(new T.BoxGeometry(0.19, 0.09, 0.06), accentMat), 0, -0.06, 0.14);
   if (config.accessory === "bandana") {
@@ -266,83 +250,32 @@ function buildRig(T: Lib, config: AvatarConfig, equipped: EquippedCosmetic[]): R
     place(head, new T.Mesh(new T.SphereGeometry(0.147, 32, 16, 0, Math.PI * 2, 0, 0.95), cap), 0, 0.005, 0).scale.set(0.92, 1.08, 0.98);
     place(head, new T.Mesh(new T.BoxGeometry(0.24, 0.012, 0.11), cap), 0, 0.075, 0.15).rotation.x = -0.25;
   }
-  if (gear("head-crown")) {
-    place(head, new T.Mesh(new T.CylinderGeometry(0.152, 0.152, 0.05, 24, 1, true), goldMat), 0, 0.17, 0);
-    for (let i = 0; i < 5; i += 1) {
-      const angle = (i / 5) * Math.PI * 2;
-      place(head, new T.Mesh(new T.ConeGeometry(0.02, 0.06, 8), goldMat), Math.cos(angle) * 0.13, 0.22, Math.sin(angle) * 0.13);
-    }
-  }
   if (gear("acc-chain")) {
     const chain = place(body, new T.Mesh(new T.TorusGeometry(0.105, 0.011, 8, 32), silverMat), 0, 1.5, 0.04);
     chain.rotation.x = Math.PI / 2 - 0.35;
     place(body, new T.Mesh(new T.BoxGeometry(0.03, 0.05, 0.008), silverMat), 0, 1.44, 0.14);
   }
 
-  addSimpleGear(T, equipped, body, head);
+  const anchors: GearRig = {
+    body,
+    head,
+    size: s,
+    skin,
+    shoulders: [arms[0].shoulder, arms[1].shoulder],
+    elbows: [arms[0].elbow, arms[1].elbow],
+    sleeves: [arms[0].sleeve, arms[1].sleeve],
+    hips: [legs[0].hip, legs[1].hip],
+    knees: [legs[0].knee, legs[1].knee],
+    shins: [legs[0].shin, legs[1].shin],
+    feet: [legs[0].foot, legs[1].foot],
+    hair,
+  };
+  addGear(T, equipped, anchors);
 
   // Start the arms in a relaxed pose.
   armPivots[0].rotation.z = 0.09;
   armPivots[1].rotation.z = -0.09;
   return { group, body, head, armL: armPivots[0], armR: armPivots[1] };
-}
-
-/** Items with their own model in buildRig, so addSimpleGear leaves them alone. */
-const MODELLED_GEAR = new Set(["head-snapback", "head-crown", "face-cyber-shades", "acc-headset", "acc-chain"]);
-
-/** A simple shape in the item's colour for every other worn head, face, back and accessory item. */
-function addSimpleGear(T: Lib, equipped: EquippedCosmetic[], body: THREE.Group, head: THREE.Group) {
-  for (const item of equipped) {
-    if (MODELLED_GEAR.has(item.key)) continue;
-    const mat = material(T, item.color ?? "#64748b", { roughness: 0.5, side: T.DoubleSide });
-    const trim = material(T, item.metadata?.accent ?? item.color ?? "#2ea4ff", { emissive: item.metadata?.accent ?? "#000000", emissiveIntensity: 0.3 });
-    if (item.slot === "HEAD") {
-      if (item.key === "head-drake-horns") {
-        for (const side of [-1, 1]) place(head, new T.Mesh(new T.ConeGeometry(0.035, 0.18, 10), mat), side * 0.11, 0.18, 0).rotation.z = side * -0.6;
-      } else if (item.key === "head-rogue-mask") {
-        // A band across the eyes with two lit slits, as on its store art (not a cap).
-        place(head, new T.Mesh(new T.BoxGeometry(0.2, 0.06, 0.03), mat), 0, 0.02, 0.135);
-        for (const side of [-1, 1]) place(head, new T.Mesh(new T.BoxGeometry(0.036, 0.014, 0.006), trim), side * 0.045, 0.02, 0.152);
-      } else if (item.key === "head-starweaver-hat") {
-        place(head, new T.Mesh(new T.ConeGeometry(0.13, 0.3, 24), mat), 0, 0.25, 0);
-        place(head, new T.Mesh(new T.CylinderGeometry(0.23, 0.23, 0.014, 32), trim), 0, 0.1, 0);
-      } else {
-        place(head, new T.Mesh(new T.SphereGeometry(0.155, 32, 16, 0, Math.PI * 2, 0, 1.15), mat), 0, 0.01, 0);
-        place(head, new T.Mesh(new T.TorusGeometry(0.142, 0.012, 8, 40), trim), 0, 0.075, 0).rotation.x = Math.PI / 2;
-      }
-    } else if (item.slot === "FACE" && item.key === "face-war-paint") {
-      // Two thin stripes on each cheek, not a bar over the eyes.
-      for (const side of [-1, 1]) {
-        for (const row of [0, 1]) {
-          place(head, new T.Mesh(new T.BoxGeometry(0.05, 0.01, 0.004), trim), side * 0.068, -0.012 - row * 0.022, 0.146).rotation.z = side * 0.18;
-        }
-      }
-    } else if (item.slot === "FACE") {
-      const low = item.key === "face-filter-mask";
-      place(head, new T.Mesh(new T.BoxGeometry(0.19, low ? 0.08 : 0.04, 0.02), mat), 0, low ? -0.06 : 0.02, 0.14);
-    } else if (item.slot === "BACK") {
-      if (item.key.includes("cape")) {
-        place(body, new T.Mesh(new T.PlaneGeometry(0.46, 0.85), mat), 0, 1.05, -0.2).rotation.x = 0.12;
-      } else if (item.key.includes("wings")) {
-        for (const side of [-1, 1]) place(body, new T.Mesh(new T.ConeGeometry(0.09, 0.55, 3), mat), side * 0.34, 1.42, -0.18).rotation.z = side * -1.1;
-      } else {
-        place(body, new T.Mesh(new T.BoxGeometry(0.28, 0.4, 0.1), mat), 0, 1.25, -0.2);
-        place(body, new T.Mesh(new T.BoxGeometry(0.2, 0.02, 0.11), trim), 0, 1.3, -0.2);
-      }
-    } else if (item.slot === "ACCESSORY") {
-      if (item.key === "acc-orbit-drone") {
-        place(body, new T.Mesh(new T.SphereGeometry(0.06, 16, 12), mat), 0.42, 1.68, 0.05);
-        place(body, new T.Mesh(new T.SphereGeometry(0.022, 12, 10), trim), 0.42, 1.68, 0.11);
-      } else if (item.key === "acc-signal-scarf") {
-        place(body, new T.Mesh(new T.TorusGeometry(0.085, 0.035, 10, 32), mat), 0, 1.56, 0).rotation.x = Math.PI / 2;
-        place(body, new T.Mesh(new T.BoxGeometry(0.07, 0.24, 0.02), mat), 0.04, 1.42, 0.15);
-      } else {
-        for (const side of item.key === "acc-pulse-watch" ? [-1] : [-1, 1]) {
-          place(body, new T.Mesh(new T.CylinderGeometry(0.066, 0.066, 0.05, 16, 1, true), trim), side * 0.27, 0.83, 0);
-        }
-      }
-    }
-  }
 }
 
 function disposeGroup(group: THREE.Object3D) {
@@ -392,9 +325,9 @@ function applyEmote(rig: Rig, name: EmoteName, e: number) {
   }
 }
 
-export function Avatar3D({ config, equipped = NO_GEAR, emote = null, flipped = false, zoomed = false, className = "", onUnavailable }: Props) {
+export function Avatar3D({ config, equipped = NO_GEAR, emote = null, flipped = false, zoomed = false, className = "", onUnavailable, onReady }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const live = useRef({ config, equipped, emoteName: null as EmoteName | null, emoteAt: 0, flipped, zoomed, unavailable: onUnavailable });
+  const live = useRef({ config, equipped, emoteName: null as EmoteName | null, emoteAt: 0, flipped, zoomed, unavailable: onUnavailable, ready: onReady });
   const rebuildRef = useRef<(() => void) | null>(null);
   const drag = useRef<{ x: number; yaw: number } | null>(null);
   const dragYaw = useRef(0);
@@ -408,7 +341,8 @@ export function Avatar3D({ config, equipped = NO_GEAR, emote = null, flipped = f
 
   useEffect(() => {
     live.current.unavailable = onUnavailable;
-  }, [onUnavailable]);
+    live.current.ready = onReady;
+  }, [onUnavailable, onReady]);
 
   useEffect(() => {
     live.current.emoteName = emote ? emoteFor(emote) : null;
@@ -454,7 +388,7 @@ export function Avatar3D({ config, equipped = NO_GEAR, emote = null, flipped = f
 
       const scene = new T.Scene();
       const camera = new T.PerspectiveCamera(28, 1, 0.1, 50);
-      camera.position.set(0, 0.95, 4.5);
+      camera.position.set(0, 0.95, 4.75);
       camera.lookAt(0, 0.95, 0);
 
       scene.add(new T.HemisphereLight(0xdbeafe, 0x0b1220, 1.1));
@@ -489,6 +423,7 @@ export function Avatar3D({ config, equipped = NO_GEAR, emote = null, flipped = f
       };
       rebuild();
       rebuildRef.current = rebuild;
+      live.current.ready?.();
 
       const resize = () => {
         const width = mount.clientWidth || 300;
@@ -530,13 +465,13 @@ export function Avatar3D({ config, equipped = NO_GEAR, emote = null, flipped = f
 
         // Turning: the Rotate button flips the figure; dragging turns it freely.
         const target = (cur.flipped ? Math.PI : 0) + dragYaw.current;
-        yaw += (target - yaw) * 0.12;
+        yaw += (target - yaw) * (motion ? 0.12 : 1);
         current.group.rotation.y = yaw;
 
         // Zoom in on the head when asked.
         const goal = cur.zoomed ? 1 : 0;
         zoom += (goal - zoom) * 0.1;
-        camera.position.set(0, 0.95 + 0.5 * zoom, 4.5 - 2.4 * zoom);
+        camera.position.set(0, 0.95 + 0.5 * zoom, 4.75 - 2.65 * zoom);
         camera.lookAt(0, 0.95 + 0.5 * zoom, 0);
 
         renderer.render(scene, camera);
@@ -550,6 +485,8 @@ export function Avatar3D({ config, equipped = NO_GEAR, emote = null, flipped = f
         rebuildRef.current = null;
         if (rig) disposeGroup(rig.group);
         renderer.dispose();
+        // Hand the graphics context back now; browsers only allow a few at once.
+        renderer.forceContextLoss();
         canvas.remove();
       };
     })();
@@ -566,7 +503,7 @@ export function Avatar3D({ config, equipped = NO_GEAR, emote = null, flipped = f
       ref={mountRef}
       role="img"
       aria-label="Your avatar in 3D. Drag to turn it."
-      className={`relative touch-none select-none ${className}`}
+      className={`relative touch-pan-y select-none ${className}`}
       onPointerDown={(event) => {
         drag.current = { x: event.clientX, yaw: dragYaw.current };
         event.currentTarget.setPointerCapture?.(event.pointerId);

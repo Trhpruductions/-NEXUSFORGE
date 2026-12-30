@@ -1,0 +1,35 @@
+/*
+ * Profile badges (components/profile/profile-badge-strip.tsx). The emblems carry their own shape and colour; this
+ * only adds a faint glow by rarity. The hover lift comes from .nf-page-badge in pages.css.
+ */
+
+.nf-badge svg, .nf-badge-hero svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55)); }
+.nf-badge[data-rarity="rare"] svg, .nf-badge-hero[data-rarity="rare"] svg { filter: drop-shadow(0 0 2px rgba(70, 180, 255, 0.55)); }
+.nf-badge[data-rarity="epic"] svg, .nf-badge-hero[data-rarity="epic"] svg { filter: drop-shadow(0 0 3px rgba(178, 102, 255, 0.65)); }
+.nf-badge[data-rarity="legendary"] svg, .nf-badge-hero[data-rarity="legendary"] svg { filter: drop-shadow(0 0 3px rgba(255, 196, 64, 0.7)); }
+
+.nf-badge:focus-visible { outline: 2px solid var(--color-amber-300); outline-offset: 1px; }
+
+/* A slow shine on legendary badges, only with full animation. */
+.nf-badge[data-rarity="legendary"] svg { animation: nf-badge-shine 4.5s ease-in-out infinite; }
+@keyframes nf-badge-shine {
+  0%, 70%, 100% { filter: drop-shadow(0 0 3px rgba(255, 196, 64, 0.7)) brightness(1); }
+  82% { filter: drop-shadow(0 0 5px rgba(255, 214, 110, 0.9)) brightness(1.25); }
+}
+
+html[data-motion="reduce"] .nf-badge svg,
+[data-animation="off"] .nf-badge svg,
+[data-animation="subtle"] .nf-badge svg { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .nf-badge svg { animation: none !important; }
+}
+
+[data-effects="off"] .nf-badge svg,
+[data-effects="off"] .nf-badge-hero svg { filter: none !important; animation: none !important; }
+
+/* Windows forced colours: keep each badge, the tooltip and the focus ring visibly outlined. */
+@media (forced-colors: active) {
+  .nf-badge { outline: 1px solid ButtonText; }
+  .nf-badge:focus-visible { outline: 3px solid Highlight; }
+  .nf-badge-tip { border-color: CanvasText; }
+}

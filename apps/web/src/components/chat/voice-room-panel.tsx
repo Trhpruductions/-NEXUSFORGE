@@ -26,6 +26,7 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
+import { useMenuFocus } from "@/lib/a11y/use-menu-focus";
 import { getSocket } from "@/lib/socket";
 import { useAuthStore } from "@/store/auth-store";
 import { isSpeaking, levelKeyFor, useVoiceStore } from "@/store/voice-store";
@@ -108,6 +109,8 @@ const ParticipantTile = memo(function ParticipantTile({
   action?: ReactNode;
 }) {
   const [volumeOpen, setVolumeOpen] = useState(false);
+  // Keyboard for the volume pop-up: focus moves to the slider, Escape closes it and returns to the speaker button.
+  const { menuRef: volumeMenuRef, triggerRef: volumeTriggerRef, onKeyDown: volumeKeyDown } = useMenuFocus({ open: volumeOpen, onClose: () => setVolumeOpen(false) });
   const levelKey = levelKeyFor(participant.userId, participant.self);
   const speaking = useVoiceStore((state) => isSpeaking(state.levels[levelKey] ?? 0, participant.muted));
   const connecting = participant.state === "new" || participant.state === "connecting" || participant.state === "self-connecting";
@@ -168,6 +171,8 @@ const ParticipantTile = memo(function ParticipantTile({
           {action}
           {onVolume ? (
             <button
+              ref={volumeTriggerRef}
+              onKeyDown={volumeKeyDown}
               type="button"
               onClick={() => setVolumeOpen((open) => !open)}
               aria-expanded={volumeOpen}
@@ -181,7 +186,7 @@ const ParticipantTile = memo(function ParticipantTile({
         </span>
       </div>
       {volumeOpen && onVolume ? (
-        <div className="nf-chat-popover nf-chat-pop absolute inset-x-2 bottom-11 z-[2] rounded-lg border p-2 text-[11px] text-slate-200">
+        <div ref={volumeMenuRef} onKeyDown={volumeKeyDown} role="dialog" aria-modal="true" aria-label={`Volume for ${participant.name}`} tabIndex={-1} className="nf-chat-popover nf-chat-pop absolute inset-x-2 bottom-11 z-[2] rounded-lg border p-2 text-[11px] text-slate-200">
           <label className="flex items-center gap-2">
             <span className="shrink-0">Volume</span>
             <input type="range" min={0} max={100} step={5} value={Math.round(volume * 100)} onChange={(event) => onVolume(participant.userId, Number(event.target.value) / 100)} className="w-full accent-amber-400" aria-label={`Volume for ${participant.name}`} />

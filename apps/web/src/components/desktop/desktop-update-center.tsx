@@ -143,7 +143,7 @@ export function DesktopUpdateCenter() {
       <section className={cn(panel, "space-y-2")} aria-label="Update center">
         <h2 className="text-base font-semibold text-white">Updates</h2>
         <p className="text-sm text-slate-300">
-          Updates are delivered through the Windows desktop app. Install it below, and it will keep itself up to date after that.
+          Updates are delivered through the Windows desktop app. Install it below. After that it downloads updates on its own and installs them when you restart or quit the app.
         </p>
         <p className="text-xs text-slate-500">
           Want to see what has changed? <Link href="/app/updates" className="text-amber-300 hover:text-amber-200">Read what&apos;s new</Link>.

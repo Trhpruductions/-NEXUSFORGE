@@ -48,7 +48,7 @@ export function DownloadsPage() {
                 <p className="mt-2 flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Checking latest version...</p>
               ) : manifest ? (
                 <>
-                  <p className="mt-2 text-sm text-slate-300">Version {manifest.version} for Windows 10 and 11. Installs in a few clicks and updates itself.</p>
+                  <p className="mt-2 text-sm text-slate-300">Version {manifest.version} for Windows 10 and 11. Installs in a few clicks. It downloads new versions on its own and installs them when you restart or quit the app.</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <a href={manifest.downloadUrl} className={goldBtn}><Download className="h-4 w-4" /> Download for Windows</a>
                   </div>

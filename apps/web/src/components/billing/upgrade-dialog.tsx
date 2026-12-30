@@ -2,7 +2,9 @@
 
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { Sparkles, X } from "lucide-react";
+import { getBillingReadiness } from "@/lib/api";
 import { usePaywallStore } from "@/store/paywall-store";
 import { useDialogFocus } from "@/lib/use-dialog-focus";
 
@@ -14,6 +16,7 @@ export function UpgradeDialog() {
   const { prompt, close } = usePaywallStore();
 
   const dialog = useDialogFocus({ open: Boolean(prompt), onClose: close, labelledBy: "upgrade-title" });
+  const billingStatus = useQuery({ queryKey: ["billing-readiness"], queryFn: getBillingReadiness, enabled: Boolean(prompt), staleTime: 30_000, retry: false });
 
   if (!prompt || typeof document === "undefined") return null;
 
@@ -26,6 +29,10 @@ export function UpgradeDialog() {
           <span className="nf-tile flex h-11 w-11 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/10 text-amber-200"><Sparkles className="h-5 w-5" /></span>
           <h2 id="upgrade-title" className="mt-3 nf-title-gradient text-lg font-bold text-white">Upgrade to Core+ {prompt.requiredTierLabel}</h2>
           <p className="mt-1 text-sm text-slate-300">{prompt.message}</p>
+          <p className="mt-2 text-xs text-slate-400">Paid plans renew automatically until you cancel.</p>
+          {billingStatus.data?.billing.testMode ? (
+            <p className="mt-1 text-xs text-amber-200">Payments are in test mode during the beta. No real charges are made.</p>
+          ) : null}
         </div>
         <div className="flex gap-2 border-t border-white/5 px-5 py-4">
           <Link href="/pricing" onClick={close} className="flex-1 rounded-lg px-3 py-2 text-center text-xs font-bold text-slate-950 nf-btn-primary">See plans</Link>

@@ -42,6 +42,17 @@ export function isShown(element: Element): boolean {
   return typeof element.getClientRects === "function" ? element.getClientRects().length > 0 : true;
 }
 
+/**
+ * A menu opened without a button of its own (a right-click menu) remembers what had focus. When it goes away and
+ * focus went with it (now on the page itself), or is still inside it, focus goes back there.
+ */
+export function returnFocusToOpener(menu: HTMLElement | null, opener: HTMLElement | null): void {
+  if (!opener || !opener.isConnected) return;
+  const doc = opener.ownerDocument;
+  const active = doc.activeElement;
+  if (!active || active === doc.body || menu?.contains(active)) opener.focus();
+}
+
 /** For a popup that is a dialog: where Tab goes to stay inside it, or null to leave the browser to it (also for plain menus). */
 export function dialogTabTarget(popup: HTMLElement, active: Element | null, backwards: boolean): HTMLElement | null {
   if (popup.getAttribute("role") !== "dialog") return null;

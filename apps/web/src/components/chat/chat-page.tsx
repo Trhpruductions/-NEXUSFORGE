@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -712,6 +712,12 @@ function ChatInner() {
   const { menuRef: stickerMenuRef, triggerRef: stickerMenuTriggerRef, onKeyDown: stickerMenuKeyDown } = useMenuFocus({ open: stickerPickerOpen, onClose: () => setStickerPickerOpen(false) });
   const { menuRef: dmEmojiMenuRef, triggerRef: dmEmojiMenuTriggerRef, onKeyDown: dmEmojiMenuKeyDown } = useMenuFocus({ open: dmEmojiOpen, onClose: () => setDmEmojiOpen(false) });
   const { menuRef: pinsMenuRef, triggerRef: pinsMenuTriggerRef, onKeyDown: pinsMenuKeyDown } = useMenuFocus({ open: pinsOpen, onClose: () => setPinsOpen(false) });
+  // The member list laid over the chat on a narrow window: focus moves in, Escape closes it and returns to its button.
+  const { menuRef: membersMenuRef, triggerRef: membersTriggerRef, onKeyDown: membersKeyDown } = useMenuFocus<HTMLElement>({ open: membersOverlay, onClose: () => setMembersOverlay(false) });
+  // React also sends us keys from pop-ups the list opens elsewhere in the page (a profile card); those are theirs.
+  const onMembersKey = (event: ReactKeyboardEvent) => {
+    if (event.currentTarget.contains(event.target as Node)) membersKeyDown(event);
+  };
   const sendSticker = async (sticker: { id: string; name: string; imageUrl: string }) => {
     if (!channelId) return;
     setStickerPickerOpen(false);
@@ -928,6 +934,8 @@ function ChatInner() {
             else if (layout.rightAutoHidden) setMembersOverlay((open) => !open);
             else toggleSidebar("right");
           }}
+          ref={membersTriggerRef}
+          onKeyDown={onMembersKey}
           className={cn(iconBtn, (layout.right > 0 || membersOverlay || membersPopout) && "text-amber-200")}
           title={membersPopout ? "Members (open in its own window)" : layout.right ? "Hide members" : "Show members"}
           // A toggle: the name stays the same and aria-pressed says whether the list is showing.
@@ -1352,7 +1360,7 @@ function ChatInner() {
                       role="combobox"
                       aria-autocomplete="list"
                       aria-expanded={suggestOpen}
-                      aria-controls="composer-suggestions"
+                      aria-controls={suggestOpen ? "composer-suggestions" : undefined}
                       aria-activedescendant={suggestOpen ? `composer-option-${activeSuggestion}` : undefined}
                       className="nf-composer-input h-8 min-w-0 flex-1 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500"
                     />
@@ -1404,6 +1412,8 @@ function ChatInner() {
             />
           ) : null}
           <aside
+            ref={membersMenuRef}
+            onKeyDown={onMembersKey}
             style={{ width: layout.right > 0 ? membersWidth : LAYOUT_LIMITS.right.default }}
             aria-label="Members"
             className={cn(

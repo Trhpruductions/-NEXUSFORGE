@@ -126,7 +126,7 @@ export function DiscoverPage() {
 
       <div className="flex flex-wrap gap-1.5">
         {(data?.categories ?? ["all", "gaming", "creators", "esports", "social", "new"]).map((entry) => (
-          <button key={entry} type="button" data-active={category === entry} onClick={() => setCategory(entry)} className={`nf-page-tab rounded-full px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] ${category === entry ? "bg-amber-400 text-slate-950" : "border border-white/10 text-slate-300 hover:border-amber-400/50"}`}>
+          <button key={entry} type="button" data-active={category === entry} aria-current={category === entry ? "true" : undefined} onClick={() => setCategory(entry)} className={`nf-page-tab rounded-full px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] ${category === entry ? "bg-amber-400 text-slate-950" : "border border-white/10 text-slate-300 hover:border-amber-400/50"}`}>
             {entry}
           </button>
         ))}

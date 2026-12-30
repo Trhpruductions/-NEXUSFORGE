@@ -184,7 +184,7 @@ export function WardrobePage({ mode }: { mode: "wardrobe" | "store" }) {
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex gap-1 rounded-xl border border-white/5 bg-[#0d1119] p-1 nf-store-tabs">
               {filters.map((entry) => (
-                <button key={entry.id} type="button" onClick={() => setFilter(entry.id)} className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition ${filter === entry.id ? "nf-set-tabon" : "text-slate-400 hover:text-white nf-store-tab"}`}>
+                <button key={entry.id} type="button" aria-current={filter === entry.id ? "true" : undefined} onClick={() => setFilter(entry.id)} className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition ${filter === entry.id ? "nf-set-tabon" : "text-slate-400 hover:text-white nf-store-tab"}`}>
                   {entry.label}
                 </button>
               ))}

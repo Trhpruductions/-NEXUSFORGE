@@ -188,7 +188,8 @@ export function QuickSwitcher({
             aria-activedescendant={results[active] ? `qs-${results[active].id}` : undefined}
             aria-controls="quick-switcher-list"
             role="combobox"
-            aria-expanded="true"
+            aria-expanded={results.length > 0}
+            aria-autocomplete="list"
             className="h-14 w-full bg-transparent text-base text-white outline-none placeholder:text-slate-500"
           />
           <kbd className="nf-kbd hidden rounded px-1.5 text-[10px] text-slate-500 sm:block">Esc</kbd>
@@ -212,7 +213,7 @@ export function QuickSwitcher({
               </button>
             </li>
           ))}
-          {!results.length ? <li className="px-3 py-6 text-center text-sm text-slate-500">Nothing matches “{query}”.</li> : null}
+          {!results.length ? <li role="presentation" className="px-3 py-6 text-center text-sm text-slate-500">Nothing matches “{query}”.</li> : null}
         </ul>
         <p className="border-t border-white/[0.06] px-4 py-2 text-[11px] text-slate-500">
           Tip: start with <span className="text-sky-300">#</span> for channels or <span className="text-pink-300">@</span> for conversations. ↑↓ to move, Enter to open.

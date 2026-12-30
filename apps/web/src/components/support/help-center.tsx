@@ -25,8 +25,8 @@ const topics: Topic[] = [
     title: "Account and sign-in",
     icon: UserRound,
     articles: [
-      { q: "I forgot my password", a: "Go to Forgot password and enter your account email: we send a reset link that works for 30 minutes. If you've verified a phone number and texts are switched on, you can get a 6-digit code by text instead. Resetting your password signs you out on every device.", links: [["Forgot password", "/forgot-password"]] },
-      { q: "Can I sign in with my phone number?", a: "Yes, once the number is verified in Settings → Account protection. Enter it in the Email or phone number box with your password." },
+      { q: "I forgot my password", a: "Go to Forgot password and enter your account email: we send a reset link that works for 30 minutes. Resetting your password signs you out on every device.", links: [["Forgot password", "/forgot-password"]] },
+      { q: "Can I sign in with my phone number?", a: "Only if a phone number is already verified on your account: enter it with your password. Verifying a new number needs text messages, which aren't switched on right now, so sign in with your email." },
       { q: "How do I change my username?", a: "Settings → Account → Username, then press Change. Usernames are 3 to 32 letters, numbers or underscores, and you can change yours once a day." },
       { q: "How do I change my email?", a: "Settings → Account → Email. You'll be asked for your current password, and for a confirmation code if two-factor is on. The old address gets an email about the change, and the new one needs verifying." },
       { q: "Someone got into my account. What do I do?", a: "Reset your password right away from Forgot password (that signs out every device), then turn on two-factor in Settings → Account protection and check your email and phone are still yours. If you can't get back in, send a problem report with your username and we'll help.", links: [["Forgot password", "/forgot-password"], ["Report a problem", "#report"]] },
@@ -38,8 +38,8 @@ const topics: Topic[] = [
     title: "Verification and two-factor",
     icon: KeyRound,
     articles: [
-      { q: "How do I verify my email or phone?", a: "Settings → Account protection. For email, press Send code. For a phone (only when text messages are switched on), enter your number and press Text me a code (you'll be asked for your password). Enter the 6-digit code you receive. Codes last 10 minutes and you get 5 tries." },
-      { q: "How do I turn on two-factor sign-in?", a: "Settings → Account protection → Turn on two-factor. With a verified email, sign-ins will need a code sent to your email (and phone, if verified). For the strongest option, set up an authenticator app: scan the QR code, enter the app's code, and save the recovery codes somewhere safe." },
+      { q: "How do I verify my email or phone?", a: "Settings → Account protection. For email, press Send code, then enter the 6-digit code you receive. Phone numbers can't be verified right now because text messages aren't switched on. Codes last 10 minutes and you get 5 tries." },
+      { q: "How do I turn on two-factor sign-in?", a: "Settings → Account protection → Turn on two-factor. With a verified email, sign-ins will need a code sent to your email. For the strongest option, set up an authenticator app: scan the QR code, enter the app's code, and save the recovery codes somewhere safe." },
       { q: "I lost my authenticator app", a: "Sign in with one of the recovery codes you saved when you set it up (each works once). Then turn the authenticator off and on again in Settings to get a fresh set. If you have no recovery codes, send a problem report from the email on the account." },
       { q: "Why do I keep getting 'please wait' when requesting a code?", a: "You can request a new code every 45 seconds. Check your spam folder first; the previous code is still valid for 10 minutes." },
       { q: "What is ID verification?", a: "Some communities require members to prove they're adults. In Settings → Age verification you confirm your date of birth and can upload a government ID (and optional selfie) for staff review. Only staff reviewers can see the documents, and you can delete a pending submission at any time." },
@@ -87,7 +87,7 @@ const topics: Topic[] = [
     icon: CreditCard,
     articles: [
       { q: "What do I get with Core+?", a: "Bigger uploads, more servers you can join and, from Plus up, ultra-quality video. Everything else, including HD video, banners and animated avatars, is already free. The Pricing page shows exactly what each plan unlocks.", links: [["Pricing", "/pricing"]] },
-      { q: "How do I pay, and how do I cancel?", a: "Payments go through Stripe by card; you're sent to Stripe's secure checkout and back. Paid plans renew automatically until you cancel. To cancel, open Settings → Billing & Subscriptions, press Manage plan, then Manage billing, which opens Stripe's billing portal. Your plan stays active until the end of the period you paid for." },
+      { q: "How do I pay, and how do I cancel?", a: "Payments go through Stripe by card; you're sent to Stripe's secure checkout and back. While payments are in test mode during the beta, no real card is charged, and the Pricing page says so. Paid plans renew automatically until you cancel. To cancel, open Settings → Billing & Subscriptions, press Manage plan, then Manage billing, which opens Stripe's billing portal. Your plan stays active until the end of the period you paid for." },
       { q: "I paid but my plan didn't switch on", a: "Give it a minute and refresh the Core+ page. If it still shows Free, send a problem report with the email you used at checkout and we'll put it right." },
     ],
   },
@@ -96,7 +96,7 @@ const topics: Topic[] = [
     title: "Desktop app, Xbox and phones",
     icon: Monitor,
     articles: [
-      { q: "How do I install the Windows app?", a: "Download it from the Download page and run the installer. Windows may show a blue 'Windows protected your PC' screen because the app isn't code-signed yet: choose More info → Run anyway. The app updates itself.", links: [["Download", "/download"]] },
+      { q: "How do I install the Windows app?", a: "Download it from the Download page and run the installer. Windows may show a blue 'Windows protected your PC' screen because the app isn't code-signed yet: choose More info → Run anyway. It downloads new versions on its own and installs them when you restart or quit the app.", links: [["Download", "/download"]] },
       { q: "Can I use Nexus Forge on Xbox?", a: "Yes, through the console's browser: open Microsoft Edge on the Xbox, go to nfgcord.com and sign in. Press the Menu button and choose Pin to Home so it opens like an app. A keyboard makes typing much faster." },
       { q: "Is there a phone app?", a: "Open nfgcord.com in your phone's browser and install it: on Android and Edge/Chrome choose Install app from the menu; on iPhone and iPad use Share → Add to Home Screen. It then opens full-screen like an app." },
       { q: "The desktop app says it can't reach the server", a: "Check that nfgcord.com opens in your browser. If it does, close the app completely and reopen it; its recovery screen also lets you retry. If the website is down too, see the status card above." },

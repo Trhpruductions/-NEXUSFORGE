@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, Check, Loader2, MessageSquare, Radio, Sparkles, UserPlus, UserRound, X } from "lucide-react";
+import { Check, Loader2, MessageSquare, Radio, UserPlus, UserRound, X } from "lucide-react";
 import { UserNote } from "@/components/social/user-note";
 import { UserSafetyActions } from "@/components/social/user-safety-actions";
 import { createDmThread, followUser, getApiErrorMessage, getProfileSummary, sendFriendRequest, unfollowUser, updateFriendStatus } from "@/lib/api";
@@ -14,7 +14,8 @@ import { useAuthStore } from "@/store/auth-store";
 import { useDialogFocus } from "@/lib/use-dialog-focus";
 import { CoverArt } from "@/components/ui/cover-art";
 import { ProfileBadgeStrip } from "@/components/profile/profile-badge-strip";
-import { badgesFromKeys } from "@/lib/brand-badges";
+import { badgesFromKeys, profileBadgeKeys } from "@/lib/brand-badges";
+import { previewText } from "@/lib/plain-text";
 
 const presence: Record<string, { label: string; dot: string }> = {
   ONLINE: { label: "Online", dot: "bg-emerald-400" },
@@ -187,14 +188,12 @@ export function UserCard({ userId, onClose, align = "left" }: { userId: string; 
           <>
             <p className="mt-2 truncate text-base font-bold text-white">{person.displayName || person.username}</p>
             <p className="truncate text-xs text-slate-400">@{person.username}{person.clanTag ? ` · [${person.clanTag}]` : ""} · {status.label}</p>
-            <ProfileBadgeStrip badges={badgesFromKeys(person.badges)} containerClassName="mt-2" imageWidth={36} imageHeight={36} />
+            <ProfileBadgeStrip badges={badgesFromKeys(profileBadgeKeys(person))} containerClassName="mt-2" imageWidth={22} imageHeight={22} />
             <div className="mt-2 flex flex-wrap gap-1">
               {person.creatorStatus === "LIVE" ? <span className="inline-flex items-center gap-1 rounded-full bg-rose-500 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white"><Radio className="h-3 w-3" /> Live</span> : null}
-              {person.ageVerificationLevel === "VERIFIED" ? <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-emerald-200"><BadgeCheck className="h-3 w-3" /> Verified 18+</span> : null}
-              {person.isCreator ? <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-amber-200"><Sparkles className="h-3 w-3" /> Creator</span> : null}
               {profile?.followsYou ? <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-300">Follows you</span> : null}
             </div>
-            {person.bio ? <p className="mt-2 line-clamp-2 text-xs text-slate-300">{person.bio}</p> : null}
+            {person.bio ? <p className="mt-2 line-clamp-2 text-xs text-slate-300">{previewText(person.bio)}</p> : null}
             <div className="mt-3 grid grid-cols-3 gap-2 text-center">
               {[
                 ["Followers", person._count.followers],
