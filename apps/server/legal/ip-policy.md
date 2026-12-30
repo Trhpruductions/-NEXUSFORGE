@@ -2,157 +2,146 @@
 
 # Nexus Forge Gaming Intellectual Property and Copyright Policy
 
-Draft pending attorney review. This document is not final.
+**Draft pending attorney review. This document is not final and is not legal advice.**
 
-Version 1.0 (draft)
+**Version 1.0 (draft)**
 
-Effective date: the date of publication
+**Last Updated:** December 29, 2026
 
-Operator: TRH Development, a sole proprietorship owned and operated by Hank
+**Effective Date:** [Effective Date]
+
+**Operator:** TRH Development, a sole proprietorship owned and operated by Hank [Full Legal Name]
 
 ---
 
 ## 1. Purpose and scope
 
-1.1 This policy explains who owns what on Nexus Forge Gaming, how we handle copyright complaints under the Digital Millennium Copyright Act (DMCA), how we handle trademark complaints, and what you may not do with our intellectual property or with other people's. It applies to the web app, the Windows desktop app and all Content on the Services.
+1.1 This policy explains who owns what on Nexus Forge Gaming, how we handle copyright complaints under the Digital Millennium Copyright Act (DMCA) and trademark complaints, and what you may not do with our or other people's intellectual property.
 
-1.2 It is read together with the Terms of Service, the Acceptable Use Policy, the Community Rules, the Privacy Policy, the Moderation Policy, the Appeals Policy, the End User License Agreement for the desktop app and the Refund Policy. Defined terms in the Terms of Service apply here, including "Nexus Forge Gaming" (also written "Forge"), "we", "us", "you", "Services" and "Content".
+1.2 Read it with the Terms of Service, Acceptable Use Policy, Community Rules, Privacy Policy, Moderation Policy, Appeals Policy and End User License Agreement. Terms of Service definitions apply, including "we", "you", "Services", "Forge" and "Content".
 
-1.3 The operator is TRH Development, a sole proprietorship owned and operated by Hank. It is not a separate legal entity.
+1.3 The operator is TRH Development, a sole proprietorship owned and operated by Hank [Full Legal Name]. It is not a separate legal entity.
 
 ## 2. What we own
 
-2.1 **The software.** We and our licensors own the Nexus Forge Gaming software. This includes the web app, the Windows desktop app, their source code and object code, and their documentation (together, the "Software").
+2.1 **Software.** We and our licensors own the software behind the website, web app and Windows desktop app, and its documentation (the "Software").
 
-2.2 **The brand.** We own the name "Nexus Forge Gaming", "NexusForge" and "Forge", our logos and emblem, the app icons, our colour scheme and visual style, and the design of our website (together, the "Marks" and our brand).
+2.2 **Brand.** We claim rights in the names "Nexus Forge Gaming", "NexusForge" and "Forge", our logos, app icons and the look of our website (the "Marks"). [VERIFY, counsel: trademark status and whether "Forge" can be claimed, since it is also used here as an ordinary word for a community space.]
 
-2.3 **Artwork and designs.** We own the artwork, cover art, illustrations, interface graphics, sounds and animations that we create or commission. We also own the cosmetic item catalogue (its outfits, accessories, emotes and their names and descriptions), profile badges such as owner and admin badges, and the design of our rewards and mining features.
+2.3 **Artwork and designs.** We and our licensors own the artwork, interface graphics, sounds, animations, cosmetic item catalogue, badges and the design of our reward features. [Owner to confirm that all artwork, sounds and fonts are owned or properly licensed.]
 
-2.4 **Avatars.** Our 3D avatar system is built from procedural models, and our clothing and accessory designs are our own. Avatars are not built from face scans or from facial geometry taken from photographs.
+2.4 **Avatars.** Avatars are built from procedural 3D models and the options you choose. They are not built from face scans or facial geometry from photographs.
 
-2.5 **Third-party components.** The Software includes third-party components under their own licences, which are described in the End User License Agreement.
+2.5 **Third-party components** are under their own licences, as the End User License Agreement describes.
 
-2.6 No rights are granted in anything in this policy except as stated in it. All other rights are reserved.
+2.6 All rights not expressly granted are reserved.
 
-## 3. Your Content and our licence to host it
+## 3. Your Content
 
-3.1 You keep ownership of the Content that you create and own. Using the Services does not transfer your ownership to us.
+3.1 You keep ownership of the Content you create and own.
 
-3.2 **Licence to us.** You grant us a non-exclusive, worldwide, royalty-free licence, with the right to pass it to our service providers, to host, store, copy, reproduce, display, transmit, format, cache, back up and distribute your Content within the Services. We need this licence to operate the features you use. For example, it lets us deliver your messages and files to the people you choose, show your profile and posts, and enforce our rules. The licence does not let us sell your Content as such.
+3.2 **Licence to us.** You grant us the licence in Section 6.2 of the Terms of Service: worldwide, non-exclusive and royalty-free, to host, store, copy, process, display, distribute and make available your Content as needed to operate, secure, maintain and moderate the Services, including backups, previews and sharing with our service providers. We do not sell your Content.
 
-3.3 **How long the licence lasts.** The licence lasts for as long as the Content is on the Services. When you delete Content or close your account, the licence ends for that Content, except that:
+3.3 **How long it lasts.** It ends when Content is deleted from our active systems, except for backups (up to 14 days), copies kept in reports or because the law requires, and copies others saved or shared. If you delete your account, messages you did not delete stay in their conversations, shown as from "Deleted user". Delete them first if you want them gone.
 
-- (a) copies may remain in backups for a limited period;
-- (b) messages and posts that other people have received, quoted or saved remain as the Privacy Policy describes; and
-- (c) we may keep Content that we must keep to comply with the law, to enforce our rules or to deal with a claim.
+3.4 **Your promises.** You confirm that you own your Content or have permission to post it, that it does not infringe rights or break the law or our rules, and that you have any consent needed from people shown or named.
 
-3.4 **Your promises.** By posting Content, you confirm that you own it or have permission to post it, that it does not infringe anyone's rights or break the law or our rules, that you have the consent of anyone shown or named in it, and that you have the right to grant the licence in section 3.2.
+3.5 We may remove or restrict Content, including after a notice or complaint.
 
-3.5 **Moderation.** We may review, hide, restrict or remove Content under the Moderation Policy and the Community Rules. This includes Content that is the subject of a copyright notice under section 4 or a trademark complaint under section 7.
+## 4. Copyright notices (DMCA)
 
-## 4. Copyright complaints: DMCA notice and takedown
+4.1 We respond to notices of claimed copyright infringement under 17 U.S.C. § 512.
 
-4.1 We respect copyright. We respond to copyright complaints under the Digital Millennium Copyright Act, 17 U.S.C. § 512.
+4.2 **Designated agent.** Send notices to our designated agent: **[Designated Agent Name]**, **[Designated Agent Address]**, **[Designated Agent Email]**. You may also send a copy through https://nfgcord.com/support with the subject "Copyright notice".
 
-4.2 **How to send a copyright notice.** Send copyright notices through the Support page at https://nfgcord.com/support, with the subject line **"Copyright notice"**.
+[VERIFY before publishing: the agent is registered with the U.S. Copyright Office. Safe-harbor protection depends on it.]
 
-4.3 A copyright notice must be in writing and include each of the following elements (17 U.S.C. § 512(c)(3)(A)):
+4.3 A notice must be in writing and include (17 U.S.C. § 512(c)(3)(A)):
 
-- (a) **Signature.** A physical or electronic signature of the person authorised to act for the owner of the copyright.
-- (b) **The work.** Identification of the copyrighted work that you say has been infringed or, if several works are covered by one notice, a representative list of them.
-- (c) **The material.** Identification of the material that you say is infringing, and information reasonably sufficient for us to find it, such as the web address, or the forge, channel, message or file identifiers. Please be as specific as you can.
-- (d) **Your contact details.** Your name, postal address, telephone number and email address.
-- (e) **Good-faith statement.** A statement that you have a good-faith belief that the use is not authorised by the copyright owner, its agent or the law.
-- (f) **Accuracy and authority statement.** A statement that the information in the notice is accurate and, under penalty of perjury, that you are authorised to act on behalf of the owner of the exclusive right that is allegedly infringed.
+- (a) a physical or electronic signature of a person authorised to act for the owner;
+- (b) the copyrighted work, or a representative list;
+- (c) the material claimed to infringe, with enough information to find it (web address, Forge, channel, message or file);
+- (d) your name, address, telephone number and email address;
+- (e) a statement that you have a good-faith belief the use is not authorised by the owner, its agent or the law; and
+- (f) a statement that the information is accurate and, under penalty of perjury, that you are authorised to act for the owner.
 
-4.4 **Incomplete notices.** A notice that leaves out these elements may not be effective under the law. We may contact you to ask for the missing information, and we are not required to act on an incomplete notice.
+4.4 We may ask for missing information. A notice that lacks required parts may not be effective.
 
-4.5 **What we do.** When we receive a valid notice, we will act expeditiously to remove or disable access to the material. Where we can, we will tell the person who posted it. We may also take action under the Moderation Policy.
+4.5 On a valid notice, we act quickly to remove or disable access to the material, tell the person who posted it where we can, and may take other action under the Moderation Policy.
 
-4.6 **Misrepresentation.** Under 17 U.S.C. § 512(f), a person who knowingly and materially misrepresents that material is infringing, or that material was removed by mistake or misidentification, may be liable for damages, including costs and attorneys' fees. Please consider the law carefully before you send a notice.
+4.6 A person who knowingly and materially misrepresents that material is infringing, or was removed by mistake, may be liable under 17 U.S.C. § 512(f).
 
 ## 5. Counter-notices
 
-5.1 If we remove or disable material because of a notice, the person who posted it may send us a counter-notice under 17 U.S.C. § 512(g).
+5.1 If we remove material because of a notice, the person who posted it may send a counter-notice under 17 U.S.C. § 512(g).
 
-5.2 A counter-notice must be in writing and include:
+5.2 It must include:
 
-- (a) a physical or electronic signature;
-- (b) identification of the material that was removed or disabled, and the location where it appeared before it was removed;
-- (c) a statement, under penalty of perjury, that you have a good-faith belief that the material was removed or disabled as a result of a mistake or misidentification of the material; and
-- (d) your name, address and telephone number, a statement that you consent to the jurisdiction of the federal district court for the district where your address is located (or, if your address is outside the United States, any judicial district in which we may be found), and a statement that you will accept service of process from the person who sent the original notice.
+- (a) your physical or electronic signature;
+- (b) the material removed and where it was;
+- (c) a statement under penalty of perjury that you have a good-faith belief it was removed by mistake or misidentification; and
+- (d) your name, address and telephone number, your consent to the jurisdiction of the federal district court for your address (or, if outside the United States, any district where we may be found), and your agreement to accept service of process from the person who sent the notice.
 
-5.3 Send the counter-notice through the Support page at https://nfgcord.com/support, with the subject line **"Copyright notice"**, and say at the start of the message that it is a counter-notice.
+5.3 Send it to the designated agent, marked "Counter-notice".
 
-5.4 **What we do.** We will forward the counter-notice to the person who sent the original notice. Unless that person tells us, within the period the law allows, that they have filed a court action to restrain you from the activity, we may restore the material or stop disabling access to it. We will do this within not less than 10 and not more than 14 business days after we receive your counter-notice.
+5.4 We forward it to the person who sent the notice. Unless they tell us they have filed a court action, we restore the material, or stop disabling access, not less than 10 and not more than 14 business days after receiving the counter-notice, where restoring it is technically possible.
 
-5.5 Restoring material does not affect any other action that we may take under the Moderation Policy or the Terms of Service.
+5.5 This does not prevent other action under our rules.
 
-## 6. Repeat infringer policy
+## 6. Repeat infringers
 
-6.1 We terminate the accounts of users who are repeat infringers, in appropriate circumstances. This policy is adopted under 17 U.S.C. § 512(i).
+6.1 We end the accounts of repeat infringers in appropriate circumstances (17 U.S.C. § 512(i)).
 
-6.2 We decide each case on its record, taking into account the number and seriousness of valid copyright notices against the account.
+6.2 We look at the number and seriousness of valid notices acted on against the account, counting each removal once.
 
-6.3 For the count, we count valid notices that we have acted on against the same account. We count each removal once.
+6.3 [OWNER DECISION: how many valid notices make someone a repeat infringer, and how they are tracked. The app has no automatic counter.]
 
-6.4 We tell account holders about this policy, and about its consequences, in the Terms of Service and the Acceptable Use Policy.
-
-6.5 You may appeal a termination under this section using the Appeals Policy.
-
-6.6 We may act sooner in cases of serious abuse, or where the law or a court order requires it.
+6.4 You may appeal an account action under the Appeals Policy. We may act sooner for serious abuse or where law or a court requires.
 
 ## 7. Trademark complaints
 
-7.1 The Marks are owned by TRH Development, a sole proprietorship owned and operated by Hank.
+7.1 The DMCA process does not cover trademarks. Federal trademark law includes 15 U.S.C. §§ 1114 and 1125.
 
-7.2 Trademark rights are separate from copyright, so the DMCA procedure in section 4 does not apply to them. Federal trademark law is in the Lanham Act, including 15 U.S.C. §§ 1114 and 1125. The DMCA does not provide a trademark notice procedure, so we handle trademark complaints under this section and under the Terms of Service.
+7.2 Send a complaint through https://nfgcord.com/support with the subject "Trademark complaint", or to [Legal Notices Email Address]. Include:
 
-7.3 **How to make a trademark complaint.** Send the complaint through the Support page at https://nfgcord.com/support, with the subject line **"Trademark complaint"**. Include the following:
+- (a) your name, address and email, and your authority if acting for another;
+- (b) the mark, and its registration number and place if registered;
+- (c) where the content or account is;
+- (d) how it is likely to cause confusion or uses the mark without permission; and
+- (e) a statement that the use is unauthorised and the information is accurate.
 
-- (a) your name, postal address and email address, and, if you act for someone else, the name of the trademark owner and your authority to act for it;
-- (b) the mark that you say is being infringed, and whether it is registered (including the country or state and the registration number);
-- (c) the location of the content or account, such as a web address, forge name or user name;
-- (d) an explanation of how the content is likely to cause confusion, or how it uses the mark without permission;
-- (e) a statement that you believe the use is not authorised; and
-- (f) a statement that the information in the complaint is accurate and, if you act for the owner, that you are authorised to do so.
+7.3 We may remove content, ask for changes or more information, or take no action. We cannot give legal advice.
 
-7.4 **Our review.** We review each complaint against the Terms of Service, the Acceptable Use Policy and the Community Rules. We may remove content, ask for changes, ask for more information, or take no action. We reply as soon as we can. We cannot give legal advice to complainants or users.
+7.4 Mentioning our name in news, reviews, commentary or criticism is generally different from suggesting we endorse or are affiliated with something.
 
-7.5 **References to the name.** Not every mention of the Nexus Forge Gaming name is an infringement. Factual references, news, reviews, commentary and criticism are generally treated differently from use that suggests that we endorse, sponsor or are affiliated with a person, forge or product.
+7.5 Other companies' names belong to their owners. We are not affiliated with them unless we say so in writing.
 
 ## 8. What you may not do
 
 8.1 Without our written permission, you must not:
 
 - (a) copy, scrape or extract our Software, avatar models, cosmetic items, badges, artwork or sounds;
-- (b) use the Marks, logos or emblem in a way that suggests that you are us, or that we endorse your forge, server, product, bot or content;
-- (c) create a forge, bot, user name or display name that copies our name, a staff role or a badge;
-- (d) sell, trade or offer for money or Coins any cosmetic item, badge or other digital item from the Services, or any Coins; or
-- (e) reverse engineer the App, as the End User License Agreement describes.
+- (b) use the Marks to suggest you are us or that we endorse you;
+- (c) create a Forge, bot or name that copies our name, a staff role or a badge;
+- (d) sell or trade any digital item or Coins for money or anything of value; or
+- (e) reverse engineer the Software, except where the law allows.
 
-8.2 You must not upload or share material that you have no right to share, including music, video, images, logos, or text taken from other websites, unless you have permission or the law allows it.
+8.2 Do not upload or share music, video, images, logos or text that you have no right to share, unless the law allows it.
 
-8.3 If we find that you have breached this section, we may remove the content, restrict or suspend access, or end your account under the Moderation Policy.
+8.3 Breaches may lead to removal or account action under the Moderation Policy.
 
 ## 9. Our licence to you
 
-9.1 We grant you a personal, non-exclusive, non-transferable and revocable licence to use the Services and the Software for their intended purpose, under the Terms of Service and the End User License Agreement. This licence does not allow you to use the Marks, except as the Services themselves allow.
+9.1 We grant you a personal, non-exclusive, non-transferable and revocable licence to use the Services and Software for their intended purpose, under the Terms of Service and End User License Agreement.
 
-9.2 Badges, cosmetic items and avatar items are licensed for use inside the Services only, as the Terms of Service and the Refund Policy describe.
+9.2 Badges, cosmetic and avatar items are licensed for use inside the Services only.
 
-## 10. Enforcement and appeals
+## 10. Changes and contact
 
-10.1 We may remove or restrict Content, limit or close an account, or take other steps under the Moderation Policy when we receive a valid notice or complaint, or when we decide in good faith that Content breaches this policy.
+10.1 We may update this policy. The date above identifies the version.
 
-10.2 You may appeal a decision under the Appeals Policy, unless the law or a court order requires otherwise. A counter-notice under section 5 is a separate process from an appeal.
+10.2 Contacts:
 
-## 11. Changes and contact
-
-11.1 We may update this policy. The new version will show its effective date.
-
-11.2 Contact details:
-
-- **Copyright notices and counter-notices:** the Support page at https://nfgcord.com/support, with the subject line "Copyright notice"
-- **Trademark complaints and other intellectual property questions:** the Support page at https://nfgcord.com/support, with the subject line "Trademark complaint" or a suitable subject line
-- **Operator:** TRH Development, a sole proprietorship owned and operated by Hank
+- **Copyright notices and counter-notices:** the designated agent in Section 4.2
+- **Trademark and other IP questions:** https://nfgcord.com/support or [Legal Notices Email Address]
+- **Operator:** TRH Development, a sole proprietorship owned and operated by Hank [Full Legal Name], [Business Mailing Address]

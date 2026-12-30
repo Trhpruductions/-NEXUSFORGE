@@ -2,240 +2,197 @@
 
 # Nexus Forge Gaming Moderation Policy
 
-**Draft pending attorney review. This document is not final.**
+**Draft pending attorney review. This document is not final and is not legal advice.**
 
-Version 1.0 (draft)
-Effective date: the date the operator publishes this document
-Operator: TRH Development, a sole proprietorship owned and operated by Hank
+**Version 1.0 (draft)**
+
+**Last Updated:** December 29, 2026
+
+**Effective Date:** [Effective Date]
+
+**Operator:** TRH Development, a sole proprietorship owned and operated by Hank [Full Legal Name]
 
 ---
 
 ## 1. Purpose and scope
 
-**1.1** This Moderation Policy explains how Nexus Forge Gaming ("Nexus Forge Gaming," "we," "us," or "our") receives, reviews and decides reports and other concerns about conduct on the Services, and what actions we take. It applies to Nexus Forge Gaming staff, to Forge owners and moderators acting within their permissions, and to automated tools such as AutoMod.
+**1.1** This policy explains how Nexus Forge Gaming ("we", "us" or "our") handles reports and concerns about conduct on the Services, and what actions can be taken. It applies to platform staff, to Forge owners and moderators, and to automatic tools.
 
-**1.2** This Policy puts into practice the rules in the Acceptable Use Policy and the Community Rules. Capitalized terms that this Policy does not define have the meanings given in the Terms of Service.
+**1.2** It puts into practice the Acceptable Use Policy and the Community Rules. Terms not defined here have the meanings in the Terms of Service.
 
-**1.3** We do not review every message. We act when we receive a report, when we detect a serious risk, or when the law requires us to act.
+**1.3** We do not review every message. We act on reports, on serious risks we become aware of and where the law requires.
 
 ---
 
-## 2. Who reviews reports and makes decisions
+## 2. Who makes decisions
 
-**2.1 Nexus Forge Gaming staff.** Our staff review reports about direct messages, escalated channel reports, safety concerns and appeals. They decide platform-level actions such as content removal, restrictions, suspensions and permanent bans. Staff access is limited to what their role requires, and their actions are recorded.
+**2.1 Platform staff** (Nexus Forge Gaming staff) can review any report, including reports about direct messages, and handle safety concerns and appeals. Only staff can suspend or ban an account across the Services. Staff can act only on accounts ranked below their own.
 
-**2.2 Forge owners and moderators.** The owner of a Forge, and members who hold the moderate-chat permission in that Forge, review reports about channel messages in their Forge. They can see only reports from channels they are allowed to open. They can act only within their Forge and only under their permissions. They cannot see reports about direct messages.
+**2.2 Forge owners and moderators** (members with the "moderate chat" permission) review reports about channel messages in their Forge, from channels they can open. They act only inside their Forge and within their permissions. They do not see who sent a report, and they cannot see reports about direct messages.
 
-**2.3 Automated tools.** Forge owners can set AutoMod rules that check messages for blocked words, links, invites and mention spam. Depending on the rule, AutoMod can block a message, alert moderators or time a member out. AutoMod acts only on the rules the Forge owner has set. Security signals, such as rate limits and alerts about sign-ins from new devices, protect accounts. They do not by themselves decide that someone has broken these rules.
+**2.3 AutoMod.** A Forge owner can set rules that check messages for chosen words, links, invites and mention spam. A rule can block a message, alert moderators or time a member out.
 
-**2.4 People decide accounts.** Decisions about accounts are made by people. Platform-level actions are taken by Nexus Forge Gaming staff. Forge-level actions are taken by Forge owners and moderators.
+**2.4 Automatic bans.** When platform staff uphold three reports against the same account within 30 days, the Services apply a temporary ban: 1 day the first time, then 7 days, then 30 days. It is never permanent. Staff review it and confirm or lift it. Staff accounts are not banned this way. Forge moderators cannot trigger it.
 
-**2.5 Conflicts.** No one reviews a report about themselves, about someone they are in a personal dispute with, or about content they sent. A staff member who reviews an appeal must not be the person who made the original decision (see the Appeals Policy).
+**2.5 Conflicts.** Nobody should review a report about themselves, their own content or a personal dispute. [VERIFY: this is a staff rule; the app does not enforce it.]
 
 ---
 
 ## 3. How reports reach us
 
-**3.1 In-app reports.** Choose Report on a message or on a profile. Pick the closest reason: Spam, Harassment, Hate, Sexual, Violence, Self-harm, Scam or Other. You can add a short description. Reports about channel messages go to the moderators of that Forge, and Nexus Forge Gaming staff can also review them. Reports about direct messages go to Nexus Forge Gaming staff.
+**3.1 In-app reports.** Choose **Report** on a message or a profile.
 
-**3.2 Copies of reported content.** When you report a message, we keep a copy of the message, and any attachments, as they were when reported. This lets the report be reviewed even if the message is later edited or deleted.
+- A message report asks for a reason (Spam, Harassment, Hate, Sexual, Violence, Self-harm, Scam or Other) and optional details. A channel message report goes to that Forge's moderators and is visible to platform staff. A direct message report goes to platform staff.
+- A profile report creates a support ticket for platform staff.
 
-**3.3 Support and problem reports.** Support tickets, such as those in the "Report a player" category, and submissions through the Report a problem form on the Support page at https://nfgcord.com/support reach Nexus Forge Gaming staff. The Report a problem form does not require an account, so you can use it if you cannot sign in. Safety concerns can be submitted under the "Safety or abuse" option.
+**3.2 Copies of reported messages.** We keep a copy of the reported message's text (up to 4,000 characters) and links to its attachments, so it can be reviewed if it is later edited or deleted. A linked file may no longer be available if it has been deleted.
 
-**3.4 Other sources.** We also receive matters from law enforcement, from legal process and from copyright notices, which the Intellectual Property Policy governs.
+**3.3 Support and problem reports.** Support tickets and the Report a problem form at https://nfgcord.com/support reach platform staff. The form works without an account. Use these to report a Forge, post, event or anything else.
 
-**3.5 Automated signals.** Abuse-prevention and security signals can prompt a staff review. A signal on its own does not lead to an action against an account.
-
----
-
-## 4. Triage and time targets
-
-**4.1 Priorities.** When we triage a report, we place it in one of four groups:
-
-- **Urgent safety.** Sexual content involving minors, credible threats of violence, imminent self-harm, active doxxing with a threat, and violent emergencies in progress.
-- **Serious.** Doxxing, hate combined with threats, non-consensual intimate images, scams at scale, malware, fraud, ban evasion and serious security attacks.
-- **Standard.** Harassment, spam, impersonation, economy abuse, promotion of gambling or lotteries, and recording or sharing private calls.
-- **Low.** Other reports, duplicates and general questions.
-
-**4.2 Targets.** We aim to review urgent safety reports as soon as possible, and to review every other report as promptly as we can. We do not promise a fixed response time for each report.
-
-**4.3 Grouping.** Duplicate reports about the same content are grouped. Several reports about the same content help to show that it needs review, but they do not by themselves prove that a rule was broken.
-
-**4.4 Reporter history.** We also look at reports that appear to be used to harass someone or to make false complaints. Those reports can lead to action under Section 2.17 of the Acceptable Use Policy.
+**3.4 Other sources.** Law enforcement, legal process and copyright notices (see the Intellectual Property Policy).
 
 ---
 
-## 5. The review process
+## 4. Triage
 
-**5.1 Steps.** Each review follows these steps:
+**4.1 Priorities.**
 
-1. Record the report and its reason.
-2. Triage it by priority.
-3. Gather the evidence described in Section 6.
-4. Assess the conduct against the Acceptable Use Policy and the Community Rules, taking the context into account.
-5. Decide: no action, a warning, removal, restriction, suspension, permanent ban, or referral.
-6. Tell the affected person what we decided (Section 9).
-7. Tell the reporter the outcome in general terms. We may say whether the report led to action, but we do not share details of any action taken against someone else.
-8. Record the decision (Section 10).
-9. Handle any appeal under the Appeals Policy.
+- **Urgent safety:** sexual content involving minors, credible threats, imminent self-harm, doxxing with a threat, violent emergencies.
+- **Serious:** doxxing, hate with threats, non-consensual intimate images, malware, fraud, ban evasion, security attacks.
+- **Standard:** harassment, spam, impersonation, economy abuse, gambling promotion, recording private calls.
+- **Low:** everything else and duplicates.
 
-**5.2 Standard.** We decide on the evidence we have. Where the evidence is unclear and the potential harm is low, we generally take no action or give a warning. Where the potential harm is serious, we act quickly to reduce the risk, and then complete the review.
+**4.2 Timing.** We aim to review urgent safety reports as soon as possible and others promptly. We do not promise a response time.
+
+**4.3 Several reports** help show that something needs review. They do not alone prove a rule was broken.
+
+**4.4 False reports** used to harass can lead to action under Section 2.17 of the Acceptable Use Policy.
+
+---
+
+## 5. Review
+
+**5.1** A reviewer reads the report and the evidence, checks it against our rules in context, and decides whether to dismiss it, resolve it, remove content or take action on the account. A report records who handled it, when and any note.
+
+**5.2** Where evidence is unclear and possible harm is low, we generally take no action or give a warning. Where possible harm is serious, we act quickly and then finish the review.
+
+**5.3 Reporters.** We may tell a reporter whether action was taken, without details about another person. The app does not send this automatically.
 
 ---
 
 ## 6. Evidence and private messages
 
-**6.1 What we consider.** We consider:
+**6.1** We may consider the reported content, surrounding context we are able to view, the reporter's details, the account's earlier suspensions and reports, signs of ban evasion or a compromised account, Forge audit log entries and what the affected person tells us.
 
-- the reported content, as it was when reported;
-- the surrounding conversation in the same channel or thread, to understand context;
-- the reporter's reason and details;
-- the account's record of earlier warnings, restrictions and suspensions;
-- information needed to identify ban evasion or a compromised account;
-- relevant Forge audit log entries; and
-- anything the person affected tells us.
+**6.2** Forge channel messages can be seen by members with access to the channel. Moderators and staff may review them for a report.
 
-**6.2 Forge channels.** Messages in a Forge channel can be seen by the members who can access that channel. Moderators and staff may review them as needed for a report.
+**6.3 Direct messages** are not end-to-end encrypted, but we do not read them as routine monitoring. The app has no staff screen for browsing conversations. Staff see the copy of a message that was reported. We access other private messages only when needed to prevent serious harm, or when the law requires, such as under valid legal process.
 
-**6.3 Private messages.** Direct messages and group direct messages are private. We do not read them as part of routine monitoring. We access a private message only:
+[VERIFY before publishing: who has direct database access to messages, and whether each such access is recorded with its reason. The app does not record it automatically.]
 
-- (a) when a user has reported it, and then only the reported messages and the limited context needed to understand them;
-- (b) when a safety emergency requires it to prevent serious harm, and only to the extent necessary; or
-- (c) when the law requires it, such as valid legal process or a legal obligation to make a report, for example to the National Center for Missing & Exploited Children.
+**6.4** We do not record calls, so there are no call recordings.
 
-**6.4 Limits.** In each case we look at the fewest messages that answer the question. We do not browse anyone's conversations.
-
-**6.5 Logging.** Each access to a private message is recorded with its reason, the reviewer and the date.
-
-**6.6 No call recordings.** The Services do not record voice or video calls, so there are no call recordings to review.
-
-**6.7 Age documents.** We use age-verification documents only to check age. We do not use them to review conduct.
+**6.5** Age-check documents are used only to check age.
 
 ---
 
-## 7. Standards for actions
+## 7. Actions
 
-**7.1 Starting points.** The table below shows where we usually start. Each case is judged on its facts, and we may act more or less severely than the starting point.
+**7.1 What can be done.**
 
-| Conduct | Usual first action | Escalation |
+| Who | Actions |
+| --- | --- |
+| Forge owners and moderators, within their permissions | Delete messages; time a member out (no chatting or talking until it ends); kick; ban; set AutoMod rules |
+| Platform staff | Resolve or dismiss reports; delete a reported message; delete feed posts and comments; suspend an account; ban an account; lift a suspension or ban; remove Coins; reject an age check |
+
+A warning is a message telling you which rule you broke. [VERIFY: the app has no separate warning record.] We may also act against a Forge as Section 5.4 of the Terms of Service describes. [VERIFY: confirm how staff carry out Forge removal or restriction; there is no dedicated button described in the code reviewed.]
+
+A suspension or ban stops sign-in and ends live connections until it ends or is lifted. It can be for a set number of days or with no end date.
+
+**7.2 Starting points.** Each case is judged on its facts.
+
+| Conduct | Usual first action | If serious or repeated |
 | --- | --- | --- |
-| Spam or link flooding | Removal; warning | Repeated after a warning: temporary restriction, then suspension |
-| Minor or single incident of harassment | Warning; removal | Repeated, targeted or sustained: temporary restriction, then suspension |
-| Serious harassment | Removal; suspension | Ongoing or coordinated: permanent ban |
-| Hate | Removal; temporary restriction | Repeated or severe: suspension or permanent ban |
-| Threats of violence | Immediate removal; suspension; urgent review | Permanent ban; referral to law enforcement where required |
-| Doxxing | Removal; suspension | With a threat or intent to endanger: permanent ban |
-| Adult sexual content | Removal; temporary restriction | Repeated or sustained: suspension or permanent ban |
-| Sexual content involving minors | Immediate removal; permanent ban | Reporting as set out in Section 8.2 |
-| Non-consensual intimate images | Immediate removal; permanent ban | Referral to law enforcement where required |
-| Scams, phishing or account trading | Removal; suspension | Repeated or at scale: permanent ban; Coins or items removed or frozen |
-| Malware or exploits | Immediate removal; suspension | Permanent ban |
-| Ban evasion | Restriction of the new account | Permanent ban |
-| Economy cheating | Removal of gained Coins or items; restriction | Repeated or organized: suspension or permanent ban |
-| Impersonation | Removal; warning | Deceptive or harmful: suspension |
-| Gambling or lottery promotion, or selling Coins for money | Removal; restriction | Repeated: suspension |
-| Recording or sharing private calls | Removal; warning | Repeated or intimidating: suspension |
-| Misuse of moderator powers | Removal of moderator powers in the Forge; restriction | Serious abuse: suspension on the platform |
+| Spam or link flooding | Removal; warning | Suspension |
+| Harassment or hate | Removal; warning | Suspension or ban |
+| Threats of violence | Removal; suspension; urgent review | Permanent ban; referral |
+| Doxxing | Removal; suspension | Permanent ban |
+| Adult sexual content | Removal; warning or suspension | Ban |
+| Sexual content involving minors | Removal; permanent ban | Report under Section 8.2 |
+| Non-consensual intimate images | Removal; permanent ban | Referral |
+| Scams, phishing, account trading | Removal; suspension | Permanent ban; Coins or items removed |
+| Malware or exploits | Removal; suspension | Permanent ban |
+| Ban evasion | Ban on the new account | Permanent ban |
+| Economy cheating | Removal of gains | Suspension or ban |
+| Impersonation | Removal; warning | Suspension |
+| Gambling promotion or selling Coins | Removal; warning | Suspension |
+| Recording or sharing private calls | Removal; warning | Suspension |
+| Misuse of moderator powers | Removal of those powers | Suspension |
 
-**7.2 Factors.** We consider:
+**7.3 Factors:** severity and harm, intent, repetition, public or private, vulnerability or age of the person affected, history, whether the person stopped, possible account compromise and whether it is a crime.
 
-- the severity and the harm caused;
-- intent;
-- whether the conduct was isolated or repeated;
-- whether the Content was public, private or both;
-- whether the person affected is a minor or is otherwise vulnerable;
-- the person's history on the Services;
-- whether the person accepted responsibility and stopped;
-- whether the account may have been compromised; and
-- whether the conduct is also a crime.
-
-**7.3 Forge and platform actions are separate.** A Forge ban does not require a platform action, and a platform action does not require a Forge action.
+**7.4** A Forge action and a platform action are separate.
 
 ---
 
-## 8. Emergencies and urgent safety referrals
+## 8. Emergencies and safety
 
-**8.1 Immediate action.** Where there is a risk of imminent serious harm, we may act before a review is complete. We may remove Content, restrict an account, disable a feature or end a live session. We record why we acted and review the action as soon as practicable.
+**8.1** Where there is a risk of imminent serious harm, we may act before finishing a review.
 
-**8.2 Sexual content involving minors.** We remove the content immediately and stop access by the account involved. We report apparent child sexual abuse material to the National Center for Missing & Exploited Children (NCMEC) through its CyberTipline, and to law enforcement, as required by 18 U.S.C. § 2258A. We preserve information only as the law requires, and keep no more copies than are necessary to report and to comply with the law. We follow any legal restriction on telling an account holder about a report.
+**8.2 Sexual content involving minors.** We remove it, stop the account's access and report apparent child sexual abuse material to the National Center for Missing & Exploited Children (NCMEC) and law enforcement as required by 18 U.S.C. § 2258A. We preserve information as the law requires. [VERIFY before publishing: NCMEC reporting is set up and a person is responsible for it.]
 
-**8.3 Threats and self-harm.** These reports are reviewed urgently. Where the information allows and the law permits, we contact local emergency services. We show crisis resources, including, in the United States, the 988 Suicide & Crisis Lifeline.
+**8.3 Threats and self-harm** are reviewed urgently. Where we can and the law permits, we may contact emergency services or point people to help, including the 988 Suicide & Crisis Lifeline in the United States.
 
-**8.4 Law enforcement and legal process.** We respond to valid legal process as described in the Privacy Policy and applicable law. We disclose information in an emergency when the law permits and the emergency requires it. We check the legal basis for each request, disclose only what is requested and permitted, and record each request.
+**8.4 Legal requests.** We review each request and disclose what the law requires or permits, as the Privacy Policy describes.
 
-**8.5 Minors.** The Services are for people aged 18 and over. We close accounts that belong to people under 18. Where we identify a minor's use of the Services, we apply the protections of the Texas SCOPE Act (Tex. Bus. & Com. Code ch. 509) to the extent that Act applies to the Services.
-
----
-
-## 9. Notices to users
-
-**9.1 The affected person.** We tell you what action we took, the rule that applies, whether the action is temporary, which features it affects (including Coins), and how to appeal. We do not give more detail than needed for safety or as the law allows.
-
-**9.2 Suspensions.** We tell you the reason for the suspension and whether it ends at a set time or stays until we lift it. The notice appears in the app, and the details are sent to the email address on the account.
-
-**9.3 Reporters.** We do not tell the person you reported who reported them. We may tell you whether action was taken on your report, without giving details of any action against someone else.
-
-**9.4 Exceptions.** Where the law forbids notice, for example in some legal requests, or where a safety concern requires confidentiality, we may withhold notice.
-
-**9.5 Forge actions.** Forge owners and moderators should tell members the reason for a Forge action where practical.
+**8.5 Minors.** The Services are for people aged 18 and over. An account whose date of birth is under 18 is locked and scheduled for deletion, unless an identity check shows the person is 18 or older. [VERIFY, counsel: which provisions of the Texas SCOPE Act (Tex. Bus. & Com. Code ch. 509) apply to the Services.]
 
 ---
 
-## 10. Records and the audit trail
+## 9. Notices
 
-**10.1 Decision records.** For each decision we keep a record that includes:
+**9.1** Suspensions and bans come with the reason and end date, in the app and by email.
 
-- the report or other source reference;
-- the date and time;
-- the reviewer's role and internal identifier;
-- the section of the Acceptable Use Policy or Community Rules relied on;
-- the evidence considered, including the copy of any reported content;
-- the decision and the reasons for it;
-- the actions taken and the notices sent; and
-- any appeal and its outcome.
+**9.2** A member who is timed out in a Forge gets a notice. For removed content and other actions we explain what we did and how to appeal where practical.
 
-**10.2 Forge audit log.** Forge actions are also recorded in that Forge's audit log, which the Forge owner and Nexus Forge Gaming administrators can see.
+**9.3** We do not tell a reported person who reported them.
 
-**10.3 Retention and access.** We keep moderation records for as long as needed to keep the Services safe, to handle appeals and to meet legal obligations. Access is limited to people who need it for those purposes, and is handled under the Privacy Policy.
+**9.4** We may withhold notice where the law forbids it or safety requires.
 
-**10.4 Purpose.** The audit trail lets us check consistency, correct errors and show how a decision was reached. When a decision is reversed, the record is kept and marked as reversed.
+**9.5** Forge moderators should give members a reason where practical.
 
 ---
 
-## 11. Quality and consistency
+## 10. Records
 
-**11.1** We review a sample of decisions regularly to check consistency and correct mistakes.
+**10.1** We keep reports with their copy of the content, reason, handler, decision and notes. We keep suspensions and bans with their reason, dates, any appeal and any lifting. Forge actions are recorded in the Forge audit log.
 
-**11.2** Staff and moderators must follow this Policy. Moderators who misuse their powers can lose them, as set out in the Community Rules.
-
----
-
-## 12. Transparency
-
-**12.1** We publish periodic summaries of enforcement activity. The summaries show the number of reports received, the actions taken by category, and the appeals and their outcomes. The summaries contain no personal information.
-
-**12.2** Where the law allows, reports we make to the National Center for Missing & Exploited Children and legal requests we receive are counted in those summaries.
+**10.2** We keep these as long as needed to keep the Services safe, handle appeals and meet legal duties. [OWNER DECISION: retention period for reports and moderation records.] Access is limited to people who need it.
 
 ---
 
-## 13. Texas law
+## 11. Quality and transparency
 
-**13.1 Minors.** Section 8.5 describes the Texas SCOPE Act protections that apply to the Services.
+**11.1** Moderators who misuse their powers can lose them.
 
-**13.2 Privacy rights.** The Texas Data Privacy and Security Act (Tex. Bus. & Com. Code ch. 541) gives Texas consumers rights over their personal data, including a right to appeal a refusal of a consumer request. The Appeals Policy and the Privacy Policy explain how to use those rights.
-
-**13.3 Criminal law.** Some conduct in the Acceptable Use Policy is also a crime under Texas law. Those laws apply independently, and our decisions under this Policy are separate from any criminal process.
-
-**13.4 Complaints.** Complaints to the Texas Attorney General are described in the Appeals Policy.
+**11.2** [OWNER DECISION: whether to commit to regular review of decisions and to publishing summaries of enforcement. No summaries are published today.]
 
 ---
 
-## 14. Appeals
+## 12. Texas law and complaints
 
-Appeals of decisions by Nexus Forge Gaming staff are handled under the Appeals Policy. Decisions by a Forge's owners and moderators are handled first within that Forge.
+**12.1** The Privacy Policy explains rights under the Texas Data Privacy and Security Act (Tex. Bus. & Com. Code ch. 541).
+
+**12.2** Some conduct in our rules is also a crime. Our decisions are separate from any criminal process.
+
+**12.3** The Appeals Policy explains how to complain to the Texas Attorney General.
 
 ---
 
-## 15. Contact
+## 13. Appeals and contact
 
-Contact us through the Support page at https://nfgcord.com/support.
+Appeals of platform staff decisions and automatic bans are handled under the Appeals Policy. Forge decisions are handled first within the Forge.
+
+- **Operator:** TRH Development, a sole proprietorship owned and operated by Hank [Full Legal Name]
+- **Support:** the Support page at https://nfgcord.com/support, or [Support Email Address]
+- **Postal address:** [Business Mailing Address]

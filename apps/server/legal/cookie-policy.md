@@ -2,90 +2,117 @@
 
 # Nexus Forge Gaming Cookie Policy
 
-**Draft pending attorney review. This document is not final.**
+**Draft pending attorney review. This document is not final and is not legal advice.**
 
 **Version 1.0 (draft)**
-**Effective date:** the date this version is published by the operator
-**Operator:** TRH Development, a sole proprietorship owned and operated by Hank
 
-This Cookie Policy explains the cookies and browser storage that Nexus Forge Gaming uses in the Services. It should be read with our Privacy Policy, which explains how we use the personal data involved. The Services are the Nexus Forge Gaming website at https://nfgcord.com, the web app at https://nfgcord.com/app, and the Windows desktop app.
+**Last Updated:** December 29, 2026
+
+**Effective Date:** [Effective Date]
+
+**Operator:** TRH Development, a sole proprietorship owned and operated by Hank [Full Legal Name]
+
+This Cookie Policy explains the cookies and browser storage that Nexus Forge Gaming uses, and the optional analytics on the website. Please read it with our [Privacy Policy](/legal/privacy), which explains how we use the personal data involved.
+
+The **"Services"** are the website at https://nfgcord.com, the web app at https://nfgcord.com/app, the Windows desktop app (which opens the same website in its own window), and the features that run on them. There are no Nexus Forge Gaming apps for macOS, Android or iOS. **The Services are in open beta.**
 
 ## 1. Cookies and browser storage
 
-A cookie is a small piece of data that a website stores in your browser, and that the browser sends back to the website with later requests. Browser storage, called local storage and session storage, works in a similar way, but the app reads it in your browser and it is not sent to our servers automatically.
+A cookie is a small piece of data that a website stores in your browser. The browser sends it back to the website with later requests. Browser storage (local storage and session storage) is similar, but the page reads it in your browser. It is not sent to our servers automatically.
 
 ## 2. Our approach
 
-We use only the cookies and storage that the Services need in order to work: to keep you signed in, to protect your account, to record your age confirmation, and to remember a few choices. We do not use advertising cookies, analytics cookies, tracking cookies or social media cookies. The Services do not include third-party advertising, analytics or tracking scripts.
+We use three kinds of items:
 
-Every item in this policy is used only to run the Services or to remember a choice you have made in them. None is set for advertising or tracking, so there are no optional advertising or tracking cookies to switch off. Clearing the items that keep you signed in or protect your account stops the Services from working for you, as Section 8 explains. Clearing the items that only remember your choices resets those choices and nothing more.
+- **Essential.** Needed to sign you in, protect your account and record your age confirmation. You cannot switch these off and still use the Services.
+- **Settings.** Browser storage that remembers choices you make, such as your theme or layout.
+- **Optional.** Analytics and embedded video players. These are used only as Sections 6 and 7 describe.
 
-## 3. Cookies we set
+The Services contain no advertising, and no third-party advertising or tracking SDKs.
 
-| Name | What it is for | Lifetime | Settings |
+## 3. The cookie banner
+
+On your first visit, a cookie banner offers **"Accept all"**, **"Reject non-essential"** and **"Customize"**. You can change your choice at any time from **"Cookie settings"** in the site footer. We remember your choice in your browser for 12 months. We ask again after that, or when this policy changes.
+
+[VERIFY before publishing: the cookie banner is live and Cloudflare's automatic analytics injection is switched off, so analytics runs only after consent.]
+
+## 4. Cookies we set
+
+| Name | What it does | Lifetime | Settings |
 |---|---|---|---|
-| nf_refresh | Keeps you signed in. It holds a sign-in token that page scripts cannot read. | 30 days by default, or until you sign out | HTTP-only, Secure on production connections, SameSite=Lax, path / |
-| nf_csrf | Protects your account against requests made by other websites on your behalf. The app sends the same value back in a request header, and the server refuses changes where the two do not match. | Same as nf_refresh | Not HTTP-only, so page scripts can read it. Secure on production connections, SameSite=Lax, path / |
-| nexusforge_age18, or __Host-nexusforge_age18 on secure production connections | Records that you confirmed you are 18 or older, so you are not asked on every visit. The value is a signed token that records when you confirmed and a short hash of your browser's user-agent string. It does not contain your date of birth. | Five years | HTTP-only, Secure on production connections, SameSite=Strict, path / |
+| nf_refresh | Keeps you signed in. It holds a sign-in token that page scripts cannot read. | 30 days, renewed while you use the Services, or until you sign out | HTTP-only, Secure on the live site, SameSite=Lax, path / |
+| nf_csrf | Protects your account against requests that other websites try to make in your name. The page sends the same value back in a request header, and the server refuses changes where the two do not match. | Same as nf_refresh | Readable by page scripts, Secure on the live site, SameSite=Lax, path / |
+| __Host-nexusforge_age18 (nexusforge_age18 on non-secure or local connections) | Records that you confirmed you are 18 or older, so you are not asked on every visit. It is a signed value holding the time you confirmed and a short hash of your browser's user-agent text. It does not contain your date of birth. | Five years | HTTP-only, Secure on the live site, SameSite=Strict, path / |
 
-The nf_refresh and nf_csrf cookies are set when you sign in and are refreshed as your sign-in is renewed. When you sign out, the server removes both of them. The age-gate cookie is set when you confirm that you are 18 or older. If you choose to leave the age gate, the app removes it.
+nf_refresh and nf_csrf are set when you sign in and renewed as your sign-in is renewed. Signing out removes both. The age cookie is set when you confirm your age at the age gate, and is removed if you choose to leave the age gate.
 
-## 4. Browser storage the app uses
+[VERIFY before publishing: whether Cloudflare sets any cookie of its own on nfgcord.com (for example a bot-protection cookie). If so, list it here.]
 
-The web app also stores the following items in your browser. The items marked "this browser" stay in that browser until they are removed; the items marked "this session" are removed when that browser session ends.
+## 5. Browser storage we use
 
-| Key | Where | What it is for |
+"Local storage" items stay until they are removed. "Session storage" items are removed when the browser session ends. Some key names include an older product name. In the table, `<user ID>` means your account's ID, so there is one saved entry for each account used on the browser.
+
+| Key | Where | What it does |
 |---|---|---|
-| nexusforge-auth-session | Local storage if you chose to stay signed in, otherwise session storage | Your sign-in state: a short-lived access token, the CSRF value that matches nf_csrf, and the profile details the app needs to show your account. |
-| nexusforge-auth-persist-mode | Local storage | Remembers whether your sign-in state is kept in local storage or in session storage. |
-| vexora-workspace | Local storage | Remembers the Forge you last selected. |
-| vx-collapsed-categories | Local storage | Remembers which channel categories you have collapsed. |
-| nf-get-started-dismissed | Local storage | Remembers that you dismissed the "Get started" panel. |
-| nf-media-prefs:<your user ID> | Local storage | Your voice and video device choices. There is one saved entry for each account on the browser. |
-| vx-suspension | Session storage | Details of an account suspension, kept so that the suspension notice can still be shown after the page is reloaded. |
-| nf-stale-build-reload | Session storage | A short marker, removed after 60 seconds, that stops the app reloading again and again when a new version of the app has been published. |
+| nexusforge-auth-session | Local storage if you chose to stay signed in, otherwise session storage | Your sign-in state: a short-lived access token, the value that matches nf_csrf, and the account details the app needs to show. |
+| nexusforge-auth-persist-mode | Local storage | Remembers which of the two places holds your sign-in state. |
+| vexora-workspace | Local storage | Remembers the Forge you last selected and the channel you last opened in each Forge. |
+| vx-collapsed-categories | Local storage | Remembers which channel categories you collapsed. |
+| nf-layout | Local storage | Your layout choices, such as panel widths. |
+| nf-appearance:device | Local storage | Theme, animation and accessibility choices for this browser. |
+| nf-appearance:`<user ID>` | Local storage | The appearance choices for one account. |
+| nf-media-prefs:`<user ID>` | Local storage | Your microphone, camera and speaker choices and call settings. |
+| nf-peer-volumes | Local storage | The volume you set for other people in calls. It is keyed by their account IDs. |
+| nf-eggs:`<user ID>` | Local storage | Which hidden extras ("easter eggs") you have found. |
+| nf-get-started-dismissed | Local storage | Remembers that you closed the "Get started" panel. |
+| nf-consent | Local storage | Your cookie choice: whether analytics is allowed, the policy version you answered, and when you chose. It is kept for 12 months. |
+| vx-suspension | Session storage | Details of an account suspension or ban, so the notice still shows after a reload. |
+| nf-stale-build-reload | Session storage | A short marker, removed after 60 seconds, that stops the app reloading again and again after an update. |
 
-The access token in the sign-in state is short-lived. The app renews it with the nf_refresh cookie, so the access token does not keep you signed in by itself.
+The web app also registers a small background script (a service worker) to show push notifications. If you turn push notifications on, your browser keeps the push subscription.
 
-## 5. The desktop app
+## 6. Analytics (optional)
 
-The Windows desktop app stores its data on your computer, in the app's own data folder. That folder holds the browser data the app needs for the Services, which includes the cookies and storage described in this policy, and the desktop app's own files. Those files include the window position and size, your desktop preferences, the state of update checks, startup and local logs, and any downloaded update files. Removing the app's data folder, or uninstalling the app and deleting that folder, removes this data from your computer. Signing out removes the sign-in cookies and the sign-in session the app keeps.
+We use **Cloudflare Web Analytics**, a page-view counter from Cloudflare that does not use cookies. It runs only if you choose "Accept all" or turn on Analytics in the banner. It receives the page address, referrer, browser type and page-load performance. Your IP address reaches Cloudflare with every request to the website, because all traffic passes through Cloudflare's network, whatever you choose.
 
-## 6. Third-party services
+## 7. Third-party services
 
-Most of the Services run from our own website. The app's fonts are served from our website, so your browser does not contact a font provider when you use the app.
+The app's fonts are served from our own website.
 
-Two services are used in the Services and set their own storage:
+- **Video players.** Clip links from YouTube, Twitch, Kick and Streamable can be played inside messages and posts. A player loads only after you press play. Those sites then receive your IP address and browser details, and may set their own cookies.
+- **Stripe** runs the checkout and billing pages for Core+. Those pages belong to Stripe and follow Stripe's cookie policy. During the open beta, Stripe runs in test mode.
+- **Discord** is used only if you choose to link a Discord account. Discord's cookies and policy apply on Discord's own websites.
 
-- **Stripe** runs the checkout and billing pages for purchases. Those pages are operated by Stripe and are governed by Stripe's cookie policy, not this one.
-- **Discord** is used only if you choose to link a Discord account. Discord's own cookies and policy apply on Discord's websites.
+Link previews are built by our server, so building a preview does not set cookies in your browser.
 
-Link previews are built by our server, so the websites that a link points to do not receive your browser's cookies from us, and they do not set cookies in your browser when a preview is built.
+## 8. The desktop app
 
-## 7. How to control cookies and storage
+The Windows desktop app has no telemetry, analytics of its own or crash uploads. It opens the website in its own window, so the items above also apply there. It keeps them, and its own files (window position, preferences, update state, a diagnostics log and downloaded installers), in its data folder under your Windows user profile. Uninstalling the app does not remove that folder. You can delete it yourself after uninstalling.
 
-You can view, block and delete cookies and site data in your browser's privacy or site settings. The exact menus differ between browsers, so look for the section on cookies and site data. You can also delete the browser storage for the Services from the same settings, or by clearing the site data for nfgcord.com.
+[VERIFY before publishing: whether the cookie banner and analytics consent behave the same inside the desktop app.]
 
-Deleting the cookies or storage described in this policy signs you out, and the app will ask you to sign in again. Deleting the age-gate cookie means you will be asked to confirm your age again.
+## 9. How to control cookies and storage
 
-## 8. What happens if you block them
+Use "Cookie settings" for the optional items. You can also view, block and delete cookies and site data in your browser's privacy or site settings, including all site data for nfgcord.com. Deleting these items signs you out, resets saved choices and means you will be asked to confirm your age again.
 
-Blocking or deleting these cookies and storage affects the Services as follows.
+## 10. What happens if you block them
 
-- **Blocking nf_refresh** means the app cannot keep you signed in. When your current sign-in expires, you will be signed out, and you will not be able to sign in again until the cookie is allowed.
-- **Blocking nf_csrf** means the Services refuse any request that changes your data, such as sending a message, saving a profile or making a purchase, and show an error when you try.
-- **Blocking the age-gate cookie** means you will be shown the age gate on every visit, and you cannot use the Services until you confirm your age.
-- **Blocking local storage or session storage** means the app cannot keep your selected Forge, your display and device choices, or the sign-in state kept there. The app can still renew your sign-in from nf_refresh if that cookie is allowed.
+- **nf_refresh:** you will be signed out when your current sign-in expires, and the app cannot keep you signed in.
+- **nf_csrf:** the Services refuse requests that change your data, such as sending a message or saving your profile.
+- **The age cookie:** signed-out pages will ask you to confirm your age again each time.
+- **Browser storage:** saved choices are lost, and parts of the app may not work properly.
 
-The sign-in cookies, the CSRF cookie and the age-gate cookie are needed to use the Services. Blocking browser storage removes saved choices and stored sign-in state, but the Services can still work while the cookies are allowed.
+Rejecting the optional items does not limit your use of the Services. Video players still load only if you press play.
 
-## 9. Changes to this policy
+## 11. Changes to this policy
 
-We will update this Cookie Policy when we add, remove or change a cookie or a type of storage. We will also update the version number and effective date. The Privacy Policy describes how we tell you about material changes.
+We will update this policy when we add, remove or change a cookie, a type of storage or an analytics tool, and will change the date above. If a change is material, we will tell you in the Services.
 
-## 10. Contact us
+## 12. Contact us
 
-To ask a question about this Cookie Policy, or to make a privacy request, use the Support page at https://nfgcord.com/support. Never send us your password or sign-in codes.
+- **Operator:** TRH Development, a sole proprietorship owned and operated by Hank [Full Legal Name]
+- **Privacy questions and requests:** [Privacy Contact Email]
+- **Support:** the Support page at https://nfgcord.com/support, or [Support Email Address]
+- **Postal address:** [Business Mailing Address]
 
-- **Operator:** TRH Development, a sole proprietorship owned and operated by Hank
-- **Website:** https://nfgcord.com
+Never send us your password or sign-in codes.

@@ -25,9 +25,9 @@ export const LEGAL_DRAFT_FILES: Record<string, string> = {
 };
 
 /** Bump when the files in apps/server/legal change, so the new text is loaded for review once. */
-export const LEGAL_DRAFT_REVISION = "2026-11-01";
+export const LEGAL_DRAFT_REVISION = "2026-12-29";
 const DRAFT_SUMMARY =
-  "Draft revised on 1 November 2026 against what the app actually does (see docs/legal/texas/README.md for the open legal questions). Fill in every [placeholder], resolve the [VERIFY] and [OWNER DECISION] notes, and have counsel review it before publishing.";
+  "Draft revised on 29 December 2026 against what the app actually does (see docs/legal/texas/README.md for the open legal questions). Fill in every [placeholder], resolve the [VERIFY] and [OWNER DECISION] notes, and have counsel review it before publishing.";
 
 const LEGAL_DIR = new URL("../../legal/", import.meta.url);
 
@@ -84,6 +84,16 @@ export async function ensureLegalPolicies() {
     }
     if (openDraft && openDraft.content.trim() === content) {
       await logLegal(SYSTEM_ACTOR, "draft.load", entry.slug, openDraft.id, openDraft.version, { revision: LEGAL_DRAFT_REVISION, note: "Already the current draft" });
+      continue;
+    }
+
+    const published = await prisma.legalPolicyVersion.findFirst({
+      where: { policyId: policy.id, status: "PUBLISHED" },
+      orderBy: { version: "desc" },
+      select: { id: true, version: true, content: true },
+    });
+    if (published && published.content.trim() === content) {
+      await logLegal(SYSTEM_ACTOR, "draft.load", entry.slug, published.id, published.version, { revision: LEGAL_DRAFT_REVISION, note: "Already the published text" });
       continue;
     }
 

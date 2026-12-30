@@ -6,7 +6,7 @@ Draft pending attorney review. This document is not final and is not legal advic
 
 **Version 1.0 (draft)**
 
-**Last Updated:** November 1, 2026
+**Last Updated:** December 29, 2026
 
 **Effective Date:** [Effective Date]
 
@@ -283,7 +283,7 @@ A suspended account cannot sign in or use the Services until the suspension ends
 
 ## 12. Reports, Support and Appeals
 
-You can report messages, profiles and Forges with the in-app Report option, ask for help with a support ticket, or use the Report a problem form on the Support page at https://nfgcord.com/support, which works without an account. Reports about channel messages go to that Forge's moderators, and our staff can review any report. Reports are handled under the Moderation Policy.
+You can report messages and profiles with the in-app Report option. To report a whole Forge, or anything else, open a support ticket or use the Report a problem form on the Support page at https://nfgcord.com/support, which works without an account. Reports about channel messages go to that Forge's moderators, and our staff can review any report. Reports are handled under the Moderation Policy.
 
 If we take action against your account, Content or Forge, you may appeal under the Appeals Policy.
 
