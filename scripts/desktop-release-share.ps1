@@ -646,6 +646,12 @@ $manifestJson = $manifest | ConvertTo-Json -Depth 10
 $releaseManifestPath = Join-Path $releaseDir "desktop-update.json"
 Copy-Item -Path $manifestPath -Destination $releaseManifestPath -Force
 
+# This script writes the manifest unsigned. Once a signing key is built in, the app refuses it until it is signed.
+& node (Join-Path $PSScriptRoot "desktop-update-signing\verify-manifest.mjs") $manifestPath
+if ($LASTEXITCODE -ne 0) {
+  Write-Warning ("Sign {0} with sign-manifest.mjs, then copy it over {1}, before anyone updates from it." -f $manifestPath, $releaseManifestPath)
+}
+
 Invoke-CommandWithRetry -Description "desktop manifest validation" -MaxAttempts 2 -DelaySeconds 2 -Action {
   & npm.cmd run desktop:manifest:validate -w @nexusforge/server
 }

@@ -162,6 +162,12 @@ function refreshReleaseManifestSha(installerInfo) {
 
   fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
   console.log(`[desktop-installer] Refreshed release manifest sha256 at ${manifestPath}`);
+
+  // A changed value breaks an earlier signature. Only a warning here: the publish and deploy scripts enforce it.
+  const verifyScript = path.join(process.cwd(), "scripts", "desktop-update-signing", "verify-manifest.mjs");
+  if (spawnSync(process.execPath, [verifyScript, manifestPath], { stdio: "inherit" }).status !== 0) {
+    console.warn(`[desktop-installer] WARNING: sign ${manifestPath} with sign-manifest.mjs before publishing it.`);
+  }
 }
 
 try {

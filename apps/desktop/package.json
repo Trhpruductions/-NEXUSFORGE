@@ -16,6 +16,7 @@
     "appId": "com.nexusforge.desktop",
     "productName": "Nexus Forge Gaming Desktop",
     "electronVersion": "42.11.15",
+    "beforePack": "./build-hooks/before-pack.js",
     "directories": {
       "output": "release"
     },

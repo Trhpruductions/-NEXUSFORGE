@@ -71,6 +71,11 @@ if (-not (Test-Path -Path $manifestPath)) {
   Write-ErrorAndExit "desktop-update.json not found in bundle directory: $BundleDir"
 }
 
+& node (Join-Path $PSScriptRoot "desktop-update-signing\verify-manifest.mjs") $manifestPath
+if ($LASTEXITCODE -ne 0) {
+  Write-ErrorAndExit "desktop-update.json is not validly signed. Refusing to publish."
+}
+
 $worktreeRoot = if (-not [string]::IsNullOrWhiteSpace($WorktreeDir)) { $WorktreeDir } else { Join-Path $repoRoot "..\gh-pages-worktree" }
 $worktreeRoot = Resolve-Path -Path $worktreeRoot -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Path -ErrorAction SilentlyContinue
 if (-not $worktreeRoot) {

@@ -24,6 +24,10 @@ const originRules = require("./lib/origin-rules");
 const { createIpcGuard } = require("./lib/ipc-policy");
 const { decidePermission } = require("./lib/permission-rules");
 const updateDownload = require("./lib/update-download");
+const updateManifest = require("./lib/update-manifest");
+const { UPDATE_SIGNING_PUBLIC_KEY } = require("./lib/update-signing-key");
+const pageState = require("./lib/page-state");
+const changelogPage = require("./lib/changelog-page");
 const { createRotatingLog, formatConsoleMessage } = require("./lib/log-rotation");
 const { createRendererRecovery } = require("./lib/crash-recovery");
 const offlinePage = require("./lib/offline-page");
@@ -31,6 +35,9 @@ const desktopPrefs = require("./lib/desktop-preferences");
 
 // Shown when a manifest has no valid hash. The update is not downloaded or installed in that case.
 const NO_HASH_MESSAGE = "The update manifest has no valid SHA-256 hash, so this update was refused. Nothing was downloaded or installed.";
+// Shown while this build has no update-signing public key (lib/update-signing-key.js): nothing can be checked.
+const NO_SIGNING_KEY_MESSAGE =
+  "Update checks need a signed manifest, and this version has no signing key built in yet. Nothing was downloaded or installed.";
 
 const localStartUrl = launchConfig.LOCAL_START_URL;
 const { isLocalHostTarget, normalizeUrl } = launchConfig;
@@ -122,6 +129,14 @@ const stableCacheDir = path.join(app.getPath("temp"), "nexusforge-desktop-cache"
 const stableCodeCacheDir = path.join(app.getPath("temp"), "nexusforge-desktop-code-cache");
 const updateManifestUrl = launchConfig.resolveUpdateManifestUrl(launchSettings);
 const updateCheckIntervalMs = 15 * 60 * 1000;
+
+/** Where the manifest and installers may come from. Dev builds also accept the configured test manifest's origin. */
+function isAllowedUpdateAddress(value) {
+  return updateDownload.isAllowedUpdateUrl(value, {
+    isPackaged: app.isPackaged,
+    devOrigins: app.isPackaged ? [] : [originRules.originOf(updateManifestUrl)],
+  });
+}
 const remindLaterDelayMs = 60 * 60 * 1000;
 const viewChangesSnoozeDelayMs = 15 * 60 * 1000;
 const updateDownloadDir = path.join(app.getPath("userData"), "updates");
@@ -151,6 +166,8 @@ let startupUpdateCheckPromise = null;
 let startupUpdatePromptPromise = null;
 let startupUpdatePromptResolver = null;
 let installInProgress = false;
+/** The last manifest refusal written to startup.log, so the 15-minute checks do not repeat it. */
+let lastLoggedRefusal = null;
 let skipAutoInstallOnQuit = false;
 let isQuitting = false;
 let appTray = null;
@@ -549,13 +566,19 @@ function mainWindowPageKind() {
   );
 }
 
+/** The update state as pages may see it: no local paths or download details (lib/page-state.js). */
+function publicUpdateRuntime() {
+  return pageState.publicUpdateState(updateRuntime, [app.getPath("home"), app.getPath("userData")]);
+}
+
 function emitUpdateRuntime() {
-  // Update details (including the installer's local path) go to trusted pages only.
+  // Trusted pages only.
+  const state = publicUpdateRuntime();
   if (mainWindowPageKind()) {
-    mainWindow.webContents.send("nexusforge-desktop:update-state", updateRuntime);
+    mainWindow.webContents.send("nexusforge-desktop:update-state", state);
   }
   if (splashWindow && !splashWindow.isDestroyed()) {
-    splashWindow.webContents.send("nexusforge-desktop:update-state", updateRuntime);
+    splashWindow.webContents.send("nexusforge-desktop:update-state", state);
   }
 }
 
@@ -599,16 +622,6 @@ function isVersionGreater(nextVersion, currentVersion) {
   return false;
 }
 
-function sanitizeReleaseNotes(input) {
-  if (!Array.isArray(input)) {
-    return [];
-  }
-  return input
-    .map((item) => String(item || "").trim())
-    .filter(Boolean)
-    .slice(0, 12);
-}
-
 function snoozeUpdateReminder(delayMs = remindLaterDelayMs) {
   updateRuntime = {
     ...updateRuntime,
@@ -619,10 +632,6 @@ function snoozeUpdateReminder(delayMs = remindLaterDelayMs) {
 }
 
 async function showChangelogWindow() {
-  const notes = updateRuntime.notes.length
-    ? updateRuntime.notes
-    : ["Performance optimizations", "Stability improvements", "Quality-of-life updates"];
-  const list = notes.map((note) => `<li>${note.replace(/[<>]/g, "")}</li>`).join("");
   const changelogWindow = new BrowserWindow({
     width: 760,
     height: 560,
@@ -631,32 +640,22 @@ async function showChangelogWindow() {
     backgroundColor: "#020617",
     icon: appIconPath,
     webPreferences: {
+      nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
     },
   });
 
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What's New</title>
-  <style>
-  :root{color-scheme:dark;--text:#e6edf7;--muted:#9fb3cc;--line:rgba(125,211,252,.24);--panel:rgba(13,20,36,.76);--accent:#f97316;--accent-strong:#fb923c}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;padding:24px;background:radial-gradient(circle at 12% 14%,rgba(249,115,22,.24),transparent 31%),radial-gradient(circle at 84% 16%,rgba(125,211,252,.2),transparent 35%),linear-gradient(145deg,#0b1220 0%,#131c2f 52%,#1f1234 100%);color:var(--text);font-family:Bahnschrift,"Segoe UI Variable","Trebuchet MS",sans-serif;display:grid;place-items:center}
-  .panel{width:min(760px,100%);border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(15,23,42,.86),rgba(15,23,42,.7)),var(--panel);padding:22px;box-shadow:0 24px 62px rgba(5,9,18,.56),inset 0 1px 0 rgba(255,255,255,.08)}
-  .eyebrow{margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7dd3fc}
-  h1{margin:10px 0 8px;font-size:34px;line-height:.95;letter-spacing:-.02em}
-  .meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-  .version-chip{padding:8px 12px;border-radius:999px;background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.2);font-size:12px;color:#d8e5f7}
-  .subtitle{margin:0;color:var(--muted);line-height:1.55}
-  ul{margin:16px 0 0;padding-left:20px;display:grid;gap:10px}
-  li{padding:10px 12px;border:1px solid rgba(148,163,184,.22);border-radius:10px;background:rgba(2,6,23,.52)}
-  .footer{margin-top:18px;display:flex;justify-content:flex-end}
-  .close-btn{border:0;border-radius:11px;padding:10px 14px;background:linear-gradient(135deg,var(--accent),var(--accent-strong));color:#1b1207;font-weight:700;cursor:pointer}
-  .close-btn:hover{filter:saturate(1.07)}
-  </style></head>
-  <body><main class="panel"><p class="eyebrow">Nexus Forge Gaming Desktop Update</p><h1>What is New</h1>
-  <div class="meta"><p class="subtitle">Review the latest desktop improvements before you continue.</p><span class="version-chip">Version ${String(updateRuntime.latestVersion || app.getVersion())}</span></div>
-  <ul>${list}</ul><div class="footer"><button class="close-btn" onclick="window.close()">Close</button></div></main></body></html>`;
-  await changelogWindow.loadURL(`data:text/html,${encodeURIComponent(html)}`);
+  // The page only shows text and a Close button: it never navigates and opens no windows.
+  changelogWindow.webContents.on("will-navigate", (event) => event.preventDefault());
+  changelogWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  await changelogWindow.loadURL(
+    changelogPage.changelogPageUrl({
+      version: updateRuntime.latestVersion,
+      fallbackVersion: app.getVersion(),
+      notes: updateRuntime.notes,
+    }),
+  );
 }
 
 async function showUpdateReadyDialog() {
@@ -696,6 +695,8 @@ async function downloadUpdateInstaller(downloadUrl, latestVersion) {
   const result = await updateDownload.downloadToFile({
     url: downloadUrl,
     destinationPath,
+    // Every redirect on the way must also be an update host.
+    isAllowedUrl: isAllowedUpdateAddress,
     onProgress: (receivedBytes, totalBytes) => {
       const downloadPercent = totalBytes ? Math.min(100, Math.round((receivedBytes / totalBytes) * 100)) : 0;
       if (downloadPercent === lastPercent) {
@@ -718,19 +719,6 @@ function normalizeDownloadCandidates(primaryUrl, secondaryUrls) {
     .filter(Boolean);
 
   return Array.from(new Set(candidates));
-}
-
-function resolveManifestUrlCandidate(candidateUrl, manifestUrl) {
-  const raw = String(candidateUrl || "").trim();
-  if (!raw) {
-    return null;
-  }
-
-  try {
-    return new URL(raw, manifestUrl).toString();
-  } catch {
-    return null;
-  }
 }
 
 async function installDownloadedUpdate() {
@@ -845,21 +833,31 @@ async function beginBackgroundUpdateDownload(forceInstallAfterDownload = false) 
   emitUpdateRuntime();
 
   try {
-    // The packaged app downloads installers over https only.
-    const candidateUrls = normalizeDownloadCandidates(updateRuntime.downloadUrl, updateRuntime.downloadUrls).filter((value) =>
-      updateDownload.isAcceptableDownloadUrl(value, { isPackaged: app.isPackaged }),
+    // Installers come from the update hosts only (https in the packaged app).
+    const candidateUrls = normalizeDownloadCandidates(updateRuntime.downloadUrl, updateRuntime.downloadUrls).filter(
+      isAllowedUpdateAddress,
     );
     if (!candidateUrls.length) {
       throw new Error("No usable update download URL is available in the update manifest.");
     }
     // Partial files left by an earlier run that was closed mid-download.
     updateDownload.removeStalePartialDownloads(updateDownloadDir);
+    // Installers from earlier updates; a new one is about to be downloaded.
+    updateDownload.removeOldInstallers(updateDownloadDir);
 
     let installerPath = null;
     let lastDownloadError = null;
     for (const candidateUrl of candidateUrls) {
       try {
-        installerPath = await downloadUpdateInstaller(candidateUrl, updateRuntime.latestVersion);
+        const downloadedPath = await downloadUpdateInstaller(candidateUrl, updateRuntime.latestVersion);
+        // A file that does not match the manifest (a stale "Latest" copy, say), or that the manifest gives no valid
+        // hash for, is discarded and the next address is tried.
+        const verified = await integrity.verifyInstallerIntegrity(downloadedPath, updateRuntime.sha256);
+        if (!verified.ok) {
+          integrity.discardOwnedInstaller(downloadedPath, downloadedPath);
+          throw new Error(verified.reason);
+        }
+        installerPath = downloadedPath;
         break;
       } catch (error) {
         lastDownloadError = error;
@@ -868,13 +866,6 @@ async function beginBackgroundUpdateDownload(forceInstallAfterDownload = false) 
 
     if (!installerPath) {
       throw lastDownloadError || new Error("Unable to download installer from any configured URL.");
-    }
-
-    // A file that does not match the manifest, or that the manifest gives no valid hash for, is discarded here.
-    const verified = await integrity.verifyInstallerIntegrity(installerPath, updateRuntime.sha256);
-    if (!verified.ok) {
-      integrity.discardOwnedInstaller(installerPath, installerPath);
-      throw new Error(verified.reason);
     }
 
     updateRuntime = {
@@ -951,29 +942,36 @@ async function checkForUpdates(trigger = "manual") {
   emitUpdateRuntime();
 
   try {
-    const response = await fetchWithTimeout(updateManifestUrl, { cache: "no-store" }, 10000);
-    if (!response.ok) {
-      throw new Error(`Update manifest request failed (${response.status}).`);
+    const payload = await updateDownload.fetchManifest({ url: updateManifestUrl, isAllowedUrl: isAllowedUpdateAddress });
+    // Only a manifest signed with the built-in key is used. Anything else is treated as no update.
+    const signature = updateManifest.verifyManifestSignature(payload, { publicKey: UPDATE_SIGNING_PUBLIC_KEY });
+    if (!signature.ok) {
+      if (signature.code !== lastLoggedRefusal) {
+        lastLoggedRefusal = signature.code;
+        appendStartupLog(`[update] manifest refused (${signature.code}): ${signature.reason}`);
+      }
+      updateRuntime = {
+        ...updateRuntime,
+        checking: false,
+        updatePromptPending: false,
+        lastCheckedAt: new Date().toISOString(),
+        lastError:
+          signature.code === "no-key" ? NO_SIGNING_KEY_MESSAGE : `${signature.reason} Nothing was downloaded or installed.`,
+      };
+      emitUpdateRuntime();
+      return updateRuntime;
     }
+    lastLoggedRefusal = null;
 
-    const payload = await response.json();
-    const latestVersion = String(payload?.version || "").trim();
-    const notes = sanitizeReleaseNotes(payload?.notes);
-    const downloadUrl = resolveManifestUrlCandidate(payload?.downloadUrl, updateManifestUrl);
-    const downloadUrls = Array.isArray(payload?.downloadUrls)
-      ? payload.downloadUrls
-          .map((value) => resolveManifestUrlCandidate(value, updateManifestUrl))
-          .filter(Boolean)
-      : [];
-    // Only a valid 64-character hash is kept. Anything else is null, and an update with no hash is refused.
-    const sha256 = integrity.normalizeSha256(payload?.sha256);
+    const info = updateManifest.readUpdateInfo(payload, { manifestUrl: updateManifestUrl, isAllowedUrl: isAllowedUpdateAddress });
+    if (info.refusedUrls.length) {
+      appendStartupLog(`[update] ignored download addresses outside the update hosts: ${info.refusedUrls.join(", ")}`);
+    }
+    const { version: latestVersion, notes, downloadUrls, sha256 } = info;
+    const downloadUrl = downloadUrls[0] || null;
     const hasUpdate = Boolean(latestVersion) && isVersionGreater(latestVersion, app.getVersion());
     const refusedNoHash = hasUpdate && !sha256;
-    const payloadForceUpdate =
-      payload?.forceUpdate === true ||
-      payload?.required === true ||
-      payload?.mandatory === true ||
-      payload?.forceRequired === true;
+    const payloadForceUpdate = info.forceUpdate;
     // A required update that cannot be verified is not enforced: the app keeps working, and the refusal is shown instead.
     const forceRequired = hasUpdate && !refusedNoHash && (payloadForceUpdate || forceUpdateByDefault);
     const sameAvailableVersion = hasUpdate && updateRuntime.latestVersion === latestVersion;
@@ -2906,7 +2904,7 @@ app.whenReady().then(async () => {
       app.quit();
     }
   });
-  handleIpc("nexusforge-desktop:get-startup-health", async () => startupHealth);
+  handleIpc("nexusforge-desktop:get-startup-health", async () => pageState.publicStartupHealth(startupHealth));
   handleIpc("nexusforge-desktop:get-local-stack-status", async (_event, page) => {
     // Ports are only probed for local dev targets; a hosted page gets the launch mode without any local details.
     if (isLocalStartTarget && !app.isPackaged) {
@@ -2925,7 +2923,7 @@ app.whenReady().then(async () => {
       timestamp: localStackStatus.timestamp,
     };
   });
-  handleIpc("nexusforge-desktop:get-update-state", async () => updateRuntime);
+  handleIpc("nexusforge-desktop:get-update-state", async () => publicUpdateRuntime());
   handleIpc("nexusforge-desktop:get-pricing-catalog", async () => {
     try {
       const catalog = await fetchPricingCatalog();
@@ -2966,11 +2964,14 @@ app.whenReady().then(async () => {
     }
     return changeDesktopPreferences(patch);
   });
-  handleIpc("nexusforge-desktop:check-updates-now", async () => checkForUpdates("manual"));
+  handleIpc("nexusforge-desktop:check-updates-now", async () => {
+    await checkForUpdates("manual");
+    return publicUpdateRuntime();
+  });
   handleIpc("nexusforge-desktop:download-update-now", async () => {
     resolveStartupUpdatePrompt("accept");
     await beginBackgroundUpdateDownload(false);
-    return updateRuntime;
+    return publicUpdateRuntime();
   });
   handleIpc("nexusforge-desktop:resolve-update-prompt", async (_event, _page, choice) => {
     resolveStartupUpdatePrompt(String(choice || "skip"));
@@ -3051,7 +3052,7 @@ app.whenReady().then(async () => {
       await ensureAppReachable("maintenance");
     }
 
-    return startupHealth;
+    return pageState.publicStartupHealth(startupHealth);
   });
   handleIpc("nexusforge-desktop:reload-window", async () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -3071,7 +3072,7 @@ app.whenReady().then(async () => {
       timestamp: new Date().toISOString(),
     });
 
-    return startupHealth;
+    return pageState.publicStartupHealth(startupHealth);
   });
   handleIpc("nexusforge-desktop:restart-clean-session", async () => {
     resetDevQuotaDatabase();
@@ -3095,7 +3096,7 @@ app.whenReady().then(async () => {
       app.exit(0);
     }, 150);
 
-    return startupHealth;
+    return pageState.publicStartupHealth(startupHealth);
   });
 
   if (app.isPackaged && desktopPreferences.minimizeToTray) {

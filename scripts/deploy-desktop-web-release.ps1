@@ -151,6 +151,11 @@ try {
     throw "Bundle artifact consistency validation failed. Refusing deploy."
   }
 
+  & node .\scripts\desktop-update-signing\verify-manifest.mjs $manifestPath
+  if ($LASTEXITCODE -ne 0) {
+    throw "The bundle's desktop-update.json is not validly signed. Refusing deploy."
+  }
+
   $uploadFiles = @($manifestPath, $stableInstallerPath, $versionedInstaller.FullName)
   foreach ($source in $uploadFiles) {
     Write-Host ("[desktop-release-deploy] Uploading {0}" -f ([System.IO.Path]::GetFileName($source))) -ForegroundColor Cyan

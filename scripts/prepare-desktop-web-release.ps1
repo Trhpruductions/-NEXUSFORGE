@@ -114,6 +114,12 @@ Use nginx-desktop-release.conf rules and disable CDN/page rewrite rules for thes
 
   Set-Content -Path (Join-Path $bundleDir "VERIFY-DEPLOYMENT.txt") -Value $verifyNotes -Encoding UTF8
 
+  # The rewrite above breaks any earlier signature. Only a warning here: the publish and deploy scripts enforce it.
+  & node (Join-Path $PSScriptRoot "desktop-update-signing\verify-manifest.mjs") $bundleManifestPath
+  if ($LASTEXITCODE -ne 0) {
+    Write-Warning ("Sign {0} with sign-manifest.mjs before publishing or deploying." -f $bundleManifestPath)
+  }
+
   Write-Host "[desktop-release-bundle] PASS" -ForegroundColor Green
   Write-Host ("[desktop-release-bundle] Bundle: {0}" -f $bundleDir) -ForegroundColor Cyan
   Write-Host ("[desktop-release-bundle] Files: desktop-update.json, {0}, {1}, nginx-desktop-release.conf, VERIFY-DEPLOYMENT.txt" -f $latestInstallerName, $versionedInstallerName) -ForegroundColor Cyan

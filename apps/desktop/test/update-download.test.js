@@ -185,11 +185,15 @@ test("partial files from an earlier run are removed; finished installers are kep
 });
 
 test("the packaged app downloads over https only", () => {
-  assert.equal(download.isAcceptableDownloadUrl("https://trhpruductions.github.io/-NEXUSFORGE/Setup.exe", { isPackaged: true }), true);
-  assert.equal(download.isAcceptableDownloadUrl("http://example.com/Setup.exe", { isPackaged: true }), false);
-  assert.equal(download.isAcceptableDownloadUrl("http://127.0.0.2:3310/Setup.exe", { isPackaged: false }), true);
-  assert.equal(download.isAcceptableDownloadUrl("file:///C:/Setup.exe", { isPackaged: false }), false);
-  assert.equal(download.isAcceptableDownloadUrl("not a url", { isPackaged: false }), false);
+  const allowed = (url, isPackaged) => download.isAllowedUpdateUrl(url, { isPackaged });
+  assert.equal(allowed("https://trhpruductions.github.io/-NEXUSFORGE/Setup.exe", true), true);
+  assert.equal(allowed("https://nfgcord.com/desktop-update.json", true), true);
+  assert.equal(allowed("http://trhpruductions.github.io/Setup.exe", true), false);
+  assert.equal(allowed("https://example.com/Setup.exe", true), false);
+  assert.equal(allowed("http://127.0.0.2:3310/Setup.exe", true), false);
+  assert.equal(allowed("http://127.0.0.2:3310/Setup.exe", false), true);
+  assert.equal(allowed("file:///C:/Setup.exe", false), false);
+  assert.equal(allowed("not a url", false), false);
 });
 
 test("announced sizes are read strictly", () => {
@@ -200,4 +204,31 @@ test("announced sizes are read strictly", () => {
   }
   assert.equal(download.MAX_INSTALLER_BYTES, 300 * 1024 * 1024);
   assert.equal(download.STALL_TIMEOUT_MS, 60 * 1000);
+});
+
+const hops = (map) => async (url) => {
+  const location = map[url];
+  return location === undefined ? new Response("ok") : new Response(null, { status: 302, headers: { location } });
+};
+const onHost = (url) => url.startsWith("https://nfgcord.com/");
+
+test("redirects are followed only to allowed addresses, and not forever", async () => {
+  const follow = (map) => download.fetchAllowed("https://nfgcord.com/a", { fetchImpl: hops(map), isAllowedUrl: onHost });
+  assert.equal((await follow({ "https://nfgcord.com/a": "/b" })).url, "https://nfgcord.com/b");
+  await assert.rejects(follow({ "https://nfgcord.com/a": "https://evil.example/b" }), { code: "host-not-allowed" });
+  await assert.rejects(follow({ "https://nfgcord.com/a": "/a" }), { code: "too-many-redirects" });
+});
+
+test("the manifest has a size limit and may start with a byte order mark", async () => {
+  const get = (body) =>
+    download.fetchManifest({ url: "https://nfgcord.com/m", fetchImpl: async () => new Response(body), isAllowedUrl: onHost });
+  assert.deepEqual(await get('\uFEFF{"version":"9.0.0"}'), { version: "9.0.0" });
+  await assert.rejects(get("x".repeat(download.MAX_MANIFEST_BYTES + 1)), { code: "too-large" });
+});
+
+test("old installers are removed except the one to keep", () => {
+  const dir = tempDir();
+  for (const name of ["old.exe", "keep.exe", "notes.txt"]) fs.writeFileSync(path.join(dir, name), "x");
+  assert.equal(download.removeOldInstallers(dir, path.join(dir, "keep.exe")), 1);
+  assert.deepEqual(leftovers(dir).sort(), ["keep.exe", "notes.txt"]);
 });
