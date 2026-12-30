@@ -146,7 +146,7 @@ export async function suspendAccount(input: SuspendInput) {
         }
       : {
           subject: "Your Nexus Forge Gaming account has been suspended",
-          body: `Hi ${user.username},\n\nVexora staff have suspended your account.\n\nReason: ${input.reason}\n\n${ends}\n\nWhile it is suspended you can't sign in or use the app. If you think this was a mistake, you can appeal: the Appeals Policy in the Legal Center explains how.\n\nNexus Forge Gaming`,
+          body: `Hi ${user.username},\n\nNexus Forge Gaming staff have suspended your account.\n\nReason: ${input.reason}\n\n${ends}\n\nWhile it is suspended you can't sign in or use the app. If you think this was a mistake, you can appeal: the Appeals Policy in the Legal Center explains how.\n\nNexus Forge Gaming`,
         };
   void sendEmail(user.email, subject, body).catch((error) => console.error("[SUSPENSION] email failed", error));
 

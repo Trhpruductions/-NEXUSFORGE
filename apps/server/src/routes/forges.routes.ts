@@ -10,6 +10,7 @@ import { requireCsrf } from "../middleware/csrf.js";
 import { hasActiveFeatureEntitlement } from "../middleware/entitlements.js";
 import { consumeInvite, resolveInviteCode } from "../lib/forge-invites.js";
 import { canViewChannel, loadMemberContext } from "../lib/channel-access.js";
+import { isOwnImageUploadUrl } from "../lib/storage.js";
 
 const inviteCodeSchema = z
   .string()
@@ -19,11 +20,15 @@ const inviteCodeSchema = z
 
 const forgeTemplateSchema = z.enum(["TRH", "GAMING", "CREATOR", "ESPORTS", "STUDY"]);
 
-const createForgeSchema = z.object({
+// Shown to every member: an outside link would be a tracking pixel. Editing goes further and only takes
+// pictures uploaded for this server (ownedForgeImageKey), which can't exist before the server does.
+const OWN_PICTURE_ONLY = "Use a picture uploaded to Nexus Forge.";
+
+export const createForgeSchema = z.object({
   name: z.string().min(2).max(80),
   description: z.string().max(300).optional(),
-  icon: z.string().url().optional(),
-  banner: z.string().url().optional(),
+  icon: z.string().url().refine(isOwnImageUploadUrl, OWN_PICTURE_ONLY).optional(),
+  banner: z.string().url().refine(isOwnImageUploadUrl, OWN_PICTURE_ONLY).optional(),
   inviteCode: inviteCodeSchema.optional(),
   template: forgeTemplateSchema.optional(),
 });

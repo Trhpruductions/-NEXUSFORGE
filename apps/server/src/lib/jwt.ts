@@ -9,6 +9,11 @@ export type AccessTokenPayload = {
   appRole?: "USER" | "MODERATOR" | "ADMIN" | "EXEC" | "OWNER";
   jti: string; // Add a unique token ID to prevent reuse if revoked
   /**
+   * The sign-in session this token belongs to (RefreshToken.sessionId, kept across refreshes). Lets a sign-out
+   * close that device's live connection. Missing on tokens issued before it existed and on app tokens.
+   */
+  sid?: string;
+  /**
    * Set only on tokens issued to a third-party app through OAuth (the app's client id). Such tokens never carry
    * staff powers and are accepted only where app tokens are allowed (see APP_TOKEN_ROUTES in middleware/auth.ts).
    */

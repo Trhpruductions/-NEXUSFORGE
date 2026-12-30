@@ -637,6 +637,7 @@ export type BillingEntitlements = {
 export type BillingReadiness = {
   provider: "stripe";
   ready: boolean;
+  testMode?: boolean;
   configured: {
     stripeSecretKey: boolean;
     corePlusTierPrices: boolean;
@@ -882,6 +883,18 @@ export function revokeServerSession(): void {
 
 export function setApiUnauthorizedHandler(handler: (() => void) | null) {
   unauthorizedHandler = handler;
+}
+
+/**
+ * The server ended this sign-in (signed out from another device, password changed, account locked): drop it here
+ * too and go to the sign-in page, as a refused request does. Rate-limited the same way.
+ */
+export function endExpiredSession() {
+  const now = Date.now();
+  if (!useAuthStore.getState().accessToken || now - lastUnauthorizedHandledAt <= 500) return;
+  lastUnauthorizedHandledAt = now;
+  useAuthStore.getState().expireSession();
+  unauthorizedHandler?.();
 }
 
 api.interceptors.response.use(
@@ -1438,8 +1451,11 @@ export async function getDeletionStatus(accessToken: string) {
   return response.data;
 }
 
-export async function requestAccountDeletion(accessToken: string, csrfToken: string, password: string) {
-  const response = await api.post<{ ok: true; scheduledFor: string }>("/api/account/deletion", { password }, { headers: authHeaders(accessToken, csrfToken) });
+/** Password, plus the authenticator code when app-based two-factor is on: both are asked again for deletion and export. */
+export type IdentityCheck = { password: string; code?: string };
+
+export async function requestAccountDeletion(accessToken: string, csrfToken: string, identity: IdentityCheck) {
+  const response = await api.post<{ ok: true; scheduledFor: string }>("/api/account/deletion", identity, { headers: authHeaders(accessToken, csrfToken) });
   return response.data;
 }
 
@@ -1449,8 +1465,8 @@ export async function cancelAccountDeletion(accessToken: string, csrfToken: stri
 }
 
 /** Downloads the JSON export and returns it as a Blob plus the server-chosen filename. */
-export async function downloadAccountData(accessToken: string) {
-  const response = await api.get<Blob>("/api/account/export", { headers: authHeaders(accessToken), responseType: "blob" });
+export async function downloadAccountData(accessToken: string, csrfToken: string, identity: IdentityCheck) {
+  const response = await api.post<Blob>("/api/account/export", identity, { headers: authHeaders(accessToken, csrfToken), responseType: "blob" });
   const disposition = String(response.headers["content-disposition"] ?? "");
   const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "nexus-forge-data.json";
   return { blob: response.data, filename };

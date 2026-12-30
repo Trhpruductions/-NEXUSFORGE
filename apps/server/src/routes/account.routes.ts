@@ -5,6 +5,7 @@ import { prisma } from "../lib/prisma.js";
 import { comparePassword } from "../lib/password.js";
 import { cancelDeletion, deletionBlockers, DELETION_GRACE_DAYS, scheduleDeletion } from "../lib/account-deletion.js";
 import { confirmCurrentPassword, PASSWORD_REQUIRED } from "../lib/reauth.js";
+import { checkSecondFactor } from "../lib/second-factor.js";
 import { duplicateWaitSeconds, sendTemplateEmail } from "../lib/delivery.js";
 import { confirmEmailChange, requestEmailChange, type EmailChangeDeps } from "../lib/email-change.js";
 import { emailContextFromEnv, renderCodeEmail } from "../lib/email-templates.js";
@@ -20,7 +21,37 @@ export const accountRouter = Router();
 accountRouter.use(requireAuth);
 accountRouter.use(requireCsrf);
 
-const deleteSchema = z.object({ password: z.string().min(1).max(200) });
+/**
+ * Deleting the account and downloading everything it holds are the two most damaging things a stolen session
+ * could do, so both ask for the password again, and for the authenticator code when the app-based second
+ * factor is on.
+ */
+const reauthSchema = z.object({ password: z.string().min(1).max(200), code: z.string().trim().max(32).optional() });
+
+const sensitiveActionLimit = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 10,
+  keyGenerator: accountOrIpKey,
+  standardHeaders: false,
+  legacyHeaders: false,
+  message: { error: "Too many attempts. Wait a few minutes and try again." },
+});
+
+type ReauthResult = { ok: true } | { ok: false; status: number; body: Record<string, unknown> };
+
+export async function confirmIdentity(userId: string, body: unknown): Promise<ReauthResult> {
+  const parsed = reauthSchema.safeParse(body);
+  if (!parsed.success) return { ok: false, status: 400, body: { error: "Enter your password to confirm", needsPassword: true } };
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { password: true, deletedAt: true, totpSecretEnc: true, totpEnabledAt: true } });
+  if (!user || user.deletedAt) return { ok: false, status: 404, body: { error: "Account not found" } };
+  if (!(await comparePassword(parsed.data.password, user.password))) return { ok: false, status: 403, body: { error: "That password isn't right" } };
+  if (user.totpSecretEnc && user.totpEnabledAt) {
+    if (!parsed.data.code) return { ok: false, status: 403, body: { error: "Enter the code from your authenticator app", needsCode: true } };
+    const factor = await checkSecondFactor(userId, parsed.data.code);
+    if (!factor.ok) return { ok: false, status: factor.status === 429 ? 429 : 403, body: { error: factor.error, needsCode: true } };
+  }
+  return { ok: true };
+}
 
 accountRouter.get("/deletion", async (req, res) => {
   const user = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { deletionScheduledFor: true, deletionRequestedAt: true } });
@@ -32,19 +63,10 @@ accountRouter.get("/deletion", async (req, res) => {
   });
 });
 
-accountRouter.post("/deletion", async (req, res) => {
-  const parsed = deleteSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "Enter your password to confirm" });
-    return;
-  }
-  const user = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { password: true, deletedAt: true } });
-  if (!user || user.deletedAt) {
-    res.status(404).json({ error: "Account not found" });
-    return;
-  }
-  if (!(await comparePassword(parsed.data.password, user.password))) {
-    res.status(403).json({ error: "That password isn't right" });
+accountRouter.post("/deletion", sensitiveActionLimit, async (req, res) => {
+  const identity = await confirmIdentity(req.user!.id, req.body);
+  if (!identity.ok) {
+    res.status(identity.status).json(identity.body);
     return;
   }
   const blockers = await deletionBlockers(req.user!.id);
@@ -92,12 +114,17 @@ async function writeBatched(res: Response, key: string, fetchPage: (cursor?: str
   res.write("\n]");
 }
 
-accountRouter.get("/export", async (req, res) => {
+accountRouter.post("/export", sensitiveActionLimit, async (req, res) => {
   const userId = req.user!.id;
   const last = lastExport.get(userId) ?? 0;
   if (Date.now() - last < EXPORT_COOLDOWN_MS) {
     const wait = Math.ceil((last + EXPORT_COOLDOWN_MS - Date.now()) / 60_000);
     res.status(429).json({ error: `You can download your data again in ${wait} minute${wait === 1 ? "" : "s"}.` });
+    return;
+  }
+  const identity = await confirmIdentity(userId, req.body);
+  if (!identity.ok) {
+    res.status(identity.status).json(identity.body);
     return;
   }
   lastExport.set(userId, Date.now());
@@ -136,10 +163,29 @@ accountRouter.get("/export", async (req, res) => {
     prisma.userNote.findMany({ where: { authorId: userId }, select: { note: true, updatedAt: true, target: { select: { username: true } } } }),
     prisma.savedMessage.findMany({ where: { userId }, select: { createdAt: true, messageId: true, dmMessageId: true }, orderBy: { createdAt: "desc" } }),
   ]);
+  // Records kept about you outside the social parts of the app. Internal file paths, review notes about other
+  // people, payment-provider secrets and hashed values are left out.
+  const [subscriptions, payments, storePurchases, entitlements, ageChecks, reportsFiled, suspensions, consents, problemReports, activity, streams, botApps, oauthApps, webhooks, pollVotes] = await Promise.all([
+    prisma.billingSubscription.findMany({ where: { userId }, select: { provider: true, tier: true, interval: true, status: true, currentPeriodStart: true, currentPeriodEnd: true, cancelAtPeriodEnd: true, createdAt: true } }).catch(() => []),
+    prisma.paymentTransaction.findMany({ where: { userId }, select: { provider: true, amountCents: true, currency: true, status: true, featureCode: true, tier: true, createdAt: true } }).catch(() => []),
+    prisma.storePurchase.findMany({ where: { userId }, select: { provider: true, productId: true, tier: true, featureCode: true, status: true, environment: true, purchasedAt: true, expiresAt: true } }).catch(() => []),
+    prisma.featureEntitlement.findMany({ where: { userId }, select: { featureCode: true, source: true, active: true, quantity: true, expiresAt: true, createdAt: true } }).catch(() => []),
+    prisma.ageVerification.findMany({ where: { userId }, select: { status: true, documentType: true, declaredBirthdate: true, submittedAt: true, reviewedAt: true, rejectionReason: true } }),
+    prisma.messageReport.findMany({ where: { reporterId: userId }, select: { kind: true, messageId: true, reason: true, details: true, status: true, createdAt: true, handledAt: true } }),
+    prisma.accountSuspension.findMany({ where: { userId }, select: { kind: true, reason: true, category: true, until: true, createdAt: true, liftedAt: true, appealedAt: true, appealNote: true } }),
+    prisma.policyAcceptance.findMany({ where: { userId }, select: { policySlug: true, version: true, consentText: true, source: true, acceptedAt: true } }),
+    prisma.problemReport.findMany({ where: { userId }, select: { kind: true, message: true, contactEmail: true, pageUrl: true, status: true, createdAt: true, resolvedAt: true } }),
+    prisma.userActivity.findMany({ where: { userId }, select: { type: true, title: true, description: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 1000 }),
+    prisma.streamSession.findMany({ where: { userId }, select: { platform: true, title: true, game: true, url: true, startedAt: true, endedAt: true, peakViewers: true } }),
+    prisma.botApp.findMany({ where: { ownerId: userId }, select: { id: true, name: true, description: true, isPublic: true, createdAt: true } }),
+    prisma.oAuthClient.findMany({ where: { userId }, select: { name: true, clientId: true, redirectUris: true, enabled: true, createdAt: true } }),
+    prisma.webhookSubscription.findMany({ where: { userId }, select: { url: true, description: true, events: true, enabled: true, createdAt: true } }),
+    prisma.pollVote.findMany({ where: { userId }, select: { pollId: true, optionId: true, createdAt: true } }),
+  ]);
 
   const stamp = new Date().toISOString().slice(0, 10);
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Content-Disposition", `attachment; filename="vexora-data-${account.username}-${stamp}.json"`);
+  res.setHeader("Content-Disposition", `attachment; filename="nexus-forge-data-${account.username}-${stamp}.json"`);
   res.setHeader("Cache-Control", "no-store");
 
   res.write("{\n\"about\": ");
@@ -178,6 +224,27 @@ accountRouter.get("/export", async (req, res) => {
   writeJson(res, notes.map((entry) => ({ about: entry.target.username, note: entry.note, updatedAt: entry.updatedAt })));
   res.write(",\n\"savedMessages\": ");
   writeJson(res, saved.map((entry) => ({ savedAt: entry.createdAt, channelMessageId: entry.messageId, directMessageId: entry.dmMessageId })));
+  const extra: Record<string, unknown> = {
+    subscriptions,
+    payments,
+    storePurchases,
+    entitlements,
+    ageVerification: ageChecks,
+    reportsYouFiled: reportsFiled,
+    accountActions: suspensions,
+    policyAcceptances: consents,
+    problemReports,
+    activity,
+    streamSessions: streams,
+    botApps,
+    oauthApps,
+    webhooks,
+    pollVotes,
+  };
+  for (const [key, value] of Object.entries(extra)) {
+    res.write(`,\n"${key}": `);
+    writeJson(res, value);
+  }
 
   try {
     await writeBatched(
@@ -211,6 +278,11 @@ accountRouter.get("/export", async (req, res) => {
       res,
       "postComments",
       (cursor) => prisma.postComment.findMany({ where: { authorId: userId }, orderBy: { id: "asc" }, take: BATCH, ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}), select: { id: true, postId: true, content: true, createdAt: true } }),
+    );
+    await writeBatched(
+      res,
+      "reactions",
+      (cursor) => prisma.messageReaction.findMany({ where: { userId }, orderBy: { id: "asc" }, take: BATCH, ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}), select: { id: true, messageId: true, emoji: true, createdAt: true } }),
     );
     res.end("\n}\n");
   } catch (error) {

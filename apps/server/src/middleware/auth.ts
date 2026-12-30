@@ -71,6 +71,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
       // An app token never carries staff powers, whatever the token says.
       appRole: appToken ? "USER" : payload.appRole,
       jti: payload.jti,
+      ...(payload.sid && !appToken ? { sid: payload.sid } : {}),
       ...(appToken ? { appClientId: payload.cid, appScope: payload.scope ?? "" } : {}),
     };
     

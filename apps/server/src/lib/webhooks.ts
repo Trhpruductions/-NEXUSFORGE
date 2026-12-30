@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { prisma } from "./prisma.js";
 import { safePostJson } from "./link-preview.js";
 
@@ -7,6 +8,27 @@ export function webhookHeaders(event: string, subscriptionId: string, deliveredA
     "X-NexusForge-Webhook-Event": event,
     "X-NexusForge-Webhook-Subscription-Id": subscriptionId,
     "X-NexusForge-Webhook-Delivered-At": deliveredAt,
+  };
+}
+
+/**
+ * The X-NexusForge-Signature header value: "t=<unix seconds>,v1=<hex HMAC-SHA256 of `${t}.${raw body}`>".
+ *
+ * The key is the SHA-256 (hex) of the webhook secret shown once at creation: the server only keeps that hash
+ * (secretHash), never the secret. To verify a delivery, a receiver computes key = sha256_hex(secret), then
+ * HMAC-SHA256(key, `${t}.${raw request body}`) as hex, compares it with v1 in constant time, and rejects a t
+ * more than 5 minutes from its own clock, so a captured delivery can't be replayed later.
+ */
+export function webhookSignature(secretHash: string, body: string, timestampSeconds = Math.floor(Date.now() / 1000)): string {
+  const v1 = createHmac("sha256", secretHash).update(`${timestampSeconds}.${body}`).digest("hex");
+  return `t=${timestampSeconds},v1=${v1}`;
+}
+
+/** Delivery headers plus the signature, both stamped with the same moment. Sign the exact bytes that are sent. */
+export function signedWebhookHeaders(event: string, subscription: { id: string; secretHash: string }, body: string, now = new Date()): Record<string, string> {
+  return {
+    ...webhookHeaders(event, subscription.id, now.toISOString()),
+    "X-NexusForge-Signature": webhookSignature(subscription.secretHash, body, Math.floor(now.getTime() / 1000)),
   };
 }
 
@@ -28,6 +50,7 @@ export async function dispatchDeveloperWebhookEvent(
     select: {
       id: true,
       url: true,
+      secretHash: true,
     },
   });
 
@@ -43,7 +66,7 @@ export async function dispatchDeveloperWebhookEvent(
     const response = await safePostJson(
       subscription.url,
       body,
-      webhookHeaders(eventName, subscription.id),
+      signedWebhookHeaders(eventName, subscription, body),
       WEBHOOK_TIMEOUT_MS,
     );
     if (!response) {

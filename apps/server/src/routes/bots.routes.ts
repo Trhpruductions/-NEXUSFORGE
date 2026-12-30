@@ -1,24 +1,31 @@
 import { randomUUID } from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
-import { botCommandPresetOptions, botPermissionOptions, getBotCommandPreset, renderBotCommandResponse } from "../lib/bot-commands.js";
+import { botCommandPresetOptions, botPermissionOptions, getBotCommandPreset, renderBotCommandResponse, type BotPermission } from "../lib/bot-commands.js";
+import { loadMemberContext, type MemberContext } from "../lib/channel-access.js";
+import { hasForgePermission as memberHas } from "../lib/forge-permissions.js";
 import { prisma } from "../lib/prisma.js";
+import { isOwnImageUploadUrl } from "../lib/storage.js";
 import { dispatchDeveloperWebhookEvent } from "../lib/webhooks.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
 
-const createBotSchema = z.object({
+// Bot avatars show on the public developer pages and in every server the bot joins: our own uploads only,
+// so an outside link can't log everyone who sees the bot.
+const botAvatarSchema = z.string().url().refine(isOwnImageUploadUrl, "Use a picture uploaded to Nexus Forge.");
+
+export const createBotSchema = z.object({
   name: z.string().min(2).max(60),
   description: z.string().max(300).optional(),
-  avatar: z.string().url().optional(),
+  avatar: botAvatarSchema.optional(),
   isPublic: z.boolean().default(true),
   intents: z.array(z.string().min(2).max(40)).max(20).default([]),
 });
 
-const updateBotSchema = z.object({
+export const updateBotSchema = z.object({
   name: z.string().min(2).max(60).optional(),
   description: z.string().max(300).optional(),
-  avatar: z.string().url().optional(),
+  avatar: botAvatarSchema.optional(),
   isPublic: z.boolean().optional(),
   intents: z.array(z.string().min(2).max(40)).max(20).optional(),
 });
@@ -63,35 +70,15 @@ async function isForgeOwner(userId: string, forgeId: string): Promise<boolean> {
   return Boolean(forge && forge.ownerId === userId);
 }
 
-async function hasForgePermission(userId: string, forgeId: string, permissionKey: string): Promise<boolean> {
-  if (permissionKey === "NONE") {
-    return true;
-  }
-
-  const member = await prisma.forgeMember.findUnique({
-    where: {
-      userId_forgeId: {
-        userId,
-        forgeId,
-      },
-    },
-    include: {
-      roleLinks: {
-        include: {
-          role: true,
-        },
-      },
-    },
-  });
-
-  if (!member) {
-    return false;
-  }
-
-  return member.roleLinks.some((link) => {
-    const permissions = link.role.permissions as Record<string, boolean>;
-    return Boolean(permissions[permissionKey]);
-  });
+/**
+ * Only members of the server can run its bot commands. A command that needs no permission used to run for
+ * anyone signed in, member or not, and the answer can show the server's name and whatever the template holds.
+ * Permissions resolve as everywhere else (the owner has them all, Manage server implies channels and roles).
+ */
+export function canRunBotCommand(member: Pick<MemberContext, "access"> | null, requiredPermission: BotPermission): boolean {
+  if (!member) return false;
+  if (requiredPermission === "NONE") return true;
+  return memberHas(member.access, requiredPermission);
 }
 
 export const botsRouter = Router();
@@ -532,6 +519,13 @@ botsRouter.post("/commands/execute", async (req, res) => {
     return;
   }
 
+  // Membership first, so someone outside the server can't probe which commands it has.
+  const member = await loadMemberContext(req.user!.id, parsed.data.forgeId);
+  if (!member) {
+    res.status(403).json({ error: "Join this server to use its bot commands" });
+    return;
+  }
+
   const command = await prisma.botCommand.findFirst({
     where: {
       forgeId: parsed.data.forgeId,
@@ -562,8 +556,7 @@ botsRouter.post("/commands/execute", async (req, res) => {
     return;
   }
 
-  const hasPermission = await hasForgePermission(req.user!.id, parsed.data.forgeId, command.requiredPermission);
-  if (!hasPermission) {
+  if (!canRunBotCommand(member, command.requiredPermission as BotPermission)) {
     res.status(403).json({
       error: "Missing required permission for this bot command",
       requiredPermission: command.requiredPermission,

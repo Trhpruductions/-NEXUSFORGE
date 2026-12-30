@@ -24,6 +24,7 @@ import { isTimedOut, loadMemberContext, userCanViewChannel } from "./lib/channel
 import { hasForgePermission } from "./lib/forge-permissions.js";
 import { stageJoin, stageRaise, stageSetSpeaker, stageSnapshot, stageSync } from "./lib/stage.js";
 import { isAppToken, verifyAccessToken } from "./lib/jwt.js";
+import { isSessionActive } from "./lib/sessions.js";
 import { globalRateLimit, authRateLimit } from "./middleware/rate-limit.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { dmsRouter } from "./routes/dms.routes.js";
@@ -232,28 +233,40 @@ app.use("/api/age", ageRouter);
 
 app.use(globalErrorHandler);
 
-io.use((socket, next) => {
+io.use(async (socket, next) => {
   const raw = socket.handshake.auth?.token;
   if (typeof raw !== "string") {
     return next(new Error("Unauthorized"));
   }
 
   const token = raw.startsWith("Bearer ") ? raw.slice(7) : raw;
+  let payload: ReturnType<typeof verifyAccessToken>;
   try {
-    const payload = verifyAccessToken(token);
-    // Third-party app tokens can't open a realtime connection (DMs, voice, presence belong to Nexus Forge's own apps).
-    if (isAppToken(payload)) return next(new Error("App tokens can't connect here"));
-    if (cachedSuspension(payload.sub)) return next(new Error("Account suspended"));
-    socket.data.jti = payload.jti;
-    socket.data.user = {
-      id: payload.sub,
-      // Username and Email removed from realtime context for security.
-      // Load from DB/Cache if needed for presence logic.
-    };
-    next();
+    payload = verifyAccessToken(token);
   } catch {
-    next(new Error("Invalid token"));
+    return next(new Error("Invalid token"));
   }
+  // Third-party app tokens can't open a realtime connection (DMs, voice, presence belong to Nexus Forge's own apps).
+  if (isAppToken(payload)) return next(new Error("App tokens can't connect here"));
+  if (cachedSuspension(payload.sub)) return next(new Error("Account suspended"));
+  // A device that was signed out can't reconnect with an access token it got before the sign-out.
+  if (payload.sid) {
+    try {
+      if (!(await isSessionActive(payload.sub, payload.sid))) return next(new Error("Session ended"));
+    } catch (error) {
+      // The database is busy (say, everyone reconnecting after a restart). Let the token decide, as before this
+      // check existed, rather than leave people without chat and voice: it expires within 15 minutes anyway.
+      console.warn("[SOCKET] could not check the session; allowing the connection", error instanceof Error ? error.message : error);
+    }
+  }
+  socket.data.jti = payload.jti;
+  socket.data.sid = payload.sid;
+  socket.data.user = {
+    id: payload.sub,
+    // Username and Email removed from realtime context for security.
+    // Load from DB/Cache if needed for presence logic.
+  };
+  next();
 });
 
 const onlineSockets = new Map<string, number>();

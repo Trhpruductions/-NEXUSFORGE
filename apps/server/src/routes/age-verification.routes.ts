@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { createNotification } from "../lib/notifications.js";
+import { scheduleDeletion } from "../lib/account-deletion.js";
 import { ageFromBirthdate, deleteDocument, DocumentRejectedError, isAdult, MIN_AGE, parseBirthdate, storeDocument } from "../lib/age-verification.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
@@ -82,9 +83,17 @@ ageVerificationRouter.post("/attest", accountSecurityRateLimit, async (req, res)
     return;
   }
 
-  const current = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { ageVerificationLevel: true } });
+  const current = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { ageVerificationLevel: true, birthdate: true } });
   if (current?.ageVerificationLevel === "VERIFIED") {
     res.status(400).json({ error: "Your age is already verified with ID and cannot be changed here" });
+    return;
+  }
+
+  // A date of birth already on file can't be turned into an under-18 one from here: with only a stolen session,
+  // that would lock the owner out and get the account deleted. Support corrects such a date after checking.
+  if (current?.birthdate && !isAdult(birthdate)) {
+    console.warn(`[AGE] under-18 date of birth refused for ${req.user!.id}: a date is already on file`);
+    res.status(400).json({ error: "Your date of birth is already on file. If it's wrong, contact support and we'll correct it." });
     return;
   }
 
@@ -93,8 +102,10 @@ ageVerificationRouter.post("/attest", accountSecurityRateLimit, async (req, res)
       where: { id: req.user!.id },
       data: { birthdate, ageVerified: false, ageVerificationLevel: "NONE", ageVerifiedAt: null, status: "OFFLINE" },
     });
-    // Sign the account out everywhere: minors may not use the platform.
-    await prisma.refreshToken.updateMany({ where: { userId: req.user!.id, revokedAt: null }, data: { revokedAt: new Date() } });
+    // Minors may not use the platform: sign the account out everywhere (scheduleDeletion does that) and delete it
+    // after the usual grace period, unless support confirms an adult entered the date by mistake. Keeping a
+    // minor's account and birth date indefinitely would collect their data for no purpose.
+    await scheduleDeletion(req.user!.id, "underage");
     res.status(403).json({ error: `You must be at least ${MIN_AGE} to use Nexus Forge Gaming.`, underage: true });
     return;
   }

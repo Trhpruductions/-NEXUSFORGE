@@ -1,13 +1,13 @@
 import test, { afterEach } from "node:test";
 import assert from "node:assert/strict";
 import type { Server } from "socket.io";
-import { disconnectUserSockets, resetIoForTests, setIo, socketsToDisconnect } from "../src/lib/realtime.js";
+import { disconnectSessionSockets, disconnectUserSockets, resetIoForTests, setIo, socketsInSession, socketsToDisconnect } from "../src/lib/realtime.js";
 
-type FakeSocket = { data: { jti?: string }; events: string[]; disconnected: boolean[]; emit: (event: string) => void; disconnect: (close?: boolean) => void };
+type FakeSocket = { data: { jti?: string; sid?: string }; events: string[]; disconnected: boolean[]; emit: (event: string) => void; disconnect: (close?: boolean) => void };
 
-function fakeSocket(jti: string): FakeSocket {
+function fakeSocket(jti: string, sid?: string): FakeSocket {
   const socket: FakeSocket = {
-    data: { jti },
+    data: { jti, sid },
     events: [],
     disconnected: [],
     emit(event: string) {
@@ -79,4 +79,44 @@ test("socketsToDisconnect keeps everything when no exception is given", () => {
   assert.equal(socketsToDisconnect(sockets).length, 2);
   assert.equal(socketsToDisconnect(sockets, "a").length, 1);
   assert.equal(socketsToDisconnect(sockets, "a")[0]?.data.jti, "b");
+});
+
+test("sign out everywhere keeps this device's socket even after its token was refreshed", async () => {
+  // The socket was opened with an older access token, so its token id no longer matches the request's.
+  const current = fakeSocket("token-at-connect", "session-here");
+  const other = fakeSocket("other-token", "session-elsewhere");
+  setIo(fakeIo([current, other]).io);
+
+  const closed = await disconnectUserSockets("user-1", { reason: "signed_out_everywhere", exceptAccessJti: "token-after-refresh", exceptSessionId: "session-here" });
+  await wait(300);
+
+  assert.equal(closed, 1);
+  assert.deepEqual(current.disconnected, []);
+  assert.deepEqual(other.disconnected, [true]);
+});
+
+test("signing out one device closes only that device's sockets", async () => {
+  const laptopTab = fakeSocket("a", "laptop");
+  const laptopTab2 = fakeSocket("b", "laptop");
+  const phone = fakeSocket("c", "phone");
+  const old = fakeSocket("d");
+  const { io, rooms } = fakeIo([laptopTab, laptopTab2, phone, old]);
+  setIo(io);
+
+  const closed = await disconnectSessionSockets("user-1", "laptop", "signed_out");
+  await wait(300);
+
+  assert.equal(closed, 2);
+  assert.deepEqual(rooms, ["user:user-1"]);
+  assert.deepEqual(laptopTab.events, ["session:revoked"]);
+  assert.deepEqual(laptopTab2.disconnected, [true]);
+  assert.deepEqual(phone.events, []);
+  assert.deepEqual(old.disconnected, []);
+});
+
+test("socketsInSession matches the session id exactly and skips sockets without one", () => {
+  const sockets = [fakeSocket("a", "s1"), fakeSocket("b", "s2"), fakeSocket("c")];
+  assert.deepEqual(socketsInSession(sockets, "s1").map((socket) => socket.data.jti), ["a"]);
+  assert.deepEqual(socketsInSession(sockets, "s3"), []);
+  assert.deepEqual(socketsToDisconnect(sockets, undefined, "s2").map((socket) => socket.data.jti), ["a", "c"]);
 });

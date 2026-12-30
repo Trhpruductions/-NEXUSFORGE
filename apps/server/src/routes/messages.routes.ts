@@ -18,6 +18,8 @@ import { runAutoMod } from "../lib/automod-runtime.js";
 import { messageLengthProblem } from "../lib/user-limits.js";
 import { pageLimit } from "../lib/pagination.js";
 import { buildPollOptions, isPollOpen, POLL_DURATIONS_HOURS, POLL_MAX_OPTIONS, POLL_QUESTION_MAX, validateVote, type PollOption } from "../lib/polls.js";
+import { parseReaction, REACTION_MAX_LENGTH, reactionLimitProblem } from "../lib/reactions.js";
+import { removeDeletedAttachments } from "../lib/attachment-cleanup.js";
 
 function timeoutError(until: Date | null) {
   return { error: `You're timed out until ${until?.toISOString() ?? "later"}`, code: "TIMED_OUT", timeoutUntil: until };
@@ -53,8 +55,10 @@ const editMessageSchema = z.object({
   content: z.string().min(1).max(4000),
 });
 
+// Only the length here: taking a reaction off must still work for ones saved before the emoji check in
+// lib/reactions.ts existed. Adding one goes through parseReaction and the per-message limits.
 const reactionSchema = z.object({
-  emoji: z.string().min(1).max(32),
+  emoji: z.string().min(1).max(REACTION_MAX_LENGTH),
 });
 
 export const messagesRouter = Router();
@@ -865,6 +869,8 @@ messagesRouter.delete("/:id", async (req, res) => {
   }
 
   await prisma.message.delete({ where: { id: existing.id } });
+  // The uploaded files go with the message (unless something else, such as a report, still shows them).
+  void removeDeletedAttachments(existing.attachments, existing.authorId);
   getIo().to(`channel:${existing.channelId}`).emit("message:deleted", { messageId: existing.id });
   if (existing.threadId) {
     const updated = await prisma.thread.updateMany({ where: { id: existing.threadId, messageCount: { gt: 0 } }, data: { messageCount: { decrement: 1 } } });
@@ -912,15 +918,8 @@ messagesRouter.post("/:id/reactions", async (req, res) => {
     return;
   }
 
-  if (/^:[a-z0-9_]{2,30}:$/.test(parsed.data.emoji)) {
-    const custom = await prisma.forgeEmoji.findUnique({ where: { forgeId_name: { forgeId: message.channel.forgeId, name: parsed.data.emoji.slice(1, -1) } }, select: { id: true } });
-    if (!custom) {
-      res.status(400).json({ error: "That emoji isn't in this forge" });
-      return;
-    }
-  }
-
-  // Toggle: a second reaction with the same emoji removes it.
+  // Toggle: a second reaction with the same emoji removes it. Removing is always allowed (an old reaction that
+  // fails today's checks, or a forge emoji that has since been deleted, can still be taken off).
   const reactionKey = {
     messageId_userId_emoji: {
       messageId: req.params.id,
@@ -932,6 +931,27 @@ messagesRouter.post("/:id/reactions", async (req, res) => {
   if (existingReaction) {
     await prisma.messageReaction.delete({ where: { id: existingReaction.id } });
   } else {
+    const reaction = parseReaction(parsed.data.emoji);
+    if (!reaction) {
+      res.status(400).json({ error: "Reactions must be a single emoji", code: "INVALID_REACTION" });
+      return;
+    }
+    if (reaction.kind === "custom") {
+      const custom = await prisma.forgeEmoji.findUnique({ where: { forgeId_name: { forgeId: message.channel.forgeId, name: reaction.name } }, select: { id: true } });
+      if (!custom) {
+        res.status(400).json({ error: "That emoji isn't in this forge" });
+        return;
+      }
+    }
+    const [onMessage, mine] = await Promise.all([
+      prisma.messageReaction.findMany({ where: { messageId: req.params.id }, distinct: ["emoji"], select: { emoji: true } }),
+      prisma.messageReaction.count({ where: { messageId: req.params.id, userId: req.user!.id } }),
+    ]);
+    const limit = reactionLimitProblem({ emoji: parsed.data.emoji, messageEmojis: onMessage.map((row) => row.emoji), userReactionCount: mine });
+    if (limit) {
+      res.status(400).json({ error: limit, code: "REACTION_LIMIT" });
+      return;
+    }
     await prisma.messageReaction.create({
       data: {
         messageId: req.params.id,

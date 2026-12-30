@@ -88,6 +88,15 @@ export function hasForgePermission(access: ResolvedForgeAccess, key: ForgePermis
 }
 
 /**
+ * The permissions a role grants that the actor does not hold. Assigning that role would hand out power the actor
+ * doesn't have (to someone else, or to themselves), so it is refused when this list isn't empty.
+ */
+export function permissionsBeyond(access: ResolvedForgeAccess, rolePermissions: unknown): ForgePermissionKey[] {
+  const granted = normalizePermissions(rolePermissions);
+  return forgePermissionKeys.filter((key) => granted[key] && !hasForgePermission(access, key));
+}
+
+/**
  * A member may only create, edit, delete, or assign roles that sit strictly below their own top role.
  * Owners can manage everything except the protected Owner role itself.
  */

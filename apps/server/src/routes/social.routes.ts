@@ -7,6 +7,7 @@ import { createNotification } from "../lib/notifications.js";
 import { badgeKeysFromRow, profileBadgeSelect } from "../lib/profile-badges.js";
 import { pageLimit } from "../lib/pagination.js";
 import { getIo } from "../lib/realtime.js";
+import { isOwnImageUploadUrl, isOwnUploadUrl } from "../lib/storage.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
 import { messageRateLimit } from "../middleware/rate-limit.js";
@@ -23,6 +24,29 @@ const createPostSchema = z.object({
   mediaUrl: z.string().url().optional(),
   tags: z.array(z.string().trim().min(1).max(32)).max(8).optional(),
 });
+
+/** Video files the feed plays inline (it loads their first frames as soon as the post is shown). */
+const DIRECT_VIDEO_PATH = /\.(mp4|webm|mov|m4v)$/i;
+
+/**
+ * What's wrong with a post's media link, or null when it's fine. Feeds load media for everyone who scrolls
+ * past, so anything fetched on sight must come from our own uploads; an outside link would log every viewer
+ * (a tracking pixel). A post's picture is shown inline, so it must be our upload. A clip from YouTube, Twitch
+ * and the like loads only when clicked, so any web link is fine there, but a bare video file plays inline and
+ * must be ours too.
+ */
+export function postMediaProblem(kind: "POST" | "CLIP", mediaUrl: string): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(mediaUrl);
+  } catch {
+    return "That link isn't a web address.";
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "That link isn't a web address.";
+  if (kind === "POST") return isOwnImageUploadUrl(mediaUrl) ? null : "Post pictures must be uploaded to Nexus Forge.";
+  if (DIRECT_VIDEO_PATH.test(parsed.pathname) && !isOwnUploadUrl(mediaUrl)) return "Upload video files to Nexus Forge, or link to the clip on YouTube, Twitch, Kick or Streamable.";
+  return null;
+}
 
 const postInclude = {
   author: { select: { id: true, username: true, displayName: true, avatar: true, isStaff: true, isPartner: true, isCreator: true } },
@@ -246,6 +270,11 @@ socialRouter.post("/posts", async (req, res) => {
   const parsed = createPostSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid payload", details: parsed.error.flatten() });
+    return;
+  }
+  const mediaProblem = parsed.data.mediaUrl ? postMediaProblem(parsed.data.kind, parsed.data.mediaUrl) : null;
+  if (mediaProblem) {
+    res.status(400).json({ error: mediaProblem });
     return;
   }
 

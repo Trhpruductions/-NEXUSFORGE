@@ -156,16 +156,27 @@ reportsRouter.post("/", async (req, res) => {
   res.status(201).json({ ok: true, reportId: report.id });
 });
 
-function shape<T extends { reporterId: string; handledById: string | null }>(reports: T[], users: Map<string, { id: string; username: string }>) {
-  return reports.map((report) => ({
-    ...report,
-    reporter: users.get(report.reporterId) ?? null,
+/**
+ * A report as its reviewer sees it. Only platform staff learn who sent it (reporter and reporterId): forge
+ * moderators are members of the same community, and naming the reporter to them invites retaliation. Their
+ * notification already left the name out; the queue used to show it.
+ */
+export function reportForReviewer<T extends { reporterId: string; handledById: string | null }>(report: T, users: Map<string, { id: string; username: string }>, staff: boolean) {
+  const { reporterId, ...rest } = report;
+  return {
+    ...rest,
+    ...(staff ? { reporterId } : {}),
+    reporter: staff ? users.get(reporterId) ?? null : null,
     handledBy: report.handledById ? users.get(report.handledById) ?? null : null,
-  }));
+  };
 }
 
-async function usersFor(reports: Array<{ reporterId: string; handledById: string | null }>) {
-  const ids = [...new Set(reports.flatMap((report) => [report.reporterId, report.handledById].filter(Boolean) as string[]))];
+function shape<T extends { reporterId: string; handledById: string | null }>(reports: T[], users: Map<string, { id: string; username: string }>, staff: boolean) {
+  return reports.map((report) => reportForReviewer(report, users, staff));
+}
+
+async function usersFor(reports: Array<{ reporterId: string; handledById: string | null }>, staff: boolean) {
+  const ids = [...new Set(reports.flatMap((report) => [staff ? report.reporterId : null, report.handledById].filter(Boolean) as string[]))];
   const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, username: true } });
   return new Map<string, { id: string; username: string }>(users.map((user) => [user.id, user] as const));
 }
@@ -197,7 +208,8 @@ reportsRouter.get("/forge/:forgeId", async (req, res) => {
   const channels = await prisma.channel.findMany({ where: { id: { in: [...new Set(visible.map((report) => report.channelId).filter(Boolean) as string[])] } }, select: { id: true, name: true } });
   const channelName = new Map(channels.map((channel) => [channel.id, channel.name] as const));
   const openCount = await prisma.messageReport.count({ where: { forgeId: req.params.forgeId, kind: "CHANNEL", status: "OPEN" } });
-  res.json({ reports: shape<(typeof reports)[number]>(visible, await usersFor(visible)).map((report) => ({ ...report, channelName: report.channelId ? channelName.get(report.channelId) ?? "deleted-channel" : null })), openCount });
+  const staff = await isStaff(req);
+  res.json({ reports: shape<(typeof reports)[number]>(visible, await usersFor(visible, staff), staff).map((report) => ({ ...report, channelName: report.channelId ? channelName.get(report.channelId) ?? "deleted-channel" : null })), openCount });
 });
 
 /** Everything, for platform staff. */
@@ -214,7 +226,7 @@ reportsRouter.get("/staff", async (req, res) => {
     take: 200,
   });
   const openCount = await prisma.messageReport.count({ where: { status: "OPEN" } });
-  res.json({ reports: shape(reports, await usersFor(reports)), openCount });
+  res.json({ reports: shape(reports, await usersFor(reports, true), true), openCount });
 });
 
 reportsRouter.patch("/:id", async (req, res) => {
@@ -300,5 +312,7 @@ reportsRouter.patch("/:id", async (req, res) => {
   if (staff && parsed.data.status === "RESOLVED" && report.authorId) {
     void considerAutomaticBan({ userId: report.authorId, triggeredById: req.user!.id }).catch((error) => console.error("[VAC] automatic check failed", error));
   }
-  res.json({ report: updated, messageDeleted });
+  // A forge moderator's answer leaves out who sent the report, as their queue does.
+  const { reporterId: _reporterId, ...withoutReporter } = updated;
+  res.json({ report: staff ? updated : withoutReporter, messageDeleted });
 });

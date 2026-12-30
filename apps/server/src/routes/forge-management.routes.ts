@@ -22,6 +22,7 @@ import {
   maxAssignableRolePosition,
   ownerRolePosition,
   normalizePermissions,
+  permissionsBeyond,
   resolveForgeAccess,
   type ForgePermissionKey,
   type ResolvedForgeAccess,
@@ -247,19 +248,56 @@ async function validateChannelLinks(
   return null;
 }
 
-/** After a private channel's access list changes, kick anyone who can no longer see it out of its rooms. */
-async function evictLostViewers(channel: { id: string; forgeId: string; isPrivate: boolean; allowedRoleIds: string[]; allowedUserIds: string[] }) {
+type MemberContextCache = Map<string, ReturnType<typeof loadMemberContext>>;
+
+/**
+ * After a private channel's access list changes, kick anyone who can no longer see it out of its rooms. Pass one
+ * cache when checking several channels, so each person's roles are loaded once.
+ */
+async function evictLostViewers(
+  channel: { id: string; forgeId: string; isPrivate: boolean; allowedRoleIds: string[]; allowedUserIds: string[] },
+  members: MemberContextCache = new Map(),
+) {
   if (!channel.isPrivate) return;
   try {
     const sockets = await getIo().in([`channel:${channel.id}`, `voice:${channel.id}`]).fetchSockets();
     const userIds = [...new Set(sockets.map((socket) => socket.data?.user?.id as string | undefined).filter(Boolean))] as string[];
     for (const userId of userIds) {
-      const member = await loadMemberContext(userId, channel.forgeId);
+      if (!members.has(userId)) members.set(userId, loadMemberContext(userId, channel.forgeId));
+      const member = await members.get(userId)!;
       if (!canViewChannel(member, channel)) evictUserFromChannels(userId, [channel.id], { reason: "private" });
     }
   } catch {
     // realtime not initialised (tests) - ignore
   }
+}
+
+/**
+ * After a role is edited or deleted, people may no longer see some private channels (the role was their way in, or
+ * it carried manageChannels). Take them out of those text and voice rooms now instead of when they next reconnect.
+ */
+async function evictLostViewersInForge(forgeId: string) {
+  try {
+    const channels = await prisma.channel.findMany({
+      where: { forgeId, isPrivate: true },
+      select: { id: true, forgeId: true, isPrivate: true, allowedRoleIds: true, allowedUserIds: true },
+    });
+    const members: MemberContextCache = new Map();
+    for (const channel of channels) await evictLostViewers(channel, members);
+  } catch (error) {
+    console.error("[FORGES] could not re-check private channels after a role change", error);
+  }
+}
+
+/** Private channels this role opens that the user can't see themselves (by name). */
+async function privateChannelsHiddenFrom(userId: string, forgeId: string, roleId: string): Promise<string[]> {
+  const channels = await prisma.channel.findMany({
+    where: { forgeId, isPrivate: true, allowedRoleIds: { has: roleId } },
+    select: { id: true, forgeId: true, isPrivate: true, allowedRoleIds: true, allowedUserIds: true, name: true },
+  });
+  if (!channels.length) return [];
+  const actor = await loadMemberContext(userId, forgeId);
+  return channels.filter((channel) => !canViewChannel(actor, channel)).map((channel) => `#${channel.name}`);
 }
 
 /** Audit-log label for a member: their username. */
@@ -1311,9 +1349,12 @@ forgeManagementRouter.patch("/:id/roles/:roleId", async (req, res) => {
   }
 
   let nextPermissions: ReturnType<typeof normalizePermissions> | undefined;
+  // Only losing manageChannels can hide private channels from this role's members (see canViewChannel).
+  let lostChannelAccess = false;
   if (parsed.data.permissions) {
     const current = normalizePermissions(existing.permissions);
     nextPermissions = { ...current, ...parsed.data.permissions } as ReturnType<typeof normalizePermissions>;
+    lostChannelAccess = current.manageChannels && !nextPermissions.manageChannels;
     for (const key of forgePermissionKeys) {
       if (nextPermissions[key] !== current[key] && !hasForgePermission(context.access, key)) {
         res.status(403).json({ error: `You cannot change ${key} because you do not hold it` });
@@ -1336,6 +1377,7 @@ forgeManagementRouter.patch("/:id/roles/:roleId", async (req, res) => {
   emitForgeEvent(context.forge.id, "forge:roles", { action: "updated", role });
   // Role changes can open or close private channels; let clients refetch their list.
   emitForgeEvent(context.forge.id, "forge:channels", { action: "refresh" });
+  if (lostChannelAccess) void evictLostViewersInForge(context.forge.id);
   res.json({ role });
 });
 
@@ -1363,6 +1405,7 @@ forgeManagementRouter.delete("/:id/roles/:roleId", async (req, res) => {
   emitForgeEvent(context.forge.id, "forge:roles", { action: "deleted", roleId: existing.id });
   emitForgeEvent(context.forge.id, "forge:channels", { action: "refresh" });
   emitForgeEvent(context.forge.id, "forge:members", { action: "roles-changed" });
+  void evictLostViewersInForge(context.forge.id);
   res.json({ ok: true, roleId: existing.id });
 });
 
@@ -1401,7 +1444,7 @@ forgeManagementRouter.put("/:id/members/:userId/roles", async (req, res) => {
 
   const forgeRoles = await prisma.role.findMany({
     where: { forgeId: context.forge.id },
-    select: { id: true, name: true, position: true },
+    select: { id: true, name: true, position: true, permissions: true },
   });
   const roleById = new Map<string, (typeof forgeRoles)[number]>(forgeRoles.map((role) => [role.id, role] as const));
 
@@ -1431,6 +1474,20 @@ forgeManagementRouter.put("/:id/members/:userId/roles", async (req, res) => {
     if (isProtectedOwnerRole(role) || !canManageRolePosition(context.access, role.position)) {
       res.status(403).json({ error: `You cannot assign the ${role.name} role` });
       return;
+    }
+    // Handing out a role is handing out its permissions: only roles whose permissions the actor holds.
+    const beyond = currentIds.has(id) ? [] : permissionsBeyond(context.access, role.permissions);
+    if (beyond.length) {
+      res.status(403).json({ error: `You cannot assign the ${role.name} role because it grants ${beyond.join(", ")}, which you do not hold` });
+      return;
+    }
+    // ...and the private channels it opens: only ones the actor can see.
+    if (!currentIds.has(id)) {
+      const hidden = await privateChannelsHiddenFrom(req.user!.id, context.forge.id, id);
+      if (hidden.length) {
+        res.status(403).json({ error: `You cannot assign the ${role.name} role because it opens private channels you can't see (${hidden.join(", ")})` });
+        return;
+      }
     }
     finalIds.add(id);
   }

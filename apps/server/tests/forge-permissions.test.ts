@@ -6,6 +6,7 @@ import {
   hasForgePermission,
   isProtectedOwnerRole,
   normalizePermissions,
+  permissionsBeyond,
   ownerRolePosition,
   resolveForgeAccess,
 } from "../src/lib/forge-permissions.js";
@@ -83,4 +84,14 @@ test("isProtectedOwnerRole matches by position or name", () => {
   assert.equal(isProtectedOwnerRole({ name: "Owner", position: 100 }), true);
   assert.equal(isProtectedOwnerRole({ name: "owner ", position: 1 }), true);
   assert.equal(isProtectedOwnerRole({ name: "Moderator", position: 99 }), false);
+});
+
+test("permissionsBeyond lists what a role grants that the actor lacks", () => {
+  const manager = resolveForgeAccess(false, [{ id: "m", position: 5, permissions: { manageRoles: true, kickUsers: true } }]);
+  assert.deepEqual(permissionsBeyond(manager, { banUsers: true, kickUsers: true }), ["banUsers"]);
+  assert.deepEqual(permissionsBeyond(manager, { kickUsers: true }), []);
+  assert.deepEqual(permissionsBeyond(manager, {}), []);
+  assert.deepEqual(permissionsBeyond(manager, null), []);
+  // The owner holds every permission.
+  assert.deepEqual(permissionsBeyond(resolveForgeAccess(true, []), { banUsers: true, manageForge: true }), []);
 });

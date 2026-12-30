@@ -26,7 +26,7 @@ import { missingSignupAcceptances } from "../lib/legal-rules.js";
 import { isAdult as isAdultBirthdate } from "../lib/age-verification.js";
 import { alertIfNewDevice, deviceContext, type DeviceContext } from "../lib/sessions.js";
 import { currentSuspension, suspendedResponse } from "../lib/account-suspension.js";
-import { disconnectUserSockets } from "../lib/realtime.js";
+import { disconnectSessionSockets, disconnectUserSockets } from "../lib/realtime.js";
 import { USERNAME_CHANGE_COOLDOWN_MS, usernameProblem, usernameTaken } from "../lib/usernames.js";
 import { ownedProfileImageKey } from "../lib/storage.js";
 
@@ -155,19 +155,20 @@ async function issueTokens(
   carry?: SessionCarry,
   db: Prisma.TransactionClient = prisma,
 ) {
+  const sessionId = carry?.sessionId ?? randomUUID();
   const accessToken = signAccessToken({
     sub: user.id,
     username: user.username,
     email: user.email,
     appRole: user.appRole,
     jti: randomToken(16), // Entropy for the access token id
+    sid: sessionId,
   });
 
   const refreshToken = randomToken();
   const tokenHash = sha256(refreshToken);
 
   const now = new Date();
-  const sessionId = carry?.sessionId ?? randomUUID();
   await db.refreshToken.create({
     data: {
       userId: user.id,
@@ -662,13 +663,18 @@ authRouter.post("/logout", async (req, res) => {
     const tokenHash = sha256(refreshToken);
     const session = await prisma.refreshToken.findFirst({
       where: { tokenHash },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, sessionId: true },
     });
 
     await prisma.refreshToken.updateMany({
       where: { tokenHash, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+
+    if (session?.sessionId) {
+      // This device's live chat connection closes too, instead of receiving messages until it drops.
+      void disconnectSessionSockets(session.userId, session.sessionId, "signed_out").catch((error) => console.error("[AUTH] socket revocation failed", error));
+    }
 
     if (session) {
       await logSessionRevocation({

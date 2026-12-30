@@ -13,6 +13,7 @@ import { limitsForUser } from "../lib/user-limits.js";
 import { upgradeRequired } from "../lib/plans.js";
 import { checkProfileImage, PROFILE_IMAGE_LIMITS, type ProfileImageKind } from "../lib/image-validation.js";
 import { ownedProfileImageKey, storeProfileImage, swapStoredImage } from "../lib/storage.js";
+import { activityMetadataProblem } from "../lib/activity-metadata.js";
 import {
   isUniqueViolation,
   usernameCooldownEndsAt,
@@ -147,6 +148,11 @@ profilesRouter.post("/activity", requireAuth, async (req, res) => {
     });
 
     const parsed = activitySchema.parse(req.body);
+    const metadataProblem = activityMetadataProblem(parsed.activityMetadata);
+    if (metadataProblem) {
+      res.status(400).json({ error: metadataProblem });
+      return;
+    }
 
     if (parsed.activityType === "CLEAR") {
       const updated = await prisma.user.update({

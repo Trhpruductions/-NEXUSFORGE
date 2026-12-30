@@ -21,41 +21,80 @@ export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const USER_AGENT = "VexoraLinkPreview/1.0 (+link previews for chat)";
 
-function ipv4ToInt(ip: string) {
-  return ip.split(".").reduce((acc, part) => (acc << 8) + Number(part), 0) >>> 0;
-}
-
-const blockedV4: Array<[string, number]> = [
+// Private, loopback, link-local, carrier-NAT, "this network", documentation, benchmarking, multicast,
+// reserved and broadcast IPv4 ranges.
+const blockedV4 = new net.BlockList();
+for (const [base, bits] of [
   ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16],
   ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.88.99.0", 24], ["192.168.0.0", 16],
   ["198.18.0.0", 15], ["198.51.100.0", 24], ["203.0.113.0", 24], ["224.0.0.0", 4], ["240.0.0.0", 4],
-];
-
-/** True for any address a link preview must never reach. */
-export function isBlockedAddress(address: string): boolean {
-  if (net.isIPv4(address)) {
-    const value = ipv4ToInt(address);
-    return blockedV4.some(([base, bits]) => {
-      const mask = bits === 0 ? 0 : (~0 << (32 - bits)) >>> 0;
-      return (value & mask) === (ipv4ToInt(base) & mask);
-    });
-  }
-  if (net.isIPv6(address)) {
-    const lower = address.toLowerCase();
-    const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(lower);
-    if (mapped) return isBlockedAddress(mapped[1]);
-    if (lower === "::" || lower === "::1") return true;
-    if (/^f[cd]/.test(lower)) return true; // fc00::/7 unique local
-    if (/^fe[89ab]/.test(lower)) return true; // fe80::/10 link local
-    if (/^ff/.test(lower)) return true; // multicast
-    if (lower.startsWith("2001:db8") || lower.startsWith("64:ff9b") || lower.startsWith("100::")) return true;
-    return false;
-  }
-  return true;
+] as const) {
+  blockedV4.addSubnet(base, bits, "ipv4");
 }
 
-/** dns.lookup that refuses blocked addresses; used as the socket's own resolver. */
-function guardedLookup(hostname: string, options: dns.LookupOptions, callback: (err: NodeJS.ErrnoException | null, address: string | dns.LookupAddress[], family?: number) => void) {
+// IPv6 is allow-listed instead: only global unicast (2000::/3) can be public, which already rules out ::/96,
+// ::ffff:0:0/96 (handled below), 100::/64, fc00::/7, fe80::/10, fec0::/10 and ff00::/8. Inside it, these
+// are not real public hosts: Teredo (hides an IPv4 address), benchmarking, ORCHID and documentation.
+const blockedGlobalV6 = new net.BlockList();
+for (const [base, bits] of [
+  ["2001::", 32], ["2001:2::", 48], ["2001:10::", 28], ["2001:20::", 28], ["2001:db8::", 32], ["3fff::", 20],
+] as const) {
+  blockedGlobalV6.addSubnet(base, bits, "ipv6");
+}
+
+/** The eight 16-bit groups of a valid IPv6 address (zone id dropped, a dotted IPv4 tail folded in); null if malformed. */
+function ipv6Groups(address: string): number[] | null {
+  let text = address.toLowerCase().replace(/%.*$/, "");
+  const dotted = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(text);
+  if (dotted) {
+    if (!net.isIPv4(dotted[0])) return null;
+    const [a, b, c, d] = dotted.slice(1).map(Number);
+    text = `${text.slice(0, -dotted[0].length)}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
+  }
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const fill = 8 - head.length - tail.length;
+  if (halves.length === 2 ? fill < 1 : fill !== 0) return null;
+  const groups = [...head, ...Array<string>(halves.length === 2 ? fill : 0).fill("0"), ...tail];
+  if (groups.some((group) => !/^[0-9a-f]{1,4}$/.test(group))) return null;
+  return groups.map((group) => parseInt(group, 16));
+}
+
+/**
+ * The IPv4 address an IPv6 address stands for, when it is one of the forms that route to (or are translated
+ * to) that IPv4 host: IPv4-mapped ::ffff:a.b.c.d, IPv4-translated ::ffff:0:a.b.c.d, NAT64 64:ff9b::a.b.c.d
+ * and 6to4 2002:aabb:ccdd::. The URL parser writes [::ffff:127.0.0.1] as [::ffff:7f00:1], so the check
+ * has to work on the numbers, not the text.
+ */
+function embeddedIPv4(groups: number[]): string | null {
+  const zero = (from: number, to: number) => groups.slice(from, to).every((group) => group === 0);
+  const v4 = (high: number, low: number) => `${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`;
+  if (zero(0, 5) && groups[5] === 0xffff) return v4(groups[6], groups[7]);
+  if (zero(0, 4) && groups[4] === 0xffff && groups[5] === 0) return v4(groups[6], groups[7]);
+  if (groups[0] === 0x64 && groups[1] === 0xff9b && zero(2, 6)) return v4(groups[6], groups[7]);
+  if (groups[0] === 0x2002) return v4(groups[1], groups[2]);
+  return null;
+}
+
+/** True for any address a link preview or developer webhook must never reach. Anything that isn't an IP counts as blocked. */
+export function isBlockedAddress(address: string): boolean {
+  if (net.isIPv4(address)) return blockedV4.check(address, "ipv4");
+  if (!net.isIPv6(address)) return true;
+  const groups = ipv6Groups(address);
+  if (!groups) return true;
+  const inner = embeddedIPv4(groups);
+  if (inner) return isBlockedAddress(inner);
+  if (groups[0] < 0x2000 || groups[0] > 0x3fff) return true;
+  return blockedGlobalV6.check(groups.map((group) => group.toString(16)).join(":"), "ipv6");
+}
+
+/**
+ * dns.lookup that refuses blocked addresses; used as the socket's own resolver, so the address checked is the one
+ * connected to. Node skips the resolver for a literal IP host, which is why checkUrl checks those itself.
+ */
+export function guardedLookup(hostname: string, options: dns.LookupOptions, callback: (err: NodeJS.ErrnoException | null, address: string | dns.LookupAddress[], family?: number) => void) {
   dns.lookup(hostname, { ...options, all: true }, (error, addresses) => {
     if (error) return callback(error, "", 0);
     const list = (addresses as dns.LookupAddress[]).filter((entry) => !isBlockedAddress(entry.address));
@@ -77,10 +116,12 @@ export function checkUrl(raw: string): URL | null {
   if (url.protocol !== "http:" && url.protocol !== "https:") return null;
   if (url.username || url.password) return null;
   if (url.port && url.port !== "80" && url.port !== "443") return null;
-  // A literal IP in the URL is checked here; names are checked at connect time.
+  // A literal IP in the URL is checked here (the URL parser has already turned 2130706433, 0177.0.0.1 and
+  // 0x7f.1 into 127.0.0.1); names are checked at connect time.
   const host = url.hostname.replace(/^\[|\]$/g, "");
   if (net.isIP(host) && isBlockedAddress(host)) return null;
-  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return null;
+  const name = host.replace(/\.$/, "");
+  if (name === "localhost" || name.endsWith(".localhost") || name.endsWith(".local") || name.endsWith(".internal")) return null;
   return url;
 }
 

@@ -2,7 +2,7 @@
 
 import { io, type Socket } from "socket.io-client";
 import { API_BASE_URL } from "./config";
-import { refreshAccessToken } from "./api";
+import { endExpiredSession, refreshAccessToken } from "./api";
 import { handleSuspended, isSuspensionInfo } from "./suspension";
 import { useAuthStore } from "@/store/auth-store";
 
@@ -16,9 +16,17 @@ let authRetries = 0;
 let socketTokenSetter: ((token: string) => void) | null = null;
 const MAX_AUTH_RETRIES = 3;
 
-/** The server refused the token (expired or otherwise invalid), as opposed to a network or server problem. */
+/**
+ * The server refused the token (expired or otherwise invalid, or its sign-in has ended), as opposed to a network or
+ * server problem. A fresh token settles which: the refresh fails when the sign-in really is over.
+ */
 export function isTokenRefusal(message: string) {
-  return message === "Invalid token" || message === "Unauthorized";
+  return message === "Invalid token" || message === "Unauthorized" || message === "Session ended";
+}
+
+/** The server can't check the sign-in right now: connect again shortly, as after a network drop. */
+export function isTemporaryRefusal(message: string) {
+  return message === "Try again";
 }
 
 /**
@@ -36,7 +44,11 @@ async function recoverFromTokenRefusal(target: Socket) {
     // Network trouble: wait and try the same token path again below.
   }
   if (socket !== target) return; // signed out or switched account meanwhile
-  if (refreshed === null && !useAuthStore.getState().accessToken) return; // the session is over
+  if (refreshed === null) {
+    // The server turned the refresh down: this sign-in is over, so leave instead of sitting with a dead connection.
+    endExpiredSession();
+    return;
+  }
   setTimeout(() => {
     if (socket === target && !target.connected) target.connect();
   }, 1000 * authRetries);
@@ -96,6 +108,20 @@ export function getSocket(accessToken?: string): Socket {
     created.on("connect_error", (error) => {
       if (error.message === "Account suspended") handleSuspended(null);
       else if (isTokenRefusal(error.message)) void recoverFromTokenRefusal(created);
+      else if (isTemporaryRefusal(error.message)) {
+        setTimeout(() => {
+          if (socket === created && !created.connected) created.connect();
+        }, 2000 + Math.random() * 3000);
+      }
+    });
+    // This sign-in was ended on the server (signed out elsewhere, password changed, account deletion). The server
+    // closes the connection next; check with a refresh, which signs this tab out if the sign-in is really gone.
+    created.on("session:revoked", () => {
+      void refreshAccessToken()
+        .then((refreshed) => {
+          if (refreshed === null && socket === created) endExpiredSession();
+        })
+        .catch(() => undefined);
     });
     // Callers pass the token they have; keep the newest as a fallback for the moment before the store has one.
     socketTokenSetter = (token) => {

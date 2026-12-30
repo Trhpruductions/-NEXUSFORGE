@@ -11,9 +11,20 @@ import { sha256 } from "../lib/jwt.js";
 import { HHMM, isValidTimeZone } from "../lib/quiet-hours.js";
 import { emailOptInSchema } from "../lib/email-policy.js";
 import { REFRESH_COOKIE_NAME } from "./auth.routes.js";
-import { disconnectUserSockets } from "../lib/realtime.js";
+import { disconnectSessionSockets, disconnectUserSockets } from "../lib/realtime.js";
 
 const REFRESH_COOKIE = REFRESH_COOKIE_NAME;
+
+/**
+ * Which sign-in rows to leave alone when signing out "every other device": this device's whole session when the
+ * token names it (that survives two tabs rotating the cookie at once), otherwise the row behind this request's cookie.
+ */
+function otherDevicesWhere(req: { user?: { sid?: string }; cookies?: Record<string, unknown> }) {
+  const sid = req.user?.sid;
+  if (sid) return { OR: [{ sessionId: null }, { sessionId: { not: sid } }] };
+  const cookie = req.cookies?.[REFRESH_COOKIE];
+  return typeof cookie === "string" && cookie ? { NOT: { tokenHash: sha256(cookie) } } : {};
+}
 
 type SessionRow = {
   id: string; tokenHash: string; createdAt: Date; expiresAt: Date;
@@ -382,11 +393,15 @@ settingsRouter.post("/password", async (req, res) => {
   }
   await prisma.$transaction([
     prisma.user.update({ where: { id: req.user!.id }, data: { password: await hashPassword(parsed.data.newPassword) } }),
-    // Sign out every other device.
-    prisma.refreshToken.updateMany({ where: { userId: req.user!.id, revokedAt: null }, data: { revokedAt: new Date() } }),
+    // Sign out every other device. This one keeps its sign-in (it used to be revoked too, so it was signed out at
+    // its next token refresh despite the message below).
+    prisma.refreshToken.updateMany({
+      where: { userId: req.user!.id, revokedAt: null, ...otherDevicesWhere(req) },
+      data: { revokedAt: new Date() },
+    }),
   ]);
   // The other devices' sockets close now; this one stays connected.
-  void disconnectUserSockets(req.user!.id, { reason: "password_changed", exceptAccessJti: req.user!.jti }).catch((error) =>
+  void disconnectUserSockets(req.user!.id, { reason: "password_changed", exceptAccessJti: req.user!.jti, exceptSessionId: req.user!.sid }).catch((error) =>
     console.error("[SETTINGS] socket revocation failed", error),
   );
   res.json({ ok: true, message: "Password updated. Other sessions were signed out." });
@@ -394,26 +409,33 @@ settingsRouter.post("/password", async (req, res) => {
 
 /** Signs out every session except the one making the request. */
 settingsRouter.delete("/sessions", async (req, res) => {
-  const cookie = req.cookies?.[REFRESH_COOKIE] as string | undefined;
   const result = await prisma.refreshToken.updateMany({
-    where: { userId: req.user!.id, revokedAt: null, ...(cookie ? { NOT: { tokenHash: sha256(cookie) } } : {}) },
+    where: { userId: req.user!.id, revokedAt: null, ...otherDevicesWhere(req) },
     data: { revokedAt: new Date() },
   });
   // Every other device's sockets close; the device that asked stays connected.
-  void disconnectUserSockets(req.user!.id, { reason: "signed_out_everywhere", exceptAccessJti: req.user!.jti }).catch((error) =>
+  void disconnectUserSockets(req.user!.id, { reason: "signed_out_everywhere", exceptAccessJti: req.user!.jti, exceptSessionId: req.user!.sid }).catch((error) =>
     console.error("[SETTINGS] socket revocation failed", error),
   );
   res.json({ ok: true, signedOut: result.count });
 });
 
+/** Signs out one device from the session list, and closes that device's live connection. */
 settingsRouter.delete("/sessions/:id", async (req, res) => {
-  const result = await prisma.refreshToken.updateMany({
+  const row = await prisma.refreshToken.findFirst({
     where: { id: req.params.id, userId: req.user!.id, revokedAt: null },
-    data: { revokedAt: new Date() },
+    select: { id: true, sessionId: true },
   });
-  if (!result.count) {
+  if (!row) {
     res.status(404).json({ error: "Session not found" });
     return;
+  }
+  await prisma.refreshToken.updateMany({
+    where: { userId: req.user!.id, revokedAt: null, OR: [{ id: row.id }, ...(row.sessionId ? [{ sessionId: row.sessionId }] : [])] },
+    data: { revokedAt: new Date() },
+  });
+  if (row.sessionId) {
+    void disconnectSessionSockets(req.user!.id, row.sessionId, "session_ended").catch((error) => console.error("[SETTINGS] socket revocation failed", error));
   }
   res.json({ ok: true });
 });

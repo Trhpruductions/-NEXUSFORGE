@@ -6,8 +6,9 @@ import {
   createLocalUploadUrl,
   createUploadUrl,
   EmptyUploadError,
-  LOCAL_UPLOAD_TYPES,
+  INLINE_UPLOAD_EXTENSION,
   storageConfigured,
+  uploadTypeFor,
   UploadTooLargeError,
   verifyLocalUploadToken,
   writeLocalUploadStream,
@@ -21,6 +22,51 @@ const presignSchema = z.object({
   contentType: z.string().min(3).max(120),
   size: z.number().int().positive(),
 });
+
+/** Upload links one account may be given per hour. */
+export const UPLOAD_LINKS_PER_HOUR = 120;
+
+/**
+ * Counts upload links per account in fixed one-hour windows (in memory; this is the only API process). Without
+ * it one account could ask for links as fast as the global limit allows and fill the disk or bucket within
+ * minutes. A real cap on stored bytes per account needs a usage column in the database.
+ */
+export function createUploadLinkLimiter(options: { limit?: number; windowMs?: number; maxTracked?: number } = {}) {
+  const limit = options.limit ?? UPLOAD_LINKS_PER_HOUR;
+  const windowMs = options.windowMs ?? 60 * 60 * 1000;
+  const maxTracked = options.maxTracked ?? 50_000;
+  const windows = new Map<string, { start: number; count: number }>();
+  return {
+    /** Counts one link for this account; false (with the wait) once the hour's links are used up. */
+    take(userId: string, now = Date.now()): { ok: true } | { ok: false; retryAfterMs: number } {
+      let entry = windows.get(userId);
+      if (entry && now - entry.start >= windowMs) {
+        windows.delete(userId);
+        entry = undefined;
+      }
+      if (!entry) {
+        if (windows.size >= maxTracked) {
+          // Keep the map bounded: drop finished windows, then the oldest ones.
+          for (const [id, held] of windows) if (now - held.start >= windowMs) windows.delete(id);
+          for (const id of windows.keys()) {
+            if (windows.size < maxTracked) break;
+            windows.delete(id);
+          }
+        }
+        entry = { start: now, count: 0 };
+        windows.set(userId, entry);
+      }
+      if (entry.count >= limit) return { ok: false, retryAfterMs: entry.start + windowMs - now };
+      entry.count += 1;
+      return { ok: true };
+    },
+    get tracked() {
+      return windows.size;
+    },
+  };
+}
+
+const uploadLinks = createUploadLinkLimiter();
 
 export const uploadsRouter = Router();
 
@@ -62,12 +108,14 @@ uploadsRouter.post("/presign", async (req, res) => {
     return;
   }
 
+  // Same list for the bucket and the local disk (the bucket used to skip it).
+  if (!uploadTypeFor(parsed.data.contentType)) {
+    res.status(415).json({ error: "That file type can't be uploaded. Use an image, video, audio, PDF or text file." });
+    return;
+  }
+
   if (!storageConfigured()) {
     // Self-hosted fallback: store on this machine (see lib/storage.ts).
-    if (!LOCAL_UPLOAD_TYPES.has(parsed.data.contentType)) {
-      res.status(415).json({ error: "That file type can't be uploaded. Use an image, video, audio, PDF or text file." });
-      return;
-    }
     // Behind the public tunnel every upload passes through Cloudflare, which drops bodies over
     // 100 MB before they reach us. Say so here, in plain words, instead of letting the browser
     // hit an HTML error page mid-upload. Direct-to-bucket uploads (S3/R2) don't have this cap.
@@ -80,19 +128,33 @@ uploadsRouter.post("/presign", async (req, res) => {
       });
       return;
     }
-    res.status(201).json(createLocalUploadUrl({ userId: req.user!.id, filename: parsed.data.filename, contentType: parsed.data.contentType, maxBytes: throughProxy ? proxyCap : maxBytes }));
+    if (!takeUploadLink(req.user!.id, res)) return;
+    // The link takes no more than the declared size, as a signed bucket link does.
+    res.status(201).json(createLocalUploadUrl({ userId: req.user!.id, filename: parsed.data.filename, contentType: parsed.data.contentType, maxBytes: parsed.data.size }));
     return;
   }
 
+  if (!takeUploadLink(req.user!.id, res)) return;
   const result = await createUploadUrl({
     userId: req.user!.id,
     filename: parsed.data.filename,
     contentType: parsed.data.contentType,
+    size: parsed.data.size,
     maxBytes,
   });
 
   res.status(201).json(result);
 });
+
+/** Counts an issued link against the account's hourly allowance; answers 429 when it is used up. */
+function takeUploadLink(userId: string, res: express.Response): boolean {
+  const verdict = uploadLinks.take(userId);
+  if (verdict.ok) return true;
+  const minutes = Math.max(1, Math.ceil(verdict.retryAfterMs / 60_000));
+  res.setHeader("Retry-After", String(Math.ceil(verdict.retryAfterMs / 1000)));
+  res.status(429).json({ error: `You've uploaded a lot of files in the last hour. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`, code: "UPLOAD_RATE_LIMIT" });
+  return false;
+}
 
 /**
  * Receives the bytes for a local presigned upload. Mounted in index.ts ahead of the JSON
@@ -154,9 +216,9 @@ export const localUploadsStatic: RequestHandler[] = [
     maxAge: "7d",
     immutable: true,
     setHeaders: (res, filePath) => {
-      // Only inert media types are accepted at upload; still, never let a browser render
-      // anything else inline.
-      if (!/\.(png|jpe?g|gif|webp|avif|mp4|webm|mov|mp3|ogg|wav|pdf|txt)$/i.test(filePath)) {
+      // Only inert media types are accepted at upload; still, only pictures, video and audio
+      // are shown inline. PDF, text and anything else download as a file.
+      if (!INLINE_UPLOAD_EXTENSION.test(filePath)) {
         res.setHeader("Content-Disposition", "attachment");
       }
     },

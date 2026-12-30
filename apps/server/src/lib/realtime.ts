@@ -62,11 +62,31 @@ export async function evictUserFromForge(forgeId: string, userId: string, channe
   return removeFromVoice(userId, channelIds);
 }
 
-type SocketLike = { data: { jti?: string }; emit: (event: string, payload: unknown) => unknown; disconnect: (close?: boolean) => unknown };
+type SocketLike = { data: { jti?: string; sid?: string }; emit: (event: string, payload: unknown) => unknown; disconnect: (close?: boolean) => unknown };
 
-/** The sockets to drop when a user's sessions are revoked. The socket of the device that made the request is kept, when its token id is given. */
-export function socketsToDisconnect<T extends SocketLike>(sockets: T[], exceptAccessJti?: string): T[] {
-  return exceptAccessJti ? sockets.filter((socket) => socket.data.jti !== exceptAccessJti) : sockets;
+/**
+ * The sockets to drop when a user's sessions are revoked. The device that made the request keeps its socket: matched
+ * by its sign-in session when known (that survives token refreshes), otherwise by its access token id.
+ */
+export function socketsToDisconnect<T extends SocketLike>(sockets: T[], exceptAccessJti?: string, exceptSessionId?: string): T[] {
+  return sockets.filter((socket) => {
+    if (exceptSessionId && socket.data.sid === exceptSessionId) return false;
+    if (exceptAccessJti && socket.data.jti === exceptAccessJti) return false;
+    return true;
+  });
+}
+
+/** The sockets opened by one sign-in session (one device), for a single sign-out. */
+export function socketsInSession<T extends SocketLike>(sockets: T[], sessionId: string): T[] {
+  return sockets.filter((socket) => socket.data.sid === sessionId);
+}
+
+/** Tell each socket why, then close it a moment later, as the suspension path does. */
+function closeSockets(sockets: SocketLike[], reason: string) {
+  for (const socket of sockets) socket.emit("session:revoked", { reason });
+  setTimeout(() => {
+    for (const socket of sockets) socket.disconnect(true);
+  }, 250);
 }
 
 /**
@@ -74,17 +94,21 @@ export function socketsToDisconnect<T extends SocketLike>(sockets: T[], exceptAc
  * account deletion). The socket is told why first, so the app can show the sign-in screen instead of retrying.
  * Pass exceptAccessJti to keep the device that made the request connected.
  *
- * This stops live connections right away. It does not stop a reconnect that uses an access token issued before the
- * revocation: those stay valid until they expire (ACCESS_TOKEN_EXPIRES_IN, 15 minutes by default).
+ * This stops live connections right away. A reconnect is refused too when its token names the revoked session
+ * (index.ts checks isSessionActive); tokens issued before session ids existed stay valid until they expire.
  */
-export async function disconnectUserSockets(userId: string, options: { reason: string; exceptAccessJti?: string }): Promise<number> {
+export async function disconnectUserSockets(userId: string, options: { reason: string; exceptAccessJti?: string; exceptSessionId?: string }): Promise<number> {
   if (!ioInstance) return 0;
-  const sockets = socketsToDisconnect(await ioInstance.in(`user:${userId}`).fetchSockets(), options.exceptAccessJti);
-  for (const socket of sockets) socket.emit("session:revoked", { reason: options.reason });
-  // Give the event a moment to leave before the socket closes, as the suspension path does.
-  setTimeout(() => {
-    for (const socket of sockets) socket.disconnect(true);
-  }, 250);
+  const sockets = socketsToDisconnect(await ioInstance.in(`user:${userId}`).fetchSockets(), options.exceptAccessJti, options.exceptSessionId);
+  closeSockets(sockets, options.reason);
+  return sockets.length;
+}
+
+/** Close the live connections of one sign-in session: signing out on that device, or ending it from Settings. */
+export async function disconnectSessionSockets(userId: string, sessionId: string, reason: string): Promise<number> {
+  if (!ioInstance) return 0;
+  const sockets = socketsInSession(await ioInstance.in(`user:${userId}`).fetchSockets(), sessionId);
+  closeSockets(sockets, reason);
   return sockets.length;
 }
 

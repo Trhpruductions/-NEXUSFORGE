@@ -9,6 +9,7 @@ import { getIo } from "../lib/realtime.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
 import { messageRateLimit } from "../middleware/rate-limit.js";
+import { removeDeletedAttachments } from "../lib/attachment-cleanup.js";
 
 const createDmSchema = z.object({
   userId: z.string().uuid(),
@@ -426,7 +427,7 @@ const editDmSchema = z.object({ content: z.string().min(1).max(4000) });
 
 /** Author-only: load a DM the caller wrote, in a thread they're still part of. */
 async function ownDm(userId: string, messageId: string) {
-  const message = await prisma.directMessage.findUnique({ where: { id: messageId }, select: { id: true, threadId: true, authorId: true } });
+  const message = await prisma.directMessage.findUnique({ where: { id: messageId }, select: { id: true, threadId: true, authorId: true, attachments: true } });
   if (!message || message.authorId !== userId) return null;
   const participant = await prisma.directMessageParticipant.findUnique({ where: { threadId_userId: { threadId: message.threadId, userId } }, select: { id: true } });
   return participant ? message : null;
@@ -464,6 +465,7 @@ dmsRouter.delete("/messages/:messageId", async (req, res) => {
     return;
   }
   await prisma.directMessage.delete({ where: { id: own.id } });
+  void removeDeletedAttachments(own.attachments, own.authorId);
   getIo().to(`dm:${own.threadId}`).emit("dm:message:deleted", { threadId: own.threadId, messageId: own.id });
   res.status(204).send();
 });

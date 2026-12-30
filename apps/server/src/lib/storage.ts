@@ -43,22 +43,58 @@ export function storageConfigured(): boolean {
 // and everything is served with a sandboxing CSP (see routes/uploads.routes.ts).
 // ---------------------------------------------------------------------------
 
-export const LOCAL_UPLOAD_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/gif",
-  "image/webp",
-  "image/avif",
-  "video/mp4",
-  "video/webm",
-  "video/quicktime",
-  "audio/mpeg",
-  "audio/ogg",
-  "audio/wav",
-  "audio/webm",
-  "application/pdf",
-  "text/plain",
-]);
+export type UploadType = { contentType: string; ext: string; inline: boolean };
+
+/**
+ * Every type a presigned link can be issued for, on the local disk and on S3/R2 alike, with the extension the
+ * stored file gets. The bucket used to take whatever type the browser named, an HTML or SVG page included.
+ * The extension comes from this list, never from the uploader's file name, so "page.html" sent as image/png is
+ * stored (and served) as a .png. Images, video and audio may show inline; PDF and text download as attachments.
+ */
+const UPLOAD_TYPES = new Map<string, UploadType>(
+  (
+    [
+      ["image/png", "png", true],
+      ["image/jpeg", "jpg", true],
+      ["image/gif", "gif", true],
+      ["image/webp", "webp", true],
+      ["image/avif", "avif", true],
+      ["video/mp4", "mp4", true],
+      ["video/webm", "webm", true],
+      ["video/quicktime", "mov", true],
+      ["audio/mpeg", "mp3", true],
+      ["audio/ogg", "ogg", true],
+      ["audio/wav", "wav", true],
+      ["audio/webm", "webm", true],
+      ["application/pdf", "pdf", false],
+      ["text/plain", "txt", false],
+    ] as const
+  ).map(([contentType, ext, inline]) => [contentType, { contentType, ext, inline }]),
+);
+
+/** The upload rules for a content type, or null when that type can't be uploaded. Exact match: browsers send lower case. */
+export function uploadTypeFor(contentType: string): UploadType | null {
+  return UPLOAD_TYPES.get(contentType) ?? null;
+}
+
+/** Extensions the local file server may show inline; everything else is sent as a download. */
+export const INLINE_UPLOAD_EXTENSION = /\.(png|jpe?g|gif|webp|avif|mp4|webm|mov|mp3|ogg|wav)$/i;
+
+export class UnsupportedUploadTypeError extends Error {
+  constructor() {
+    super("That file type can't be uploaded");
+  }
+}
+
+/**
+ * "<time>-<uuid>-<name>.<ext>": the uploader's name without its own extension (the app shows it as the file
+ * name) and the extension of the checked type. Dots become underscores, so no second extension survives.
+ */
+export function storedUploadName(filename: string, type: UploadType, now = Date.now()): string {
+  // Only a real extension is dropped: "../../etc/passwd" has none (its last dot is followed by a slash).
+  const base = filename.replace(/\.[^./\\]*$/, "").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 100) || "file";
+  return `${now}-${randomUUID()}-${base}.${type.ext}`;
+}
 
 const LOCAL_TOKEN_TTL_MS = 5 * 60 * 1000;
 
@@ -100,14 +136,20 @@ export function localUploadPath(key: string) {
   return full.startsWith(root + sep) ? full : null;
 }
 
-export function createLocalUploadUrl(input: { userId: string; filename: string; contentType: string; maxBytes: number }) {
-  const safeFileName = input.filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120);
-  const key = `${input.userId}/${Date.now()}-${randomUUID()}-${safeFileName}`;
-  const token = signLocal({ key, contentType: input.contentType, maxBytes: input.maxBytes, exp: Date.now() + LOCAL_TOKEN_TTL_MS });
+/** What the presign route hands the browser: where to PUT the bytes, the headers to send with them, and the file's address. */
+export type PresignedUpload = { key: string; uploadUrl: string; fileUrl: string; headers: Record<string, string> };
+
+/** maxBytes is the size the uploader declared: the link takes no more than that (still within the plan's limit). */
+export function createLocalUploadUrl(input: { userId: string; filename: string; contentType: string; maxBytes: number }): PresignedUpload {
+  const type = uploadTypeFor(input.contentType);
+  if (!type) throw new UnsupportedUploadTypeError();
+  const key = `${input.userId}/${storedUploadName(input.filename, type)}`;
+  const token = signLocal({ key, contentType: type.contentType, maxBytes: input.maxBytes, exp: Date.now() + LOCAL_TOKEN_TTL_MS });
   return {
     key,
     uploadUrl: `${apiBaseUrl()}/api/uploads/local?token=${encodeURIComponent(token)}`,
     fileUrl: `${apiBaseUrl()}/uploads/${key.split("/").map(encodeURIComponent).join("/")}`,
+    headers: { "Content-Type": type.contentType },
   };
 }
 
@@ -161,38 +203,52 @@ export async function writeLocalUploadStream(key: string, source: Readable, maxB
   return received;
 }
 
-export async function createUploadUrl(input: {
-  userId: string;
-  filename: string;
-  contentType: string;
-  maxBytes: number;
-}): Promise<{ key: string; uploadUrl: string; fileUrl: string }> {
-  if (!s3Client || !env.S3_BUCKET_NAME) {
-    throw new Error("Storage is not configured");
-  }
-
-  const safeFileName = input.filename.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const key = `uploads/${input.userId}/${Date.now()}-${randomUUID()}-${safeFileName}`;
-
+/**
+ * A presigned S3/R2 PUT that only accepts the declared file: its exact size and its checked content type are
+ * part of the signature. The presigner leaves Content-Type unsigned unless asked, and the size wasn't signed at
+ * all, so the link used to take any amount of data of any type (an HTML page included) whatever the plan allowed.
+ * The browser sends both headers itself (fetch sets Content-Length from the file), so the web needs no change.
+ *
+ * Content-Disposition is not signed: the current web client doesn't send it, and a signed header it leaves out
+ * fails the upload. PDF and text are safe enough inline on the bucket's own domain; sign it once the web sends
+ * the `headers` the presign route returns.
+ */
+export async function presignUploadPut(
+  client: S3Client,
+  bucket: string,
+  input: { key: string; type: UploadType; size: number; maxBytes: number; userId: string },
+): Promise<string> {
   const command = new PutObjectCommand({
-    Bucket: env.S3_BUCKET_NAME,
-    Key: key,
-    ContentType: input.contentType,
+    Bucket: bucket,
+    Key: input.key,
+    ContentType: input.type.contentType,
+    ContentLength: input.size,
     Metadata: {
       uploader: input.userId,
       maxBytes: String(input.maxBytes),
     },
   });
+  return getSignedUrl(client, command, { expiresIn: 60 * 5, signableHeaders: new Set(["content-type", "content-length"]) });
+}
 
-  const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 60 * 5 });
+export async function createUploadUrl(input: {
+  userId: string;
+  filename: string;
+  contentType: string;
+  /** The exact size the uploader declared (already checked against the plan's limit). */
+  size: number;
+  maxBytes: number;
+}): Promise<PresignedUpload> {
+  if (!s3Client || !env.S3_BUCKET_NAME) {
+    throw new Error("Storage is not configured");
+  }
+  const type = uploadTypeFor(input.contentType);
+  if (!type) throw new UnsupportedUploadTypeError();
 
-  const fileUrl = env.S3_PUBLIC_BASE_URL
-    ? `${env.S3_PUBLIC_BASE_URL.replace(/\/$/, "")}/${key}`
-    : env.S3_ENDPOINT
-      ? `${env.S3_ENDPOINT.replace(/\/$/, "")}/${env.S3_BUCKET_NAME}/${key}`
-      : `https://${env.S3_BUCKET_NAME}.s3.${env.S3_REGION}.amazonaws.com/${key}`;
+  const key = `uploads/${input.userId}/${storedUploadName(input.filename, type)}`;
+  const uploadUrl = await presignUploadPut(s3Client, env.S3_BUCKET_NAME, { key, type, size: input.size, maxBytes: input.maxBytes, userId: input.userId });
 
-  return { key, uploadUrl, fileUrl };
+  return { key, uploadUrl, fileUrl: publicUrlForKey(key), headers: { "Content-Type": type.contentType } };
 }
 
 /**
@@ -207,6 +263,22 @@ export function isOwnUploadUrl(url: string): boolean {
     if (parsed.origin === local.origin && parsed.pathname.startsWith("/uploads/")) return true;
     if (env.S3_PUBLIC_BASE_URL && url.startsWith(`${env.S3_PUBLIC_BASE_URL.replace(/\/$/, "")}/`)) return true;
     return false;
+  } catch {
+    return false;
+  }
+}
+
+/** Picture extensions an inline <img> may show (the stored extension comes from the checked type). */
+const IMAGE_UPLOAD_EXTENSION = /\.(png|jpe?g|gif|webp|avif)$/i;
+
+/**
+ * True for a picture in our own upload storage. For places that show an image to other people (bot avatars,
+ * event banners, post images): an outside link there is a tracking pixel that logs everyone who looks.
+ */
+export function isOwnImageUploadUrl(url: string): boolean {
+  if (!isOwnUploadUrl(url)) return false;
+  try {
+    return IMAGE_UPLOAD_EXTENSION.test(new URL(url).pathname);
   } catch {
     return false;
   }
@@ -262,7 +334,8 @@ export async function storeProfileImage(input: { userId: string; kind: "avatar" 
  * The storage key behind a picture URL, but only when the URL is ours and the key is under this
  * user's profile prefix. Anything else (other users' files, outside links, legacy uploads) gives null.
  */
-export function ownedProfileImageKey(url: string, userId: string): string | null {
+/** The storage key behind one of our own upload URLs (local /uploads or the bucket), or null. */
+function uploadKeyFromUrl(url: string): string | null {
   let key: string | null = null;
   try {
     const parsed = new URL(url);
@@ -277,9 +350,24 @@ export function ownedProfileImageKey(url: string, userId: string): string | null
     const base = `${env.S3_PUBLIC_BASE_URL.replace(/\/$/, "")}/`;
     if (url.startsWith(base)) key = url.slice(base.length);
   }
-  if (!key || !key.startsWith(profileImagePrefix(userId))) return null;
+  if (!key) return null;
   if (key.split("/").some((part) => part === "" || part === "." || part === "..") || /[\\\0]/.test(key)) return null;
   return key;
+}
+
+export function ownedProfileImageKey(url: string, userId: string): string | null {
+  const key = uploadKeyFromUrl(url);
+  return key && key.startsWith(profileImagePrefix(userId)) ? key : null;
+}
+
+/**
+ * The storage key of a file this user uploaded as an attachment (local "<userId>/..." or bucket
+ * "uploads/<userId>/..."), or null: someone else's upload, a profile or forge picture, or not ours at all.
+ */
+export function ownedAttachmentKey(url: string, userId: string): string | null {
+  const key = uploadKeyFromUrl(url);
+  if (!key || !userId) return null;
+  return key.startsWith(`${userId}/`) || key.startsWith(`uploads/${userId}/`) ? key : null;
 }
 
 /** Deletes a stored file. A file that is already gone counts as deleted. */

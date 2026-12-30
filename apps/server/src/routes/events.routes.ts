@@ -5,7 +5,8 @@ import { evaluateAchievements, grantMedal } from "../lib/achievements.js";
 import { getIo } from "../lib/realtime.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireCsrf } from "../middleware/csrf.js";
-import { resolveForgeAccess, hasForgePermission } from "../lib/forge-permissions.js";
+import { resolveForgeAccess, hasForgePermission, type ResolvedForgeAccess } from "../lib/forge-permissions.js";
+import { isOwnImageUploadUrl } from "../lib/storage.js";
 import { championOf, generateBracket, settleBracket, type Bracket } from "../lib/bracket.js";
 import { runningLiveEventWhere, staleLiveEventWhere } from "../lib/event-status.js";
 
@@ -14,13 +15,14 @@ export const eventsRouter = Router();
 eventsRouter.use(requireAuth);
 eventsRouter.use(requireCsrf);
 
-const createEventSchema = z.object({
+export const createEventSchema = z.object({
   forgeId: z.string().uuid().optional(),
   type: z.enum(["EVENT", "TOURNAMENT"]).default("EVENT"),
   title: z.string().trim().min(3).max(120),
   description: z.string().trim().max(2000).optional(),
   game: z.string().trim().max(80).optional(),
-  bannerUrl: z.string().url().optional(),
+  // Shown to everyone who opens the event: our own uploads only, so it can't be a tracking pixel.
+  bannerUrl: z.string().url().refine(isOwnImageUploadUrl, "Use a picture uploaded to Nexus Forge.").optional(),
   startsAt: z.string().datetime(),
   endsAt: z.string().datetime().optional(),
   maxParticipants: z.number().int().min(2).max(1024).optional(),
@@ -50,24 +52,58 @@ const eventInclude = {
   },
 } as const;
 
+/**
+ * Who may edit, start, run or delete an event. A global event belongs to its creator. A server's event needs
+ * current membership, for the creator too: someone kicked or banned used to keep full control of the events
+ * they had made there. Members with Manage channels (and the owner) can manage any of the server's events.
+ */
+export function mayManageEvent(userId: string, event: { createdById: string; forgeId: string | null }, access: ResolvedForgeAccess | null): boolean {
+  if (!event.forgeId) return event.createdById === userId;
+  if (!access) return false;
+  return event.createdById === userId || hasForgePermission(access, "manageChannels");
+}
+
 async function canManageEvent(userId: string, event: { createdById: string; forgeId: string | null }): Promise<boolean> {
-  if (event.createdById === userId) return true;
-  if (!event.forgeId) return false;
+  if (!event.forgeId) return mayManageEvent(userId, event, null);
   const forge = await prisma.forge.findUnique({ where: { id: event.forgeId }, select: { ownerId: true } });
   if (!forge) return false;
   const membership = await prisma.forgeMember.findUnique({
     where: { userId_forgeId: { userId, forgeId: event.forgeId } },
     include: { roleLinks: { include: { role: { select: { id: true, position: true, permissions: true } } } } },
   });
-  if (!membership) return false;
-  const access = resolveForgeAccess(forge.ownerId === userId, membership.roleLinks.map((link) => link.role));
-  return hasForgePermission(access, "manageChannels");
+  const access = membership ? resolveForgeAccess(forge.ownerId === userId, membership.roleLinks.map((link) => link.role)) : null;
+  return mayManageEvent(userId, event, access);
+}
+
+/**
+ * Setting or changing a prize pool needs an ID-verified organizer, whether it happens when the event is made or
+ * in a later edit (the edit used to skip the check). Saving the same prize pool again needs nothing new.
+ */
+export function prizePoolNeedsVerification(next: string | null | undefined, current: string | null = null): boolean {
+  if (!next) return false;
+  return next !== current;
+}
+
+async function isIdVerified(userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { ageVerificationLevel: true } });
+  return user?.ageVerificationLevel === "VERIFIED";
+}
+
+const PRIZE_POOL_NEEDS_ID = { error: "Events with a prize pool need an ID-verified organizer. Verify your age in Settings first.", code: "AGE_VERIFIED_REQUIRED" };
+
+/** The room that hears about an event: its server's members, or everyone for a global event (which anyone can see). */
+export function eventRoom(event: { forgeId: string | null }): string | null {
+  return event.forgeId ? `forge:${event.forgeId}` : null;
 }
 
 function emitEvent(event: { id: string; forgeId: string | null }, action: string) {
   try {
     const io = getIo();
-    io.emit("event:changed", { eventId: event.id, forgeId: event.forgeId, action });
+    const payload = { eventId: event.id, forgeId: event.forgeId, action };
+    // A server's events went to every connected user, which told outsiders that private servers had events.
+    const room = eventRoom(event);
+    if (room) io.to(room).emit("event:changed", payload);
+    else io.emit("event:changed", payload);
   } catch {
     // realtime not ready
   }
@@ -113,12 +149,9 @@ eventsRouter.post("/", async (req, res) => {
     return;
   }
 
-  if (parsed.data.prizePool) {
-    const organizer = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { ageVerificationLevel: true } });
-    if (organizer?.ageVerificationLevel !== "VERIFIED") {
-      res.status(403).json({ error: "Events with a prize pool need an ID-verified organizer. Verify your age in Settings first.", code: "AGE_VERIFIED_REQUIRED" });
-      return;
-    }
+  if (prizePoolNeedsVerification(parsed.data.prizePool) && !(await isIdVerified(req.user!.id))) {
+    res.status(403).json(PRIZE_POOL_NEEDS_ID);
+    return;
   }
 
   if (parsed.data.forgeId) {
@@ -180,6 +213,11 @@ eventsRouter.patch("/:id", async (req, res) => {
   }
   if (!(await canManageEvent(req.user!.id, existing))) {
     res.status(403).json({ error: "You cannot edit this event" });
+    return;
+  }
+  // Whoever adds or changes the prize pool must be ID-verified themselves.
+  if (prizePoolNeedsVerification(parsed.data.prizePool, existing.prizePool) && !(await isIdVerified(req.user!.id))) {
+    res.status(403).json(PRIZE_POOL_NEEDS_ID);
     return;
   }
 

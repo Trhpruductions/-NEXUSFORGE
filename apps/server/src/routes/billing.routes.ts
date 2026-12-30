@@ -66,6 +66,8 @@ export const billingRouter = Router();
 type BillingReadiness = {
   provider: "stripe";
   ready: boolean;
+  /** No real money can move: the Stripe key is a test key, or there is none. */
+  testMode: boolean;
   configured: {
     stripeSecretKey: boolean;
     corePlusTierPrices: boolean;
@@ -107,6 +109,7 @@ function getBillingReadiness(): BillingReadiness {
     provider: "stripe",
     // Only Core+ plans are on sale; add-ons aren't real features yet, so their prices are optional.
     ready: hasStripeKey && corePlusTierPrices,
+    testMode: !env.STRIPE_SECRET_KEY || /^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY),
     configured: {
       stripeSecretKey: hasStripeKey,
       corePlusTierPrices,

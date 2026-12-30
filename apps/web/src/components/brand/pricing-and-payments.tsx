@@ -33,7 +33,6 @@ const tierCards = [
     yearlySavings: CORE_PLUS_TIER_PRICING.PLUS.yearlySavings,
     tone: "border-amber-500/50 bg-amber-950/30 text-amber-100",
     accent: "text-amber-200",
-    badge: "Most popular",
     description: "For active squads, creators and growing servers.",
     cta: "Upgrade to Plus",
     spotlight: true,
@@ -192,7 +191,7 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
           animate={{ opacity: 1 }}
           className="fixed inset-0 z-40 flex items-center justify-center bg-slate-700/35 px-4 backdrop-blur-md"
         >
-          <div className="w-full max-w-xl rounded-[28px] border border-white/10 bg-[#0d1119] p-6 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl">
+          <div className="w-full max-w-xl rounded-[28px] border border-white/10 bg-[#0d1119] p-6 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl nf-set-dialog">
             <p className="text-[11px] uppercase tracking-[0.26em] text-amber-300">Launching secure checkout</p>
             <h3 className="mt-3 font-[family-name:var(--font-orbitron)] text-2xl text-white">{checkoutPreview.label}</h3>
             <p className="mt-2 text-sm text-slate-400">{checkoutPreview.detail}</p>
@@ -238,25 +237,28 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.45, ease: "easeOut" }}
-        className="nexus-panel-strong relative overflow-hidden rounded-[28px] border border-white/10 bg-[#11151e] p-5 shadow-[0_18px_45px_rgba(15,23,42,0.07)] sm:p-7"
+        className="nexus-panel-strong relative overflow-hidden rounded-[28px] border border-white/10 bg-[#11151e] p-5 shadow-[0_18px_45px_rgba(15,23,42,0.07)] sm:p-7 nf-set-row nf-shop-hero"
       >
         <div className="pointer-events-none absolute -left-14 top-[-70px] h-52 w-52 rounded-full bg-amber-500/10 blur-3xl" />
         <div className="pointer-events-none absolute -right-12 bottom-[-70px] h-56 w-56 rounded-full bg-amber-500/12 blur-3xl" />
 
         <p className="text-[11px] uppercase tracking-[0.26em] text-amber-300">Pricing</p>
-        <h2 className="mt-2 font-[family-name:var(--font-orbitron)] text-2xl text-white sm:text-4xl">
+        <h2 className="mt-2 nf-title-gradient font-[family-name:var(--font-orbitron)] text-2xl text-white sm:text-4xl">
           Every plan includes the full app.
         </h2>
         <p className="mt-2 max-w-3xl text-sm text-slate-400 sm:text-base">
           Paid plans raise your upload size, server count and video quality. Pay monthly, or save with yearly billing.
         </p>
+        {billing?.testMode ? (
+          <p className="mt-3 text-xs text-amber-200">Beta note: payments are in test mode during the beta. No real charges are made.</p>
+        ) : null}
         {billingStatusMessage ? (
           <div className="nexus-display-panel mt-4 rounded-[22px] border border-amber-400/40 bg-amber-500/10 p-3 text-xs text-amber-100">
             <p>{billingStatusMessage}</p>
             {billingStatusDetail ? <p className="mt-2 text-[11px] text-amber-200">{billingStatusDetail}</p> : null}
           </div>
         ) : null}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-white/10 bg-[#11151e] px-3 py-3 text-xs text-slate-400">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-white/10 bg-[#11151e] px-3 py-3 text-xs text-slate-400 nf-set-row">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-slate-400">Billing interval</span>
             <div role="group" aria-label="Billing interval" className="inline-flex rounded-full border border-white/10 bg-[#0d1119] p-1">
@@ -270,7 +272,7 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
                     onClick={() => setInterval(option)}
                     className={`h-9 rounded-full px-4 text-xs font-semibold transition ${
                       active
-                        ? "bg-[linear-gradient(180deg,rgba(159,216,255,1),rgba(46,164,255,0.96))] text-slate-950 shadow-[0_10px_24px_rgba(30,139,255,0.3)]"
+                        ? "nf-set-tabon"
                         : "text-slate-300 hover:text-white"
                     }`}
                   >
@@ -293,9 +295,9 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.28, ease: "easeOut", delay: index * 0.05 }}
-              className={`nexus-interactive-card rounded-[28px] border bg-[#11151e] p-4 shadow-[0_12px_28px_rgba(15,23,42,0.06)] ${tier.spotlight ? "border-amber-400/40 shadow-[0_18px_50px_rgba(99,192,255,0.12)]" : "border-white/10"}`}
+              className={`nexus-interactive-card nf-shop-tier rounded-[28px] border bg-[#11151e] p-4 shadow-[0_12px_28px_rgba(15,23,42,0.06)] ${tier.spotlight ? "nf-shop-featured nf-edge border-amber-400/40" : "border-white/10"}`}
             >
-              <div className="relative mb-3 aspect-[4/5] overflow-hidden rounded-[22px] border border-white/10 bg-[#0d1119]">
+              <div className="relative mb-3 aspect-[4/5] overflow-hidden rounded-[22px] border border-white/10 bg-[#0d1119] nf-shop-frame">
                 <Image
                   src={tierLogoById[tier.id as "CORE" | "PLUS" | "ELITE" | "INFINITE"].src}
                   alt={`${tier.name} tier artwork`}
@@ -305,12 +307,12 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
                 />
               </div>
               <div className="flex items-center justify-between gap-2">
-                <div className="inline-flex rounded-full border border-white/10 bg-[#11151e] px-2 py-0.5 text-[11px] text-slate-300">{tier.name}</div>
-                <div className="text-[11px] font-semibold text-amber-300">{tier.badge}</div>
+                <div className="inline-flex rounded-full border border-white/10 bg-[#11151e] px-2 py-0.5 text-[11px] text-slate-300 nf-set-row">{tier.name}</div>
+                {tier.badge ? <div className="text-[11px] font-semibold text-amber-300">{tier.badge}</div> : null}
               </div>
               <p className="mt-3 text-xs text-slate-400">{tier.description}</p>
               <div className="mt-3 flex items-end gap-2">
-                <p className="text-3xl font-semibold text-white">{interval === "YEARLY" ? tier.yearly : tier.monthly}</p>
+                <p className="nf-shop-price text-3xl font-semibold text-white">{interval === "YEARLY" ? tier.yearly : tier.monthly}</p>
                 <p className="pb-1 text-xs text-slate-400">{interval === "YEARLY" ? "per year" : "per month"}</p>
               </div>
               <p className="mt-1 text-xs text-amber-300">{tier.yearlySavings}</p>
@@ -323,7 +325,7 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
                 type="button"
                 onClick={() => handleCheckout({ featureCode: "CORE_PLUS", tier: tier.id as "CORE" | "PLUS" | "ELITE" | "INFINITE" })}
                 disabled={checkoutMutation.isPending || !billingReady}
-                className={`mt-4 inline-flex h-11 w-full items-center justify-center rounded-full px-3 text-sm font-semibold transition hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 ${tier.spotlight ? "border border-amber-300 bg-[linear-gradient(180deg,rgba(159,216,255,1),rgba(99,192,255,0.96)_45%,rgba(30,139,255,0.96))] text-slate-950 shadow-[0_16px_30px_rgba(30,139,255,0.16)]" : "border border-white/15 bg-[#0d1119] text-white hover:border-amber-300/60"}`}
+                className={`mt-4 inline-flex h-11 w-full items-center justify-center rounded-full px-3 text-sm font-semibold transition hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 ${tier.spotlight ? "nf-btn-primary border border-amber-300 text-slate-950" : "nf-btn-ghost border border-white/15 text-white"}`}
               >
                 {checkoutMutation.isPending ? "Opening..." : tier.cta}
               </button>
@@ -338,7 +340,7 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.45, ease: "easeOut", delay: 0.04 }}
-        className="nexus-display-panel rounded-[28px] border border-white/10 bg-[#11151e] p-5 sm:p-6"
+        className="nexus-display-panel rounded-[28px] border border-white/10 bg-[#11151e] p-5 sm:p-6 nf-set-row nf-set-panel"
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -355,7 +357,7 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
               <tr className="border-b border-white/10 text-slate-400">
                 <th className="py-2 pr-3 font-semibold">Feature</th>
                 {(plansQuery.data?.plans ?? []).map((plan) => (
-                  <th key={plan.tier} className={`py-2 pr-3 font-semibold ${plan.tier === "PLUS" ? "text-amber-200" : ""}`}>{plan.label}</th>
+                  <th key={plan.tier} className={`py-2 pr-3 font-semibold ${plan.tier === "PLUS" ? "nf-shop-column text-amber-200" : ""}`}>{plan.label}</th>
                 ))}
               </tr>
             </thead>
@@ -371,7 +373,7 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
                 <tr key={row.label} className="border-b border-white/10 text-slate-400">
                   <td className="py-2 pr-3 font-medium text-white">{row.label}</td>
                   {(plansQuery.data?.plans ?? []).map((plan) => (
-                    <td key={`${row.label}-${plan.tier}`} className={`py-2 pr-3 ${plan.tier === "PLUS" ? "text-amber-200" : "text-slate-400"}`}>{row.value(plan)}</td>
+                    <td key={`${row.label}-${plan.tier}`} className={`py-2 pr-3 ${plan.tier === "PLUS" ? "nf-shop-column text-amber-200" : "text-slate-400"}`}>{row.value(plan)}</td>
                   ))}
                 </tr>
               ))}
@@ -386,13 +388,14 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.45, ease: "easeOut", delay: 0.05 }}
-        className="nexus-display-panel rounded-[28px] border border-white/10 bg-[#11151e] p-5 sm:p-6"
+        className="nexus-display-panel rounded-[28px] border border-white/10 bg-[#11151e] p-5 sm:p-6 nf-set-row nf-set-panel"
       >
         <p className="text-[11px] uppercase tracking-[0.24em] text-amber-300">How payments work</p>
         <ul className="mt-3 grid gap-2 text-xs text-slate-300 md:grid-cols-2">
           <li>• Card payments are handled by Stripe on its own secure checkout page. Nexus Forge never sees your card number.</li>
           <li>• Your plan starts as soon as the payment goes through.</li>
-          <li>• Change or cancel any time from <Link href="/app/settings?section=billing" className="text-amber-200 underline underline-offset-2">Settings → Billing</Link>. Cancelling keeps your plan until the end of the period you paid for.</li>
+          <li>• Paid plans renew automatically, monthly or yearly, until you cancel.</li>
+          <li>• To cancel, open <Link href="/app/settings?section=billing" className="text-amber-200 underline underline-offset-2">Settings → Billing &amp; Subscriptions</Link>, press Manage plan, then Manage billing. Cancelling keeps your plan until the end of the period you paid for.</li>
           <li>• If you cancel at checkout, nothing is charged and nothing changes.</li>
         </ul>
         <p className="mt-3 text-[11px] text-slate-400">See the <Link href="/legal/terms" className="underline underline-offset-2">Terms of Service</Link> for the full terms.</p>

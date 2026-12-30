@@ -9,6 +9,19 @@ import { prisma } from "./prisma.js";
 
 export type DeviceContext = { userAgent: string | null; deviceLabel: string; ipPrefix: string | null };
 
+/**
+ * True while a sign-in session can still be refreshed (a row of it is neither revoked nor expired). A live chat
+ * connection is only opened for such a session, so a device that was signed out can't reconnect with an access token
+ * issued before the sign-out.
+ */
+export async function isSessionActive(userId: string, sessionId: string): Promise<boolean> {
+  const row = await prisma.refreshToken.findFirst({
+    where: { userId, sessionId, revokedAt: null, expiresAt: { gt: new Date() } },
+    select: { id: true },
+  });
+  return Boolean(row);
+}
+
 /** "Chrome on Windows", "Nexus Forge Desktop on Windows", "Safari on iPhone" ... */
 export function describeDevice(userAgent: string | null | undefined): string {
   const ua = userAgent ?? "";

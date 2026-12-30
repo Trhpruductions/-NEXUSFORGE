@@ -1,10 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isTokenRefusal } from "../src/lib/socket";
+import { isTemporaryRefusal, isTokenRefusal } from "../src/lib/socket";
 
 test("an expired or invalid token refusal triggers a fresh token and a reconnect", () => {
   assert.equal(isTokenRefusal("Invalid token"), true);
   assert.equal(isTokenRefusal("Unauthorized"), true);
+  // A sign-in ended on the server: the refresh then fails and the tab signs out.
+  assert.equal(isTokenRefusal("Session ended"), true);
+});
+
+test("the server being unable to check the sign-in is retried, not treated as a sign-out", () => {
+  assert.equal(isTemporaryRefusal("Try again"), true);
+  assert.equal(isTokenRefusal("Try again"), false);
+  assert.equal(isTemporaryRefusal("Session ended"), false);
 });
 
 test("other connection problems are left to socket.io's own retries or their own handling", () => {
