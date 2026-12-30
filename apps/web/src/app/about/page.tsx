@@ -34,8 +34,8 @@ export default function AboutPage() {
       ]}
       maxWidthClassName="max-w-5xl"
     >
-      <section className="rounded-2xl border border-amber-500/15 bg-[#0d1119] p-6 md:p-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-300">Why Nexus Forge</p>
+      <section className="nfs-card p-6 md:p-10">
+        <p className="nf-eyebrow text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-300">Why Nexus Forge</p>
         <h2 className="nf-heading mt-2 text-2xl font-bold text-white sm:text-3xl">A home base for squads, built by people who run them.</h2>
         <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-300">
           <p>
@@ -49,21 +49,21 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="mt-6 grid gap-4 md:grid-cols-2">
+      <section className="nfs-cycle mt-6 grid gap-4 md:grid-cols-2">
         {principles.map((item) => (
-          <article key={item.title} className="rounded-2xl border border-white/5 bg-[#0d1119] p-5">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/30 bg-amber-500/10 text-amber-200"><item.icon className="h-5 w-5" /></span>
-            <h3 className="mt-3 text-base font-semibold text-white">{item.title}</h3>
+          <article key={item.title} className="nfs-card nfs-lift p-6">
+            <span className="nfs-tile"><item.icon className="h-5 w-5" aria-hidden="true" /></span>
+            <h3 className="mt-4 text-base font-semibold text-white">{item.title}</h3>
             <p className="mt-1 text-sm leading-relaxed text-slate-400">{item.text}</p>
           </article>
         ))}
       </section>
 
-      <section className="mt-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-300">What we make</p>
-        <div className="mt-3 grid gap-4 md:grid-cols-3">
+      <section className="mt-10">
+        <h2 className="nfs-section-title nf-heading text-sm font-bold uppercase tracking-[0.18em] text-white">What we make</h2>
+        <div className="nfs-cycle mt-4 grid gap-4 md:grid-cols-3">
           {products.map((product) => (
-            <article key={product.title} className="flex flex-col rounded-2xl border border-white/5 bg-[#0d1119] p-5">
+            <article key={product.title} className="nfs-card nfs-lift flex flex-col p-6">
               <h3 className="text-base font-semibold text-white">{product.title}</h3>
               <p className="mt-1 flex-1 text-sm leading-relaxed text-slate-400">{product.text}</p>
               {product.href.startsWith("http") ? (
@@ -80,7 +80,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="mt-6 grid gap-4 rounded-2xl border border-amber-400/25 bg-[linear-gradient(135deg,rgba(46,164,255,0.14),rgba(30,139,255,0.18)_55%,rgba(10,86,176,0.14))] p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
+      <section className="nfs-divide mt-8 grid gap-4 rounded-[28px] border border-amber-400/30 bg-[linear-gradient(135deg,rgba(46,164,255,0.14),rgba(30,139,255,0.18)_55%,rgba(10,86,176,0.14))] p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
         <div>
           <h2 className="nf-heading text-xl font-bold text-white sm:text-2xl">Get in touch</h2>
           <p className="mt-1 text-sm text-slate-200">

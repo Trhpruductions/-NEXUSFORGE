@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "@/lib/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Crosshair, Gamepad2, Users2, Wrench } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { AuthFormCard } from "@/components/auth/auth-form-card";
 import { AuthPageShell } from "@/components/auth/auth-page-shell";
-import { AuthField, authPrimaryButtonClass } from "@/components/auth/auth-field";
+import { AuthError, AuthField, authPrimaryButtonClass } from "@/components/auth/auth-field";
+import { AuthHero } from "@/components/auth/auth-showcase";
+import { PasswordStrength } from "@/components/auth/password-strength";
 import { getApiErrorMessage, register as registerApi } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { getRequiredPolicies } from "@/lib/legal-api";
@@ -33,13 +35,6 @@ type RegisterForm = z.infer<typeof schema>;
 
 const sanitizeRedirectTarget = safeRedirectPath;
 
-const pillars = [
-  { icon: Gamepad2, label: "Play", note: "Squads, scrims and LFG channels." },
-  { icon: Users2, label: "Connect", note: "Voice rooms, DMs and friends." },
-  { icon: Wrench, label: "Create", note: "Bots, roles and forge templates." },
-  { icon: Crosshair, label: "Dominate", note: "Leaderboards, rewards and stats." },
-];
-
 export default function RegisterPage() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -61,10 +56,13 @@ export default function RegisterPage() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<RegisterForm>({
     resolver: zodResolver(schema),
   });
+
+  const password = useWatch({ control, name: "password" });
 
   const onSubmit = async (values: RegisterForm) => {
     setServerError(null);
@@ -97,30 +95,9 @@ export default function RegisterPage() {
   return (
     <AuthPageShell
       hero={
-        <div className="space-y-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-300 shadow-[0_0_10px_rgba(46,164,255,0.9)]" />
-            Built for gamers. Connected by community.
-          </div>
-          <h2 className="nf-heading text-5xl font-bold leading-[1.05] tracking-tight text-white">
-            Forge your
-            <span className="block bg-[linear-gradient(120deg,#9fd8ff,#2ea4ff_45%,#0b6fe0)] bg-clip-text text-transparent">
-              community.
-            </span>
-          </h2>
-          <p className="max-w-md text-base leading-relaxed text-slate-300">
-            Free to start. Create an account, pick a forge template, and be live with your squad in under a minute.
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            {pillars.map((item) => (
-              <div key={item.label} className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
-                <item.icon className="mb-3 h-5 w-5 text-amber-200" />
-                <p className="nf-heading text-xs font-bold uppercase tracking-[0.3em] text-white">{item.label}</p>
-                <p className="mt-1 text-xs text-slate-400">{item.note}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+        <AuthHero title="Create your" accent="forge identity">
+          Free to start. Make an account, pick a forge template and dress your avatar your way.
+        </AuthHero>
       }
     >
       <AuthFormCard
@@ -181,12 +158,9 @@ export default function RegisterPage() {
               {...register("confirmPassword")}
             />
           </div>
+          <PasswordStrength password={password ?? ""} />
 
-          {serverError ? (
-            <div role="alert" className="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-              {serverError}
-            </div>
-          ) : null}
+          {serverError ? <AuthError>{serverError}</AuthError> : null}
 
           {verificationToken ? (
             <div className="space-y-1 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
@@ -217,7 +191,8 @@ export default function RegisterPage() {
           ) : null}
 
           <button type="submit" disabled={isSubmitting || requiredQuery.isLoading || !allAccepted} className={authPrimaryButtonClass}>
-            {isSubmitting ? "Creating account..." : "Create account"}
+            {isSubmitting ? <Loader2 className="nf-auth-spin h-4 w-4" aria-hidden="true" /> : null}
+            {isSubmitting ? "Creating account…" : "Create account"}
             {!isSubmitting ? <ArrowRight className="h-4 w-4" /> : null}
           </button>
 

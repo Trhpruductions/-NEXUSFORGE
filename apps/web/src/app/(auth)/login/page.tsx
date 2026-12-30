@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useQuery } from "@tanstack/react-query";
 import { z } from "@/lib/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Gamepad2, Mic2, ShieldCheck, Users2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { AuthFormCard } from "@/components/auth/auth-form-card";
 import { AuthPageShell } from "@/components/auth/auth-page-shell";
-import { AuthField, authPrimaryButtonClass } from "@/components/auth/auth-field";
-import { getApiErrorMessage, login, resendTwoFactorLogin, verifyTwoFactorLogin } from "@/lib/api";
+import { AuthError, AuthField, authPrimaryButtonClass } from "@/components/auth/auth-field";
+import { AuthHero } from "@/components/auth/auth-showcase";
+import { getApiErrorMessage, getDeliveryOptions, login, resendTwoFactorLogin, verifyTwoFactorLogin } from "@/lib/api";
 import { useAuthStore } from "@/store/auth-store";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 
@@ -19,7 +21,7 @@ const schema = z.object({
   email: z
     .string()
     .trim()
-    .refine((value) => (value.includes("@") ? z.string().email().safeParse(value).success : value.replace(/\D/g, "").length >= 7), "Use your email or phone number"),
+    .refine((value) => (value.includes("@") ? z.string().email().safeParse(value).success : value.replace(/\D/g, "").length >= 7), "Enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
@@ -27,15 +29,11 @@ type LoginForm = z.infer<typeof schema>;
 
 const sanitizeRedirectTarget = safeRedirectPath;
 
-const highlights = [
-  { icon: Gamepad2, label: "Forges", note: "Your squads, channels and invites" },
-  { icon: Mic2, label: "Voice", note: "Low-latency rooms and stages" },
-  { icon: ShieldCheck, label: "Moderation", note: "Ranked roles, kicks and bans" },
-  { icon: Users2, label: "Friends", note: "DMs that follow you everywhere" },
-];
-
 export default function LoginPage() {
   const router = useRouter();
+  // Phone sign-in is only offered where text messages are set up (numbers are verified by text).
+  const delivery = useQuery({ queryKey: ["delivery-options"], queryFn: getDeliveryOptions, staleTime: 5 * 60_000, retry: false });
+  const smsAvailable = delivery.data?.sms === true;
   const [serverError, setServerError] = useState<string | null>(null);
   const [redirectTarget, setRedirectTarget] = useState<string | null>(null);
   const [deletionScheduled, setDeletionScheduled] = useState(false);
@@ -116,29 +114,9 @@ export default function LoginPage() {
   return (
     <AuthPageShell
       hero={
-        <div className="space-y-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.3em] text-amber-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-300 shadow-[0_0_10px_var(--color-amber-400)]" />
-            Open beta
-          </div>
-          <h2 className="nf-heading text-5xl font-bold uppercase leading-[1.02] tracking-tight text-white">
-            Welcome to
-            <span className="nf-auth-heading block">the forge</span>
-          </h2>
-          <p className="max-w-md text-lg font-semibold leading-relaxed text-slate-200">Your communities. Your games. Your space.</p>
-          <p className="max-w-md text-sm leading-relaxed text-slate-400">
-            Sign in to pick up your forges, voice rooms, screen shares and friends right where you left them.
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            {highlights.map((item) => (
-              <div key={item.label} className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
-                <item.icon className="mb-3 h-5 w-5 text-amber-200" />
-                <p className="text-sm font-semibold text-white">{item.label}</p>
-                <p className="mt-1 text-xs text-slate-400">{item.note}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+        <AuthHero title="Welcome back" accent="to the forge">
+          Sign in to pick up your forges, voice rooms and friends right where you left them.
+        </AuthHero>
       }
     >
       {challenge ? (
@@ -180,12 +158,11 @@ export default function LoginPage() {
               </p>
             ) : null}
             {serverError ? (
-              <div role="alert" className="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-                {serverError}
-              </div>
+              <AuthError>{serverError}</AuthError>
             ) : null}
             <button type="button" onClick={() => void submitCode()} disabled={busy || (useRecovery ? code.replace("-", "").length !== 8 : code.length !== 6)} className={authPrimaryButtonClass}>
-              {busy ? "Checking..." : "Verify and sign in"}
+              {busy ? <Loader2 className="nf-auth-spin h-4 w-4" aria-hidden="true" /> : null}
+              {busy ? "Checking…" : "Verify and sign in"}
               {!busy ? <ArrowRight className="h-4 w-4" /> : null}
             </button>
             {challenge.method === "totp" ? (
@@ -209,7 +186,7 @@ export default function LoginPage() {
       ) : (
       <AuthFormCard
         title="Sign in"
-        subtitle="Use your email (or a phone number you've verified) and your password."
+        subtitle={smsAvailable ? "Use your email (or a phone number you've verified) and your password." : "Use your email and your password."}
         footer={
           <span>
             New here?{" "}
@@ -232,13 +209,13 @@ export default function LoginPage() {
         <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
           <AuthField
             id="login-email"
-            label="Email or phone number"
+            label={smsAvailable ? "Email or phone number" : "Email"}
             type="text"
             inputMode="email"
             autoCapitalize="none"
             spellCheck={false}
             autoComplete="username"
-            placeholder="you@example.com or +1 555 123 4567"
+            placeholder={smsAvailable ? "you@example.com or +1 555 123 4567" : "you@example.com"}
             error={errors.email?.message}
             {...register("email")}
           />
@@ -259,13 +236,12 @@ export default function LoginPage() {
           </div>
 
           {serverError ? (
-            <div role="alert" className="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-              {serverError}
-            </div>
+            <AuthError>{serverError}</AuthError>
           ) : null}
 
           <button type="submit" disabled={isSubmitting} className={authPrimaryButtonClass}>
-            {isSubmitting ? "Signing in..." : "Sign in"}
+            {isSubmitting ? <Loader2 className="nf-auth-spin h-4 w-4" aria-hidden="true" /> : null}
+            {isSubmitting ? "Signing in…" : "Sign in"}
             {!isSubmitting ? <ArrowRight className="h-4 w-4" /> : null}
           </button>
         </form>

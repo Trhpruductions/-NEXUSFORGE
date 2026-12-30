@@ -11,18 +11,18 @@ const offers = [
 /** What developers can build, shown to everyone (the portal below needs a sign-in). */
 export function DeveloperIntro() {
   return (
-    <div className="mb-5 space-y-3">
-      <section className="grid gap-3 sm:grid-cols-2">
+    <div className="mb-8 space-y-4">
+      <section className="nfs-cycle grid gap-4 sm:grid-cols-2">
         {offers.map((offer) => (
-          <Link key={offer.title} href={offer.href} className="group rounded-2xl border border-amber-500/15 bg-[#0d1119] p-4 transition hover:border-amber-400/40">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300"><offer.icon className="h-5 w-5" /></span>
-            <h2 className="mt-3 text-base font-semibold text-white group-hover:text-amber-100">{offer.title}</h2>
+          <Link key={offer.title} href={offer.href} className="nfs-card nfs-lift group p-6">
+            <span className="nfs-tile"><offer.icon className="h-5 w-5" aria-hidden="true" /></span>
+            <h2 className="mt-4 text-base font-semibold text-white group-hover:text-amber-100">{offer.title}</h2>
             <p className="mt-1 text-sm leading-relaxed text-slate-400">{offer.text}</p>
           </Link>
         ))}
       </section>
 
-      <section aria-label="Built by TRH Development" className="flex flex-col gap-3 rounded-2xl border border-amber-500/25 bg-[#0d1119] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <section aria-label="Built by TRH Development" className="nfs-card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300">Built by</p>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-base font-semibold text-white">

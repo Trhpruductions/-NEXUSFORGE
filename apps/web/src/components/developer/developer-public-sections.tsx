@@ -15,7 +15,7 @@ export function DeveloperUpdates({ data, loading, failed }: QueryState<PublicDev
         <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-300">
           <Megaphone className="h-3.5 w-3.5" /> Updates to the app
         </p>
-        <h2 id="developer-updates" className="mt-1 text-xl font-semibold text-white">What&apos;s new</h2>
+        <h2 id="developer-updates" className="nf-heading mt-2 text-xl font-semibold text-white">What&apos;s new</h2>
         <p className="text-sm text-slate-400">Published release notes for Nexus Forge Gaming, newest first.</p>
       </header>
 
@@ -31,7 +31,7 @@ export function DeveloperUpdates({ data, loading, failed }: QueryState<PublicDev
         <p className="rounded-xl border border-white/10 bg-[#0d1119] p-5 text-sm text-slate-400">No updates have been published yet.</p>
       ) : (
         data.map((update) => (
-          <article key={update.id} className="rounded-2xl border border-white/10 bg-[#0d1119] p-5">
+          <article key={update.id} className="nfs-card p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
               {update.version ? (
                 <span className="rounded-full border border-amber-400/40 px-2 py-0.5 text-amber-200">{update.version}</span>
@@ -59,7 +59,7 @@ export function PublicBots({ data, loading, failed }: QueryState<PublicDeveloper
         <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-300">
           <Bot className="h-3.5 w-3.5" /> Marketplace
         </p>
-        <h2 id="public-bots" className="mt-1 text-xl font-semibold text-white">Public bots</h2>
+        <h2 id="public-bots" className="nf-heading mt-2 text-xl font-semibold text-white">Public bots</h2>
         <p className="text-sm text-slate-400">Bots other developers have published on Nexus Forge Gaming.</p>
       </header>
 
@@ -74,9 +74,9 @@ export function PublicBots({ data, loading, failed }: QueryState<PublicDeveloper
       ) : !data?.length ? (
         <p className="rounded-xl border border-white/10 bg-[#0d1119] p-5 text-sm text-slate-400">No public bots yet.</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="nfs-cycle grid gap-4 sm:grid-cols-2">
           {data.map((bot) => (
-            <div key={bot.id} className="rounded-2xl border border-white/10 bg-[#0d1119] p-4">
+            <div key={bot.id} className="nfs-card nfs-lift p-5">
               <p className="font-semibold text-white">{bot.name}</p>
               <p className="mt-1 text-sm text-slate-400">{bot.description ?? "No description provided."}</p>
               <p className="mt-3 text-xs text-slate-500">

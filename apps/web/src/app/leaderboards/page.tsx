@@ -148,8 +148,8 @@ export default function LeaderboardsPage() {
 
                 return (
                   <li key={entry.id}>
-                    <Link
-                      href={`/profiles/${entry.id}`}
+                    {/* The name's link is stretched over the whole row; badge buttons can't sit inside a link. */}
+                    <div
                       className="nexus-interactive-card flex items-center gap-3 rounded-[24px] border border-white/10 bg-[#11151e] px-3 py-3 shadow-[0_14px_36px_rgba(15,23,42,0.06)] sm:gap-4 sm:px-4 sm:py-4"
                     >
                       <span
@@ -170,12 +170,17 @@ export default function LeaderboardsPage() {
                       )}
 
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-white">{entry.username}</p>
+                        <Link
+                          href={`/profiles/${entry.id}`}
+                          className="block truncate text-sm font-semibold text-white after:absolute after:inset-0 after:rounded-[24px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-amber-300"
+                        >
+                          {entry.username}
+                        </Link>
                         <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-slate-400">
                           {entry.clanTag ? <span className="text-amber-200">[{entry.clanTag}]</span> : null}
                           <span>Rank #{index + 1}</span>
                         </p>
-                        <ProfileBadgeStrip badges={rowBadges} containerClassName="mt-2" />
+                        <ProfileBadgeStrip badges={rowBadges} containerClassName="relative z-[1] mt-2" imageWidth={20} imageHeight={20} />
                       </div>
 
                       <div className="shrink-0 rounded-[18px] border border-white/10 bg-[#0d1119] px-3 py-2 text-right">
@@ -198,7 +203,7 @@ export default function LeaderboardsPage() {
                           </>
                         ) : null}
                       </div>
-                    </Link>
+                    </div>
                   </li>
                 );
               })}

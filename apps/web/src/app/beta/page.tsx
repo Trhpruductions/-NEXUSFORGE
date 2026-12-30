@@ -55,7 +55,7 @@ const checklist: { icon: typeof Users; title: string; items: string[] }[] = [
 ];
 
 const limits = [
-  { title: "Codes by email", text: "Text-message codes are offered only where SMS is set up. Sign-in and recovery codes can always arrive by email." },
+  { title: "Codes by email", text: "Text messages aren't switched on yet. Sign-in and recovery codes arrive by email." },
   { title: "Payments are simulated", text: "Checkout runs in Stripe's test mode. Use card 4242 4242 4242 4242 with any future expiry date and any 3-digit code. No real money moves." },
   { title: "Uploads up to 95 MB for now", text: "Our hosting caps single uploads at 95 MB during the beta, whatever your plan says. Bigger uploads arrive with the storage upgrade before launch." },
   { title: "Short restarts", text: "Updates go out several times a week. A page may reload itself once when that happens; voice calls reconnect." },
@@ -75,27 +75,27 @@ export default function BetaPage() {
       maxWidthClassName="max-w-5xl"
     >
       <section aria-labelledby="ways-heading">
-        <h2 id="ways-heading" className="nf-heading text-sm font-bold uppercase tracking-[0.18em] text-white">Three ways in</h2>
-        <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <h2 id="ways-heading" className="nfs-section-title nf-heading text-sm font-bold uppercase tracking-[0.18em] text-white">Three ways in</h2>
+        <div className="nfs-cycle mt-4 grid gap-4 md:grid-cols-3">
           {ways.map((way) => (
-            <article key={way.title} className="flex flex-col rounded-2xl border border-amber-500/15 bg-[#0d1119] p-4">
-              <span className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300"><way.icon className="h-5 w-5" /></span>
+            <article key={way.title} className="nfs-card nfs-lift flex flex-col p-5">
+              <span className="nfs-tile mb-4"><way.icon className="h-5 w-5" aria-hidden="true" /></span>
               <h3 className="text-base font-semibold text-white">{way.title}</h3>
               <p className="mt-1 flex-1 text-sm leading-relaxed text-slate-400">{way.text}</p>
-              <Link href={way.href} className="mt-3 inline-flex min-h-11 w-fit items-center rounded-lg border border-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 hover:border-amber-400/50">{way.cta}</Link>
+              <Link href={way.href} className="nfs-cardlink mt-4">{way.cta}</Link>
             </article>
           ))}
         </div>
       </section>
 
-      <section aria-labelledby="checklist-heading" className="mt-8">
-        <h2 id="checklist-heading" className="nf-heading inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-white"><CheckSquare className="h-4 w-4 text-amber-300" /> What to try</h2>
-        <p className="mt-1 text-sm text-slate-400">You don&apos;t have to do all of it. Even one broken step reported well is a big help.</p>
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
+      <section aria-labelledby="checklist-heading" className="mt-10">
+        <h2 id="checklist-heading" className="nfs-section-title nf-heading text-sm font-bold uppercase tracking-[0.18em] text-white"><CheckSquare className="h-4 w-4 text-amber-300" aria-hidden="true" /> What to try</h2>
+        <p className="mt-2 text-sm text-slate-400">You don&apos;t have to do all of it. Even one broken step reported well is a big help.</p>
+        <div className="nfs-cycle mt-4 grid gap-4 md:grid-cols-2">
           {checklist.map((group) => (
-            <article key={group.title} className="rounded-2xl border border-white/5 bg-[#0d1119] p-4">
-              <h3 className="inline-flex items-center gap-2 text-base font-semibold text-white"><group.icon className="h-4 w-4 text-amber-300" /> {group.title}</h3>
-              <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-400">
+            <article key={group.title} className="nfs-card p-5">
+              <h3 className="flex items-center gap-3 text-base font-semibold text-white"><span className="nfs-tile !h-9 !w-9 !rounded-xl"><group.icon className="h-4 w-4" aria-hidden="true" /></span> {group.title}</h3>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-300 marker:font-bold marker:text-amber-300">
                 {group.items.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
@@ -105,7 +105,7 @@ export default function BetaPage() {
         </div>
       </section>
 
-      <section aria-labelledby="report-heading" className="mt-8 grid gap-4 rounded-2xl border border-amber-400/25 bg-[linear-gradient(135deg,rgba(46,164,255,0.14),rgba(30,139,255,0.18)_55%,rgba(10,86,176,0.14))] p-6 md:grid-cols-[1fr_auto] md:items-center">
+      <section aria-labelledby="report-heading" className="nfs-divide mt-10 grid gap-4 rounded-[28px] border border-amber-400/30 bg-[linear-gradient(135deg,rgba(46,164,255,0.14),rgba(30,139,255,0.18)_55%,rgba(10,86,176,0.14))] p-6 md:grid-cols-[1fr_auto] md:items-center">
         <div>
           <h2 id="report-heading" className="nf-heading inline-flex items-center gap-2 text-xl font-bold text-white"><Bug className="h-5 w-5" /> Found something?</h2>
           <p className="mt-1 text-sm text-slate-200">
@@ -118,17 +118,17 @@ export default function BetaPage() {
         </Link>
       </section>
 
-      <section aria-labelledby="limits-heading" className="mt-8">
-        <h2 id="limits-heading" className="nf-heading text-sm font-bold uppercase tracking-[0.18em] text-white">Good to know during the beta</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <section aria-labelledby="limits-heading" className="mt-10">
+        <h2 id="limits-heading" className="nfs-section-title nf-heading text-sm font-bold uppercase tracking-[0.18em] text-white">Good to know during the beta</h2>
+        <div className="nfs-cycle mt-4 grid gap-4 sm:grid-cols-2">
           {limits.map((item) => (
-            <article key={item.title} className="rounded-2xl border border-white/5 bg-[#0d1119] p-4">
+            <article key={item.title} className="nfs-card p-5">
               <h3 className="text-sm font-semibold text-white">{item.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-400">{item.text}</p>
             </article>
           ))}
         </div>
-        <p className="mt-4 text-xs text-slate-500">
+        <p className="mt-4 text-xs text-slate-400">
           Nexus Forge Gaming is for adults (18+). The <Link href="/legal/terms" className="text-slate-300 underline underline-offset-2">Terms</Link> and <Link href="/legal/privacy" className="text-slate-300 underline underline-offset-2">Privacy Policy</Link> apply during the beta too.
         </p>
       </section>

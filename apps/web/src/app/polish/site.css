@@ -1,0 +1,436 @@
+/*
+ * The public website (signed-out marketing pages). Classes start with nfs-. Pages that use ExperienceShell are marked
+ * with .nfs-page, so nothing here reaches the signed-in app. Motion is transform and opacity only.
+ */
+
+/* ---------------------------------------------------------------- Hues: every card in a .nfs-cycle gets its own */
+
+.nfs-card,
+.nfs-tile,
+.nfs-dot { --hue: var(--color-amber-400); }
+.nfs-cycle > :nth-child(6n + 1) { --hue: var(--color-amber-400); }
+.nfs-cycle > :nth-child(6n + 2) { --hue: #a78bfa; }
+.nfs-cycle > :nth-child(6n + 3) { --hue: #22d3ee; }
+.nfs-cycle > :nth-child(6n + 4) { --hue: #34d399; }
+.nfs-cycle > :nth-child(6n + 5) { --hue: #f472b6; }
+.nfs-cycle > :nth-child(6n + 6) { --hue: #fbbf24; }
+.nfs-cycle > * > .nfs-card,
+.nfs-cycle > * > .nfs-tile,
+.nfs-cycle > * > * > .nfs-tile,
+.nfs-cycle > * > .nfs-dot { --hue: inherit; }
+
+/* ---------------------------------------------------------------- Cards */
+
+/* Gradient hairline drawn with a mask; the hover glow is a second layer that only fades in. */
+.nfs-card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+  border-radius: 1.375rem;
+  background:
+    radial-gradient(130% 120px at 0% 0%, color-mix(in srgb, var(--hue) 13%, transparent), transparent 70%),
+    linear-gradient(180deg, #121927, #0a0e17);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 22px 44px -30px rgba(0, 0, 0, 0.95);
+  transition: transform 260ms var(--nf-ease);
+}
+.nfs-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--hue) 75%, transparent), rgba(148, 163, 184, 0.14) 38%, rgba(148, 163, 184, 0.1) 70%, color-mix(in srgb, var(--hue) 38%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.nfs-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--hue) 40%, transparent), 0 20px 46px -22px color-mix(in srgb, var(--hue) 75%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms var(--nf-ease);
+}
+.nfs-lift:hover,
+.nfs-lift:focus-within { transform: translateY(-4px); }
+.nfs-lift:hover::after,
+.nfs-lift:focus-within::after { opacity: 1; }
+
+/* Icon tile in the card's hue. */
+.nfs-tile {
+  display: inline-flex;
+  height: 2.875rem;
+  width: 2.875rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.9rem;
+  color: color-mix(in srgb, var(--hue) 70%, #fff);
+  background:
+    radial-gradient(120% 120% at 25% 0%, color-mix(in srgb, var(--hue) 45%, transparent), transparent 75%),
+    color-mix(in srgb, var(--hue) 14%, #0a0e17);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 22px -12px var(--hue);
+}
+
+/* A small button-like link at the foot of a card. */
+.nfs-cardlink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  width: fit-content;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--hue, var(--color-amber-400)) 40%, transparent);
+  background: color-mix(in srgb, var(--hue, var(--color-amber-400)) 9%, transparent);
+  padding: 0.5rem 1.1rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f1f5f9;
+}
+.nfs-cardlink:hover { border-color: var(--hue, var(--color-amber-400)); background-color: color-mix(in srgb, var(--hue, var(--color-amber-400)) 20%, transparent); color: #fff; }
+
+/* ---------------------------------------------------------------- Type and rhythm */
+
+/* Gradient words. Solid colour wherever gradients can't be relied on (below). */
+.nfs-accent {
+  background: linear-gradient(105deg, var(--color-amber-200) 0%, var(--color-amber-400) 40%, #a78bfa 75%, #67e8f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--color-amber-300);
+}
+h1.nf-heading.nfs-pagetitle { font-size: clamp(1.85rem, 1.2rem + 2.4vw, 2.6rem); }
+.nfs-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.0625rem;
+}
+.nfs-section-title::before {
+  content: "";
+  height: 1.1rem;
+  width: 4px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--color-amber-300), #a78bfa);
+}
+.nfs-section-title::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.28), transparent);
+}
+/* A lit hairline along the top of a full-width section. */
+.nfs-divide { position: relative; }
+.nfs-divide::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-amber-400) 60%, transparent) 30%, rgba(167, 139, 250, 0.5) 70%, transparent);
+  pointer-events: none;
+}
+.nfs-enter { animation: nf-polish-rise 520ms var(--nf-ease) backwards; }
+.nfs-enter-2 { animation: nf-polish-rise 620ms var(--nf-ease) 100ms backwards; }
+
+/* ---------------------------------------------------------------- Home: hero */
+
+/* h1.nf-heading in globals.css pins 1.5rem, so the hero headline has to out-rank it. */
+h1.nf-heading.nfs-title {
+  font-size: clamp(2.05rem, 0.9rem + 4.6vw, 4rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- App pictures */
+
+.nfs-glow {
+  position: absolute;
+  inset: -3rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(50% 50% at 35% 40%, color-mix(in srgb, var(--color-amber-400) 30%, transparent), transparent 70%),
+    radial-gradient(45% 45% at 72% 68%, rgba(167, 139, 250, 0.26), transparent 70%);
+  pointer-events: none;
+}
+.nfs-float {
+  position: absolute;
+  z-index: 2;
+  border-radius: 1rem;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: linear-gradient(180deg, rgba(27, 36, 56, 0.97), rgba(13, 18, 30, 0.97));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 48px -18px rgba(0, 0, 0, 0.9);
+  animation: nfs-float 7s ease-in-out infinite;
+}
+.nfs-float-late { animation-delay: -3.5s; }
+@keyframes nfs-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.nfs-speaking { box-shadow: 0 0 0 2px #0b0f17, 0 0 0 4px #34d399, 0 0 14px 2px rgba(52, 211, 153, 0.7); }
+.nfs-server-on { box-shadow: 0 0 0 2px #080b12, 0 0 0 4px var(--color-amber-300), 0 0 20px 3px color-mix(in srgb, var(--color-amber-400) 75%, transparent); }
+.nfs-bars > span {
+  width: 3px;
+  border-radius: 3px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: nfs-bar 1.3s ease-in-out infinite alternate;
+}
+.nfs-bars > span:nth-child(2n) { animation-delay: -0.5s; }
+.nfs-bars > span:nth-child(3n) { animation-delay: -0.9s; }
+@keyframes nfs-bar {
+  from { transform: scaleY(0.4); }
+  to { transform: scaleY(1); }
+}
+
+/* ---------------------------------------------------------------- Home: comparison table */
+
+.nfs-col { background-color: color-mix(in srgb, var(--color-amber-400) 9%, transparent); box-shadow: inset 1px 0 0 color-mix(in srgb, var(--color-amber-400) 35%, transparent), inset -1px 0 0 color-mix(in srgb, var(--color-amber-400) 35%, transparent); }
+thead .nfs-col { box-shadow: inset 1px 0 0 color-mix(in srgb, var(--color-amber-400) 35%, transparent), inset -1px 0 0 color-mix(in srgb, var(--color-amber-400) 35%, transparent), inset 0 2px 0 var(--color-amber-400); }
+.nfs-colpill {
+  display: inline-block;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #9fd8ff, #2ea4ff 60%, #a78bfa);
+  padding: 0.25rem 0.75rem;
+  color: #04101f;
+  font-weight: 800;
+}
+.nfs-compare { box-shadow: 0 30px 70px -40px color-mix(in srgb, var(--color-amber-400) 70%, transparent); }
+
+/* ---------------------------------------------------------------- Home: steps on a track */
+
+/* Vertical track on phones, horizontal from 768px, joining one number to the next. */
+.nfs-step { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; }
+.nfs-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: calc(1.375rem - 1px);
+  top: 3.25rem;
+  bottom: -1.25rem;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--color-amber-400), rgba(167, 139, 250, 0.35));
+}
+@media (min-width: 768px) {
+  .nfs-step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; justify-items: start; }
+  .nfs-step > :last-child { justify-self: stretch; }
+  .nfs-step:not(:last-child)::before {
+    left: 3.25rem;
+    right: -0.5rem;
+    top: calc(1.375rem - 1px);
+    bottom: auto;
+    width: auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-amber-400), rgba(167, 139, 250, 0.35));
+  }
+}
+.nfs-stepnum {
+  display: inline-flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--color-amber-300);
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--color-amber-400) 45%, #0b1220), #0b1220 75%);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-amber-400) 14%, transparent), 0 0 26px -2px color-mix(in srgb, var(--color-amber-400) 75%, transparent);
+}
+
+/* ---------------------------------------------------------------- Header */
+
+.nfs-header {
+  background-color: rgba(4, 8, 18, 0.72);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.nfs-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-amber-400) 75%, transparent) 30%, rgba(167, 139, 250, 0.6) 70%, transparent);
+  box-shadow: 0 8px 24px 2px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 240ms var(--nf-ease);
+  pointer-events: none;
+}
+.nfs-header[data-scrolled="true"] { background-color: rgba(5, 9, 20, 0.86); backdrop-filter: blur(24px) saturate(170%); }
+.nfs-header[data-scrolled="true"]::after { opacity: 1; }
+.nfs-navlink { position: relative; }
+.nfs-navlink::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-amber-300), #a78bfa);
+  transform: scaleX(0);
+  transition: transform 220ms var(--nf-ease);
+}
+.nfs-navlink:hover::after { transform: scaleX(0.4); }
+.nfs-navlink[aria-current="page"]::after { transform: scaleX(1); }
+
+/* ---------------------------------------------------------------- Pages in the shared shell */
+
+.nfs-page .nf-shell-hero {
+  border-color: color-mix(in srgb, var(--color-amber-400) 30%, transparent);
+  border-radius: 1.75rem;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 2.75rem);
+  background:
+    radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--color-amber-400) 20%, transparent), transparent 65%),
+    radial-gradient(55% 120% at 100% 100%, rgba(167, 139, 250, 0.18), transparent 70%),
+    linear-gradient(180deg, #111827, #090d16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 36px 80px -50px color-mix(in srgb, var(--color-amber-400) 70%, transparent);
+}
+/* A faint forge grid in the hero's far corner. */
+.nfs-page .nf-shell-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, rgba(148, 163, 184, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+  background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(60% 100% at 100% 0%, #000, transparent 75%);
+  mask-image: radial-gradient(60% 100% at 100% 0%, #000, transparent 75%);
+  pointer-events: none;
+}
+.nfs-page .nf-shell-hero h1 {
+  margin-top: 0.85rem;
+  font-size: clamp(1.85rem, 1.1rem + 2.9vw, 3.1rem);
+  line-height: 1.12;
+  text-wrap: balance;
+  max-width: 24ch;
+  background: linear-gradient(100deg, #fff 35%, var(--color-amber-200) 70%, #c4b5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.nfs-page .nf-shell-hero h1 + p { margin-top: 0.9rem; max-width: 42rem; font-size: 1.0625rem; line-height: 1.65; color: #cbd5e1; }
+.nfs-page .nf-shell-metric { border-color: rgba(148, 163, 184, 0.16); background: linear-gradient(180deg, #121927, #0a0e17); box-shadow: inset 0 2px 0 color-mix(in srgb, var(--color-amber-400) 55%, transparent); }
+.nfs-page main { padding-top: 1.25rem; padding-bottom: 1.5rem; }
+/* Three figures fill the row instead of leaving an empty fourth slot. */
+@media (min-width: 640px) {
+  .nfs-page div:has(> .nf-shell-metric:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.nfs-page pre,
+.nfs-page code {
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 0.5rem;
+  background: #060911;
+  color: #d5e8ff;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+.nfs-page code { padding: 0.1em 0.4em; font-size: 0.9em; }
+.nfs-page pre { overflow-x: auto; padding: 1rem 1.15rem; box-shadow: inset 3px 0 0 var(--color-amber-400), inset 0 2px 10px rgba(0, 0, 0, 0.5); line-height: 1.6; }
+.nfs-page pre code { border: 0; background: none; padding: 0; }
+
+/* The sign-in callout (developer, leaderboards). */
+.nfs-page .nexus-panel-glass {
+  border-color: color-mix(in srgb, var(--color-amber-400) 32%, transparent);
+  background:
+    radial-gradient(70% 140% at 100% 0%, rgba(167, 139, 250, 0.18), transparent 70%),
+    radial-gradient(70% 140% at 0% 100%, color-mix(in srgb, var(--color-amber-400) 16%, transparent), transparent 70%),
+    #0d1119;
+}
+
+/* Pricing: tier cards and plan perks. */
+.nfs-perk { position: relative; padding-left: 1.35rem; }
+.nfs-perk::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.35em;
+  height: 0.6em;
+  width: 0.32em;
+  border: solid #6ee7b7;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.nfs-page .nf-shop-tier { display: flex; flex-direction: column; background: linear-gradient(180deg, #141c2c, #0b0f18); transition: transform 260ms var(--nf-ease), border-color 260ms var(--nf-ease); }
+.nfs-page .nf-shop-tier:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--color-amber-400) 55%, transparent); }
+/* Buttons line up across the row whatever the length of each plan's list. */
+.nfs-page .nf-shop-tier > button { margin-top: auto; flex-shrink: 0; }
+.nfs-page .nf-shop-tier > ul { padding-bottom: 1rem; }
+
+/* ---------------------------------------------------------------- Respecting settings */
+
+[data-effects="off"] .nfs-glow { display: none; }
+[data-effects="off"] .nfs-card,
+[data-effects="off"] .nfs-tile,
+[data-effects="off"] .nfs-float,
+[data-effects="off"] .nfs-compare,
+[data-effects="off"] .nfs-page .nf-shell-hero { box-shadow: none; }
+[data-effects="off"] .nfs-card::after,
+[data-effects="off"] .nfs-header::after,
+[data-effects="off"] .nfs-page .nf-shell-hero::before { display: none; }
+[data-effects="off"] .nfs-stepnum,
+[data-effects="off"] .nfs-server-on { box-shadow: 0 0 0 2px var(--color-amber-300); }
+[data-effects="off"] .nfs-speaking { box-shadow: 0 0 0 2px #34d399; }
+[data-effects="off"] .nfs-header,
+[data-effects="off"] .nfs-header[data-scrolled="true"] { backdrop-filter: none; background-color: #050914; }
+
+[data-animation="subtle"] .nfs-float,
+[data-animation="subtle"] .nfs-bars > span,
+[data-animation="off"] .nfs-float,
+[data-animation="off"] .nfs-bars > span,
+[data-animation="off"] .nfs-enter,
+[data-animation="off"] .nfs-enter-2,
+html[data-motion="reduce"] .nfs-float,
+html[data-motion="reduce"] .nfs-bars > span,
+html[data-motion="reduce"] .nfs-enter,
+html[data-motion="reduce"] .nfs-enter-2 { animation: none !important; }
+[data-animation="off"] .nfs-lift:is(:hover, :focus-within),
+[data-animation="off"] .nfs-page .nf-shop-tier:hover,
+html[data-motion="reduce"] .nfs-lift:is(:hover, :focus-within),
+html[data-motion="reduce"] .nfs-page .nf-shop-tier:hover { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .nfs-float,
+  .nfs-bars > span,
+  .nfs-enter,
+  .nfs-enter-2 { animation: none !important; }
+  .nfs-card,
+  .nfs-navlink::after,
+  .nfs-page .nf-shop-tier { transition: none; }
+  .nfs-lift:is(:hover, :focus-within),
+  .nfs-page .nf-shop-tier:hover { transform: none; }
+}
+
+/* High contrast and forced colours: real borders, plain text. */
+[data-theme="high-contrast"] .nfs-card { border-color: rgba(255, 255, 255, 0.55); background: #0a0e17; box-shadow: none; }
+[data-theme="high-contrast"] .nfs-card::before,
+[data-theme="high-contrast"] .nfs-card::after,
+[data-theme="high-contrast"] .nfs-glow,
+[data-theme="high-contrast"] .nfs-page .nf-shell-hero::before { display: none; }
+[data-theme="high-contrast"] .nfs-accent,
+[data-theme="high-contrast"] .nfs-page .nf-shell-hero h1 { background: none; -webkit-text-fill-color: currentColor; }
+[data-theme="high-contrast"] .nfs-page .nf-shell-hero { background: #0a0e17; border-color: rgba(255, 255, 255, 0.55); }
+[data-theme="high-contrast"] .nfs-header { backdrop-filter: none; background-color: #000; border-bottom-color: rgba(255, 255, 255, 0.55); }
+@media (forced-colors: active) {
+  .nfs-accent,
+  .nfs-page .nf-shell-hero h1 { background: none; -webkit-text-fill-color: currentColor; color: CanvasText; }
+  .nfs-card { border-color: CanvasText; }
+  .nfs-card::before,
+  .nfs-card::after,
+  .nfs-glow { display: none; }
+  .nfs-float,
+  .nfs-stepnum,
+  .nfs-tile,
+  .nfs-server-on,
+  .nfs-speaking { border: 1px solid CanvasText; }
+  .nfs-colpill { background: none; color: CanvasText; border: 1px solid CanvasText; }
+  .nfs-navlink[aria-current="page"] { outline: 2px solid Highlight; }
+  .nfs-perk::before { border-color: CanvasText; }
+}

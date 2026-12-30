@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { Loader2 } from "lucide-react";
 import { z } from "@/lib/zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthFormCard } from "@/components/auth/auth-form-card";
-import { AuthField, authPrimaryButtonClass } from "@/components/auth/auth-field";
+import { AuthError, AuthField, authPrimaryButtonClass } from "@/components/auth/auth-field";
 import { resetPassword } from "@/lib/api";
 
 const schema = z
@@ -104,12 +105,11 @@ export function ResetPasswordClient({ token }: { token: string }) {
             {...register("confirmPassword")}
           />
           {serverError ? (
-            <div role="alert" className="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-              {serverError}
-            </div>
+            <AuthError>{serverError}</AuthError>
           ) : null}
           <button type="submit" disabled={isSubmitting} className={authPrimaryButtonClass}>
-            {isSubmitting ? "Resetting password..." : "Reset password"}
+            {isSubmitting ? <Loader2 className="nf-auth-spin h-4 w-4" aria-hidden="true" /> : null}
+            {isSubmitting ? "Resetting password…" : "Reset password"}
           </button>
         </form>
       )}

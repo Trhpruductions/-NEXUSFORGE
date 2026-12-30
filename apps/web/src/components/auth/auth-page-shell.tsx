@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { applyAppearance, deviceAppearance, effectiveAnimation, type AnimationLevel } from "@/lib/appearance/preferences";
 import type { Season } from "@/lib/appearance/seasons";
+import { AuthPhoneAvatar } from "@/components/auth/auth-showcase";
+import { CookieSettingsButton } from "@/components/consent/cookie-settings-button";
 
 type AuthPageShellProps = {
   hero: ReactNode;
@@ -31,7 +33,7 @@ export function AuthPageShell({ hero, children }: AuthPageShellProps) {
   }, []);
 
   return (
-    <div className="fixed inset-0 overflow-y-auto overflow-x-hidden bg-[var(--background)] text-slate-100">
+    <div className="nf-auth-shell fixed inset-0 overflow-y-auto overflow-x-hidden bg-[var(--background)] text-slate-100">
       <div aria-hidden="true" className="nf-decor pointer-events-none fixed inset-0 overflow-hidden">
         <div className="nf-auth-glow nf-auth-glow-a" />
         <div className="nf-auth-glow nf-auth-glow-b" />
@@ -49,10 +51,10 @@ export function AuthPageShell({ hero, children }: AuthPageShellProps) {
 
       <div className="relative flex min-h-full w-full flex-col items-center justify-center px-4 py-8 sm:px-6">
         <div className="relative z-10 mx-auto my-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-          <section className="hidden space-y-8 lg:block">
+          <section className="nf-auth-side hidden lg:flex">
             <Link href="/" className="inline-block" aria-label="Nexus Forge Gaming home">
               {/* The artwork has its own dark backdrop; "lighten" lets it melt into the page. */}
-              <Image src="/brand/nexusforge-logo-600.png" alt="Nexus Forge Gaming" width={600} height={400} priority className="h-auto w-64 mix-blend-lighten" />
+              <Image src="/brand/nexusforge-logo-600.png" alt="Nexus Forge Gaming" width={600} height={400} priority className="nf-auth-logo h-auto mix-blend-lighten" />
             </Link>
             {hero}
             {season ? (
@@ -63,10 +65,13 @@ export function AuthPageShell({ hero, children }: AuthPageShellProps) {
             ) : null}
           </section>
 
-          <div className="relative flex w-full flex-col items-center gap-6 lg:items-end">
-            <Link href="/" className="lg:hidden" aria-label="Nexus Forge Gaming home">
-              <Image src="/brand/nexusforge-logo-600.png" alt="Nexus Forge Gaming" width={600} height={400} priority className="h-auto w-44 mix-blend-lighten" />
-            </Link>
+          <div className="relative flex w-full flex-col items-center gap-4 lg:items-end">
+            <div className="flex w-full max-w-[460px] items-center justify-between gap-3 lg:hidden">
+              <Link href="/" aria-label="Nexus Forge Gaming home">
+                <Image src="/brand/nexusforge-logo-600.png" alt="Nexus Forge Gaming" width={600} height={400} priority className="h-auto w-32 mix-blend-lighten" />
+              </Link>
+              <AuthPhoneAvatar />
+            </div>
             <main id="main-content" className="flex w-full flex-col items-center lg:items-end">
               {children}
             </main>
@@ -76,6 +81,7 @@ export function AuthPageShell({ hero, children }: AuthPageShellProps) {
           <span>© 2026 Nexus Forge Gaming · Open beta</span>
           <Link href="/legal/terms" className="hover:text-white">Terms</Link>
           <Link href="/legal/privacy" className="hover:text-white">Privacy</Link>
+          <CookieSettingsButton className="hover:text-white" />
           <Link href="/support" className="hover:text-white">Support</Link>
           <Link href="/" className="hover:text-white">Home</Link>
         </footer>

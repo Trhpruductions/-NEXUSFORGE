@@ -3,6 +3,8 @@ import { Exo_2, Orbitron } from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
 import { RouteTransition } from "@/components/layout/route-transition";
 import { TitleBarFullscreen } from "@/components/desktop/title-bar-fullscreen";
+import { CookieBanner } from "@/components/consent/cookie-banner";
+import { AnalyticsLoader } from "@/components/consent/analytics-loader";
 import "./globals.css";
 import "./themes.css";
 import "./polish.css";
@@ -51,6 +53,8 @@ export default function RootLayout({
         <AppProviders>
           <RouteTransition>{children}</RouteTransition>
         </AppProviders>
+        <CookieBanner />
+        <AnalyticsLoader />
       </body>
     </html>
   );

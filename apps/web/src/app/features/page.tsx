@@ -75,7 +75,7 @@ const sections = [
     lead: "Your account stays yours.",
     items: [
       ["Two-factor sign-in", "Authenticator app with recovery codes, or codes by email and text."],
-      ["Verified email and phone", "Sign in with either. Reset your password by email link, or by text code where SMS is set up."],
+      ["Verified email", "Verify your address with a code, and reset your password by email link."],
       ["Change alerts", "An email when your email or phone changes, or a new device signs in."],
       ["Blocking and reporting", "Block anyone, report people and messages, and mute servers you don't want to hear from."],
       ["Adults only", "Nexus Forge is for people 18+. Your birthdate is self-declared; optional ID verification is available."],
@@ -133,9 +133,9 @@ export default function FeaturesPage() {
         { label: "See pricing", href: "/pricing", tone: "ghost" },
       ]}
     >
-      <section aria-labelledby="see-it-heading" className="mb-8">
-        <h2 id="see-it-heading" className="nf-heading text-sm font-bold uppercase tracking-[0.18em] text-white">See it in the app</h2>
-        <div className="mt-4 grid gap-6 md:grid-cols-2">
+      <section aria-labelledby="see-it-heading" className="mb-10 mt-4">
+        <h2 id="see-it-heading" className="nfs-section-title nf-heading text-sm font-bold uppercase tracking-[0.18em] text-white">See it in the app</h2>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
           <figure className="flex flex-col gap-4">
             <ServerMockup />
             <figcaption className="text-sm leading-relaxed text-slate-400">Chat with threads, polls, replies and mentions, in the channels your squad already uses.</figcaption>
@@ -147,27 +147,28 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      <nav aria-label="On this page" className="mb-6 flex flex-wrap gap-2">
+      <nav aria-label="On this page" className="nfs-cycle mb-6 flex flex-wrap gap-2">
         {sections.map((section) => (
-          <a key={section.id} href={`#${section.id}`} className="rounded-full border border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-amber-400/50 hover:text-white">
+          <a key={section.id} href={`#${section.id}`} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-amber-400/50 hover:text-white">
+            <section.icon className="nfs-dot h-3.5 w-3.5 text-[color:var(--hue)]" aria-hidden="true" />
             {section.title}
           </a>
         ))}
       </nav>
 
-      <div className="space-y-6">
+      <div className="nfs-cycle space-y-6">
         {sections.map((section) => (
-          <section key={section.id} id={section.id} className="scroll-mt-24 grid gap-6 rounded-2xl border border-amber-500/15 bg-[#0d1119] p-5 md:grid-cols-[0.8fr_1.2fr] md:p-7">
+          <section key={section.id} id={section.id} className="nfs-card scroll-mt-24 grid gap-6 p-5 md:grid-cols-[0.8fr_1.2fr] md:p-7">
             <div>
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,rgba(46,164,255,0.35),rgba(11,111,224,0.35))] text-white">
-                <section.icon className="h-5 w-5" />
+              <span className="nfs-tile">
+                <section.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <h2 className="nf-heading mt-4 text-2xl font-bold text-white">{section.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-400">{section.lead}</p>
             </div>
             <ul className="grid gap-3 sm:grid-cols-2">
               {section.items.map(([name, text]) => (
-                <li key={name} className="rounded-xl border border-white/5 bg-[#11151e] p-4">
+                <li key={name} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                   <p className="flex items-start gap-2 text-sm font-semibold text-white"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" /> {name}</p>
                   <p className="mt-1 pl-6 text-xs leading-relaxed text-slate-400">{text}</p>
                 </li>
@@ -177,7 +178,7 @@ export default function FeaturesPage() {
         ))}
       </div>
 
-      <section className="mt-8 rounded-2xl border border-amber-400/25 bg-[linear-gradient(135deg,rgba(46,164,255,0.16),rgba(30,139,255,0.2)_55%,rgba(10,86,176,0.16))] p-6 text-center sm:p-10">
+      <section className="nfs-divide mt-8 rounded-[28px] border border-amber-400/30 bg-[linear-gradient(135deg,rgba(46,164,255,0.16),rgba(30,139,255,0.2)_55%,rgba(10,86,176,0.16))] p-6 text-center sm:p-10">
         <h2 className="nf-heading text-2xl font-bold text-white sm:text-3xl">Free gets you all of this.</h2>
         <p className="mx-auto mt-2 max-w-xl text-sm text-slate-200">50 MB uploads, 4,000-character messages, HD video, banners and animated avatars are included. Core+ (from $3.99 a month) raises the limits for people who want more.</p>
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">

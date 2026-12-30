@@ -27,66 +27,132 @@ export function DeviceFrame({ url, className, children }: { url: string; classNa
 }
 
 const serverRail = ["from-amber-300 to-amber-600", "from-violet-400 to-fuchsia-500", "from-sky-400 to-cyan-500", "from-emerald-400 to-teal-500"];
-const channels = ["general", "scrims", "highlights", "lfg"];
-const chatMessages = [
+const channels = [
+  { name: "general", unread: 0 },
+  { name: "scrims", unread: 2 },
+  { name: "highlights", unread: 0 },
+  { name: "lfg", unread: 0 },
+];
+/* Made-up people, drawn as lettered gradients: no photos. */
+const people = {
+  Raven: "from-violet-300 to-fuchsia-400",
+  Kade: "from-sky-300 to-cyan-400",
+  Nova: "from-amber-200 to-amber-400",
+} as const;
+type Person = keyof typeof people;
+const chatMessages: Array<{ name: Person; color: string; text: string }> = [
   { name: "Raven", color: "text-violet-300", text: "Scrims at 9? I'll set up the bracket." },
   { name: "Kade", color: "text-sky-300", text: "In. Need one more for the 5-stack 🎮" },
   { name: "Nova", color: "text-amber-300", text: "Clip from last night is in #highlights 🔥" },
 ];
+const pollOptions = [
+  { label: "Harbor", width: "w-[68%]" },
+  { label: "Citadel", width: "w-[40%]" },
+];
 
-/** A server with channels, a voice channel and a chat with a poll. */
-export function ServerMockup({ className }: { className?: string }) {
+function LetterAvatar({ name, className }: { name: Person; className?: string }) {
+  return (
+    <span className={cn("flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-bold text-slate-950", people[name], className)}>{name[0]}</span>
+  );
+}
+
+/** A server with channels, a voice channel and a chat with a poll. `floating` adds two small cards around the window. */
+export function ServerMockup({ className, floating = false }: { className?: string; floating?: boolean }) {
   return (
     <div aria-hidden="true" className={cn("relative mx-auto w-full max-w-xl select-none", className)}>
-      <div className="absolute -inset-8 rounded-full bg-[radial-gradient(circle,rgba(46,164,255,0.28),transparent_62%)] blur-2xl" />
+      <div className="nfs-glow" />
       <div className="relative">
         <DeviceFrame url="nfgcord.com/app">
-          <div className="grid h-[300px] grid-cols-[44px_1fr] sm:h-[340px] sm:grid-cols-[52px_150px_1fr]">
-            <div className="flex flex-col items-center gap-2 border-r border-white/5 bg-[#080b12] py-3">
+          <div className="grid h-[400px] grid-cols-[44px_minmax(0,1fr)] sm:h-[430px] sm:grid-cols-[52px_132px_minmax(0,1fr)]">
+            <div className="flex flex-col items-center gap-3 border-r border-white/5 bg-[#080b12] py-3">
               <Image src="/brand/nexusforge-emblem-256.png" alt="" width={30} height={30} className="h-7 w-7 rounded-lg sm:h-8 sm:w-8" />
               <span className="h-px w-6 bg-white/10" />
               {serverRail.map((gradient, index) => (
-                <span key={gradient} className={`relative h-7 w-7 rounded-[12px] bg-gradient-to-br sm:h-8 sm:w-8 ${gradient} ${index === 0 ? "ring-2 ring-amber-300/70 ring-offset-2 ring-offset-[#080b12]" : "opacity-80"}`}>
-                  {index === 1 ? <span className="absolute -right-1 -top-1 rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">3</span> : null}
+                <span key={gradient} className={cn("relative h-7 w-7 rounded-[12px] bg-gradient-to-br sm:h-8 sm:w-8", gradient, index === 0 ? "nfs-server-on" : "opacity-80")}>
+                  {index === 1 ? <span className="absolute -right-1 -top-1 rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white">3</span> : null}
                 </span>
               ))}
             </div>
-            <div className="hidden space-y-1 border-r border-white/5 bg-[#0d1119] p-2.5 text-[12px] text-slate-400 sm:block">
-              <p className="mb-2 truncate text-[12px] font-bold text-white">Night Raid</p>
+            <div className="hidden flex-col gap-1 border-r border-white/5 bg-[#0d1119] p-2.5 text-[12px] text-slate-400 sm:flex">
+              <p className="mb-2 truncate border-b border-white/5 pb-2 text-[12px] font-bold text-white">Night Raid</p>
               {channels.map((channel, index) => (
-                <p key={channel} className={`flex items-center gap-1 rounded px-1.5 py-1 ${index === 0 ? "bg-white/[0.06] text-white" : ""}`}>
-                  <Hash className="h-3 w-3" /> {channel}
+                <p key={channel.name} className={cn("flex items-center gap-1 rounded-md px-1.5 py-1", index === 0 ? "bg-amber-500/15 text-white" : channel.unread ? "font-semibold text-slate-100" : "")}>
+                  <Hash className="h-3 w-3 shrink-0" /> <span className="truncate">{channel.name}</span>
+                  {channel.unread ? <span className="ml-auto rounded-full bg-rose-600 px-1.5 text-[9px] font-bold leading-4 text-white">{channel.unread}</span> : null}
                 </p>
               ))}
               <p className="mt-2 flex items-center gap-1 px-1.5 py-1 text-emerald-300"><Volume2 className="h-3 w-3" /> Squad VC</p>
-              <div className="ml-4 space-y-1">
-                {["Raven", "Kade"].map((name) => (
-                  <p key={name} className="flex items-center gap-1 text-[11px] text-slate-300"><span className="h-3 w-3 rounded-full bg-gradient-to-br from-violet-400 to-sky-400 ring-2 ring-emerald-400/70" /> {name}</p>
+              <div className="ml-4 space-y-2">
+                {(["Raven", "Kade", "Nova"] as const).map((name, index) => (
+                  <p key={name} className="flex items-center gap-1.5 text-[11px] text-slate-300">
+                    <LetterAvatar name={name} className={cn("h-4 w-4 text-[8px]", index === 0 && "ring-2 ring-emerald-400")} /> {name}
+                  </p>
                 ))}
               </div>
             </div>
-            <div className="flex min-w-0 flex-col p-3">
+            <div className="flex min-w-0 flex-col bg-[linear-gradient(180deg,rgba(46,164,255,0.05),transparent_35%)] p-3">
               <p className="mb-3 flex items-center gap-1 border-b border-white/5 pb-2 text-[12px] font-semibold text-white"><Hash className="h-3 w-3 text-slate-500" /> general</p>
-              <div className="flex-1 space-y-3 overflow-hidden">
+              <div className="min-h-0 flex-1 space-y-2.5 overflow-hidden">
                 {chatMessages.map((message) => (
                   <div key={message.name} className="flex gap-2">
-                    <span className="mt-0.5 h-6 w-6 shrink-0 rounded-full bg-gradient-to-br from-slate-600 to-slate-800" />
+                    <LetterAvatar name={message.name} className="mt-0.5 h-7 w-7 text-[11px]" />
                     <div className="min-w-0">
-                      <p className={`text-[12px] font-semibold ${message.color}`}>{message.name}</p>
-                      <p className="text-[12px] leading-snug text-slate-300">{message.text}</p>
+                      <p className={cn("text-[12px] font-semibold", message.color)}>{message.name}</p>
+                      <p className="text-[12px] leading-snug text-slate-200">{message.text}</p>
+                      {message.name === "Kade" ? (
+                        <p className="mt-1 flex gap-1 text-[10px] text-slate-200">
+                          <span className="rounded-full border border-amber-400/50 bg-amber-500/15 px-1.5 py-0.5">🔥 3</span>
+                          <span className="rounded-full border border-white/10 bg-white/5 px-1.5 py-0.5">👍 2</span>
+                          <span className="rounded-full border border-white/10 bg-white/5 px-1.5 py-0.5">+</span>
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                 ))}
-                <div className="ml-0 inline-flex max-w-full items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 text-[11px] text-slate-300 sm:ml-8">
-                  <BarChart3 className="h-3 w-3 shrink-0 text-amber-300" /> <span className="min-w-0">Poll · Map for tonight?</span> <span className="shrink-0 text-amber-200">62%</span>
+                <div className="ml-9 space-y-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-2 text-[11px] text-slate-200">
+                  <p className="flex items-center gap-1.5 font-semibold"><BarChart3 className="h-3 w-3 shrink-0 text-amber-300" /> Poll · Map for tonight?</p>
+                  {pollOptions.map((option) => (
+                    <div key={option.label} className="relative overflow-hidden rounded-md bg-white/5 px-2 py-0.5">
+                      <span className={cn("absolute inset-y-0 left-0 bg-[linear-gradient(90deg,rgba(46,164,255,0.45),rgba(167,139,250,0.35))]", option.width)} />
+                      <span className="relative">{option.label}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
+              <div className="mt-2 flex items-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.08] px-2 py-1.5">
+                <LetterAvatar name="Raven" className="nfs-speaking h-5 w-5 text-[9px]" />
+                <span className="nfs-bars flex h-3 items-end gap-0.5 text-emerald-300"><span className="h-full" /><span className="h-2" /><span className="h-full" /></span>
+                <span className="min-w-0 truncate text-[11px] font-semibold text-emerald-200">Squad VC</span>
+                <span className="ml-auto flex gap-1 text-slate-200"><Mic className="h-3.5 w-3.5" /><Headphones className="h-3.5 w-3.5" /><PhoneOff className="h-3.5 w-3.5 text-rose-300" /></span>
+              </div>
               <div className="mt-2 flex items-center gap-2 rounded-lg bg-white/[0.05] px-2 py-1.5 text-[11px] text-slate-500">
-                Message #general <Smile className="ml-auto h-3 w-3" />
+                <span className="truncate">Message #general</span> <Smile className="ml-auto h-3 w-3 shrink-0" />
               </div>
             </div>
           </div>
         </DeviceFrame>
+        {floating ? (
+          <>
+            <div className="nfs-float -right-3 -top-7 hidden items-center gap-2.5 px-3 py-2 sm:flex lg:-right-5">
+              <Image src="/brand/nexusforge-emblem-256.png" alt="" width={28} height={28} className="h-7 w-7 rounded-lg" />
+              <span>
+                <span className="block text-[12px] font-semibold text-white">Nova</span>
+                <span className="mt-0.5 inline-block rounded-full border border-violet-300/40 bg-violet-500/20 px-2 text-[10px] font-semibold text-violet-100">Squad badge</span>
+              </span>
+            </div>
+            <div className="nfs-float nfs-float-late -bottom-9 -left-3 hidden items-center gap-3 px-3.5 py-2.5 sm:flex lg:-left-6">
+              <span className="flex -space-x-2">
+                {(["Raven", "Kade", "Nova"] as const).map((name) => (
+                  <LetterAvatar key={name} name={name} className="h-7 w-7 border-2 border-[#121a2a] text-[11px]" />
+                ))}
+              </span>
+              <span>
+                <span className="block text-[12px] font-semibold text-white">Squad VC</span>
+                <span className="block text-[11px] text-emerald-300">3 in voice</span>
+              </span>
+            </div>
+          </>
+        ) : null}
       </div>
     </div>
   );
@@ -103,10 +169,10 @@ const voiceMembers = [
 export function VoiceMockup({ className }: { className?: string }) {
   return (
     <div aria-hidden="true" className={cn("relative mx-auto w-full max-w-xl select-none", className)}>
-      <div className="absolute -inset-8 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,0.22),transparent_62%)] blur-2xl" />
+      <div className="nfs-glow" />
       <div className="relative">
         <DeviceFrame url="nfgcord.com/app/voice">
-          <div className="flex h-[300px] flex-col gap-3 p-3 sm:h-[340px] sm:p-4">
+          <div className="flex h-[400px] flex-col gap-3 p-3 sm:h-[430px] sm:p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-1.5 text-[12px] font-semibold text-emerald-300"><Volume2 className="h-3.5 w-3.5" /> Squad VC</p>
               <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">4 connected</span>

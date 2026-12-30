@@ -1,0 +1,239 @@
+/*
+ * Sign-in, registration and recovery screens (components/auth/*). The same language as the Home stage: a breathing
+ * spotlight, rising embers and a light travelling round an edge. Only transform and opacity move.
+ */
+
+/* ---------------------------------------------------------------- Background */
+
+/* The sparks take the Home stage's blue instead of orange. */
+.nf-auth-shell .nf-particle-ember {
+  background: var(--color-amber-300);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-amber-400) 80%, transparent);
+}
+
+/* ---------------------------------------------------------------- Hero column */
+
+.nf-auth-side { flex-direction: column; align-items: flex-start; gap: 14px; }
+.nf-auth-logo { width: 11rem; }
+.nf-auth-hero { display: flex; width: 100%; flex-direction: column; align-items: flex-start; gap: 14px; }
+.nf-auth-title { font-size: 2.75rem; line-height: 1.05; font-weight: 700; text-transform: uppercase; color: #fff; }
+
+/* The avatars stand on a forge platform. Height follows the window, so the whole hero stays on one screen. */
+.nf-auth-stage {
+  --stage-h: clamp(150px, 29vh, 290px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  max-width: 540px;
+  height: var(--stage-h);
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.nf-auth-stage-solo { max-width: 420px; }
+.nf-auth-figure { position: relative; height: 100%; aspect-ratio: 200 / 320; animation: nf-auth-float 5.5s ease-in-out infinite; }
+.nf-auth-figure > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.nf-auth-figure-left { height: 90%; margin-right: 2%; animation-delay: -1.8s; }
+.nf-auth-figure-centre { z-index: 1; }
+.nf-auth-figure-right { height: 90%; margin-left: 2%; animation-delay: -3.6s; }
+
+.nf-auth-spotlight,
+.nf-auth-embers,
+.nf-auth-platform { position: absolute; z-index: -1; pointer-events: none; }
+.nf-auth-spotlight {
+  inset: -8% 8% 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--color-amber-400) 30%, transparent), transparent),
+    radial-gradient(closest-side, rgba(168, 85, 247, 0.18), transparent 80%);
+  animation: nf-auth-breathe 5.5s ease-in-out infinite;
+}
+
+/* One tile taller than the window onto it, slid up by one tile: a seamless loop. */
+.nf-auth-embers {
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 80%, transparent);
+  mask-image: linear-gradient(transparent, #000 30%, #000 80%, transparent);
+}
+.nf-auth-embers::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -220px;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 80%, rgba(147, 214, 255, 0.9), transparent 60%),
+    radial-gradient(1px 1px at 22% 40%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(2px 2px at 34% 92%, color-mix(in srgb, var(--color-amber-300) 90%, transparent), transparent 60%),
+    radial-gradient(1px 1px at 47% 66%, rgba(196, 181, 253, 0.85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 61% 86%, rgba(147, 214, 255, 0.85), transparent 60%),
+    radial-gradient(2px 2px at 83% 74%, rgba(34, 211, 238, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 91% 50%, rgba(196, 181, 253, 0.8), transparent 60%);
+  background-size: 100% 220px;
+  animation: nf-auth-embers 14s linear infinite;
+  opacity: 0.8;
+}
+
+/* A circle squashed into an ellipse at foot height; the ring inside turns, so the light runs round the rim. */
+.nf-auth-platform {
+  left: 4%;
+  right: 4%;
+  bottom: 11%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translateY(50%) scaleY(0.17);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-amber-400) 45%, #0b1220), rgba(11, 18, 32, 0.85) 72%, transparent);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--color-amber-400) 40%, transparent);
+}
+.nf-auth-platform-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: conic-gradient(transparent 0deg, var(--color-amber-200) 60deg, transparent 130deg, transparent 180deg, rgba(167, 139, 250, 0.95) 240deg, transparent 310deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent calc(100% - 12px), #000 calc(100% - 11px));
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 12px), #000 calc(100% - 11px));
+  animation: nf-auth-turn 7s linear infinite;
+}
+.nf-auth-stage-solo .nf-auth-platform { left: 22%; right: 22%; }
+
+.nf-auth-chips { display: flex; width: 100%; max-width: 540px; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.nf-auth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+.nf-auth-note { max-width: 420px; text-align: center; font-size: 12px; line-height: 1.6; color: #94a3b8; }
+
+/* Phone: one small avatar beside the logo. */
+.nf-auth-mini { height: 92px; aspect-ratio: 200 / 320; pointer-events: none; }
+
+/* Shorter laptop screens: tighten up so nothing falls below the fold. */
+@media (max-height: 820px) {
+  .nf-auth-side,
+  .nf-auth-hero { gap: 9px; }
+  .nf-auth-logo { width: 8rem; }
+  .nf-auth-title { font-size: 2.1rem; }
+  .nf-auth-stage { --stage-h: clamp(140px, 27vh, 240px); }
+}
+
+/* ---------------------------------------------------------------- Card */
+
+.nf-auth-card {
+  background: linear-gradient(180deg, color-mix(in srgb, #101a30 82%, transparent), color-mix(in srgb, #050914 90%, transparent));
+}
+/* Soft light falling on the top of the glass. It sits behind the text. */
+.nf-auth-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 170px;
+  pointer-events: none;
+  background: radial-gradient(70% 100% at 50% 0%, color-mix(in srgb, var(--color-amber-400) 13%, transparent), transparent);
+}
+/* The ring: the whole box is masked down to a 1.5px border, and a conic disc turns behind the mask. */
+.nf-auth-ring {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.nf-auth-ring::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 230%;
+  aspect-ratio: 1;
+  background: conic-gradient(transparent 0deg, color-mix(in srgb, var(--color-amber-300) 95%, transparent) 40deg, transparent 100deg, transparent 180deg, rgba(167, 139, 250, 0.8) 220deg, transparent 280deg);
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: nf-auth-ring-turn 11s linear infinite;
+}
+
+.nf-auth-spin { animation: nf-auth-turn 0.9s linear infinite; }
+
+@keyframes nf-auth-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes nf-auth-breathe {
+  0%, 100% { opacity: 0.65; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+@keyframes nf-auth-embers {
+  from { transform: translateY(0); }
+  to { transform: translateY(-220px); }
+}
+@keyframes nf-auth-turn { to { transform: rotate(360deg); } }
+@keyframes nf-auth-ring-turn { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+/* ---------------------------------------------------------------- Settings */
+
+[data-effects="off"] .nf-auth-spotlight,
+[data-effects="off"] .nf-auth-embers,
+[data-effects="off"] .nf-auth-platform-ring,
+[data-effects="off"] .nf-auth-ring,
+[data-effects="off"] .nf-auth-card::before { display: none; }
+
+[data-animation="subtle"] .nf-auth-figure,
+[data-animation="subtle"] .nf-auth-spotlight,
+[data-animation="subtle"] .nf-auth-embers::before,
+[data-animation="subtle"] .nf-auth-platform-ring,
+[data-animation="subtle"] .nf-auth-ring::before,
+[data-animation="off"] .nf-auth-figure,
+[data-animation="off"] .nf-auth-spotlight,
+[data-animation="off"] .nf-auth-embers::before,
+[data-animation="off"] .nf-auth-platform-ring,
+[data-animation="off"] .nf-auth-ring::before,
+[data-animation="off"] .nf-auth-spin,
+html[data-motion="reduce"] .nf-auth-figure,
+html[data-motion="reduce"] .nf-auth-spotlight,
+html[data-motion="reduce"] .nf-auth-embers::before,
+html[data-motion="reduce"] .nf-auth-platform-ring,
+html[data-motion="reduce"] .nf-auth-ring::before,
+html[data-motion="reduce"] .nf-auth-spin { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .nf-auth-figure,
+  .nf-auth-spotlight,
+  .nf-auth-embers::before,
+  .nf-auth-platform-ring,
+  .nf-auth-ring::before,
+  .nf-auth-spin { animation: none !important; }
+}
+
+[data-theme="high-contrast"] .nf-auth-spotlight,
+[data-theme="high-contrast"] .nf-auth-embers,
+[data-theme="high-contrast"] .nf-auth-platform-ring,
+[data-theme="high-contrast"] .nf-auth-ring,
+[data-theme="high-contrast"] .nf-auth-card::before { display: none; }
+[data-theme="high-contrast"] .nf-auth-card { background: #000; border-color: #fff; }
+[data-theme="high-contrast"] .nf-auth-chip { border-color: #fff; color: #fff; }
+[data-theme="high-contrast"] .nf-auth-note { color: #fff; }
+[data-theme="high-contrast"] .nf-auth-heading { background: none; color: #fff; }
+[data-theme="high-contrast"] .nf-auth-error { border-color: #fff; }
+[data-theme="high-contrast"] .nf-auth-meter { border: 1px solid #fff; }
+@media (forced-colors: active) {
+  .nf-auth-spotlight,
+  .nf-auth-embers,
+  .nf-auth-platform-ring,
+  .nf-auth-ring,
+  .nf-auth-card::before { display: none; }
+  .nf-auth-title { color: CanvasText; }
+  .nf-auth-heading { background: none; color: CanvasText; }
+  .nf-auth-chip,
+  .nf-auth-error { border: 1px solid CanvasText; }
+  .nf-auth-meter { border: 1px solid CanvasText; }
+  .nf-auth-meter[data-on="true"] { background: CanvasText; }
+}

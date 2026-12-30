@@ -21,8 +21,8 @@ const tierCards = [
     yearlySavings: CORE_PLUS_TIER_PRICING.CORE.yearlySavings,
     tone: "border-amber-500/45 bg-amber-950/30 text-amber-100",
     accent: "text-amber-200",
-    badge: "Best entry",
-    description: "For players who want premium identity without overcommitting.",
+    badge: "Lowest price",
+    description: "Bigger uploads and more servers than Free.",
     cta: "Start Core",
   },
   {
@@ -33,7 +33,7 @@ const tierCards = [
     yearlySavings: CORE_PLUS_TIER_PRICING.PLUS.yearlySavings,
     tone: "border-amber-500/50 bg-amber-950/30 text-amber-100",
     accent: "text-amber-200",
-    description: "For active squads, creators and growing servers.",
+    description: "Adds ultra-quality video.",
     cta: "Upgrade to Plus",
     spotlight: true,
   },
@@ -45,8 +45,7 @@ const tierCards = [
     yearlySavings: CORE_PLUS_TIER_PRICING.ELITE.yearlySavings,
     tone: "border-amber-500/45 bg-amber-950/30 text-amber-100",
     accent: "text-amber-200",
-    badge: "For creators",
-    description: "For creators and communities that run events and sponsorships.",
+    description: "More servers than Plus.",
     cta: "Go Elite",
   },
   {
@@ -58,7 +57,7 @@ const tierCards = [
     tone: "border-fuchsia-500/45 bg-fuchsia-950/30 text-fuchsia-100",
     accent: "text-fuchsia-200",
     badge: "Largest limits",
-    description: "For esports hubs, brands and large community teams.",
+    description: "The highest upload and server limits.",
     cta: "Unlock Infinite",
   },
 ];
@@ -244,7 +243,7 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
 
         <p className="text-[11px] uppercase tracking-[0.26em] text-amber-300">Pricing</p>
         <h2 className="mt-2 nf-title-gradient font-[family-name:var(--font-orbitron)] text-2xl text-white sm:text-4xl">
-          Every plan includes the full app.
+          Choose your plan.
         </h2>
         <p className="mt-2 max-w-3xl text-sm text-slate-400 sm:text-base">
           Paid plans raise your upload size, server count and video quality. Pay monthly, or save with yearly billing.
@@ -318,7 +317,7 @@ export function PricingAndPayments({ checkoutState }: { checkoutState?: string }
               <p className="mt-1 text-xs text-amber-300">{tier.yearlySavings}</p>
               <ul className="mt-3 space-y-1.5 text-sm text-slate-300">
                 {perksFor(planByTier[tier.id], planByTier[PREVIOUS_TIER[tier.id]]).map((perk) => (
-                  <li key={perk}>• {perk}</li>
+                  <li key={perk} className="nfs-perk">{perk}</li>
                 ))}
               </ul>
               <button

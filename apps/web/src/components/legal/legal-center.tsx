@@ -160,27 +160,33 @@ export function LegalCenter({ slug }: { slug: string | null }) {
         <main id="main-content" className="min-w-0">
           {!slug ? (
             <section>
-              <p className="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-200">
-                <Scale className="h-3.5 w-3.5" /> Legal Center
-              </p>
-              <h1 className="nf-heading mt-4 text-3xl font-bold text-white sm:text-4xl">Policies and agreements</h1>
-              <p className="mt-3 max-w-2xl text-slate-400">The terms that apply when you use Nexus Forge Gaming. Each document shows the version in effect and when it changed.</p>
-              <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                {policies.map((policy) => (
-                  <Link key={policy.slug} href={`/legal/${policy.slug}`} className="group rounded-2xl border border-white/[0.07] bg-[#0d1119]/85 p-4 transition hover:-translate-y-0.5 hover:border-violet-400/40">
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-200"><FileText className="h-4 w-4" /></span>
-                      {policy.published ? (
-                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200">In effect · v{policy.published.version}</span>
-                      ) : (
-                        <span className="rounded-full border border-amber-400/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-200">Draft · not published</span>
-                      )}
-                    </div>
-                    <p className="mt-3 font-semibold text-white">{policy.title}</p>
-                    <p className="mt-1 text-sm text-slate-400">{policy.summary}</p>
-                  </Link>
-                ))}
+              <div className="nfs-card nfs-enter p-6 sm:p-9 [--hue:#a78bfa]">
+                <p className="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-200">
+                  <Scale className="h-3.5 w-3.5" aria-hidden="true" /> Legal Center
+                </p>
+                <h1 className="nf-heading nfs-pagetitle mt-4 font-bold text-white">Policies and agreements</h1>
+                <p className="mt-3 max-w-2xl text-slate-300">The terms that apply when you use Nexus Forge Gaming. Each document shows the version in effect and when it changed.</p>
               </div>
+              <ul className="nfs-cycle mt-6 grid gap-3">
+                {policies.map((policy) => (
+                  <li key={policy.slug}>
+                    <Link href={`/legal/${policy.slug}`} className="nfs-card nfs-lift group flex items-start gap-4 p-4 sm:items-center sm:p-5">
+                      <span className="nfs-tile !h-10 !w-10 !rounded-xl"><FileText className="h-4 w-4" aria-hidden="true" /></span>
+                      <span className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                        <span className="min-w-0">
+                          <span className="block font-semibold text-white">{policy.title}</span>
+                          <span className="mt-1 block text-sm text-slate-400">{policy.summary}</span>
+                        </span>
+                        {policy.published ? (
+                          <span className="w-fit shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200">In effect · v{policy.published.version}</span>
+                        ) : (
+                          <span className="w-fit shrink-0 rounded-full border border-amber-400/40 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-200">Draft · not published</span>
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </section>
           ) : docQuery.isLoading ? (
             <p className="flex items-center gap-2 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading...</p>

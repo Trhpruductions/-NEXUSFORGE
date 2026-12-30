@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { siteNav } from "@/components/site/site-nav";
 import { cn } from "@/lib/utils";
@@ -16,10 +16,22 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
 
+  // The page scrolls inside its own frame (the window itself is fixed), so listen for scrolls on whatever holds the header.
+  const headerRef = useRef<HTMLElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = (event: Event) => {
+      const target = event.target === document ? document.documentElement : (event.target as HTMLElement);
+      if (target.contains(headerRef.current)) setScrolled(target.scrollTop > 8);
+    };
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", onScroll, { capture: true });
+  }, []);
+
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href + "/")) || (href === "/developer" && pathname.startsWith("/developer"));
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/5 bg-[#040812]/85 backdrop-blur-xl">
+    <header ref={headerRef} className="nfs-header sticky top-0 z-50" data-scrolled={scrolled || open}>
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:h-[72px] sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-3" aria-label="Nexus Forge Gaming home">
           <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-amber-400/30 bg-[#040812] shadow-[0_0_24px_rgba(46,164,255,0.3)]">
@@ -38,8 +50,8 @@ export function SiteHeader() {
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
-                "rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] transition",
-                isActive(item.href) ? "bg-amber-500/10 text-amber-100 shadow-[inset_0_0_0_1px_rgba(46,164,255,0.3)]" : "text-slate-400 hover:bg-white/5 hover:text-white",
+                "nfs-navlink rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] transition",
+                isActive(item.href) ? "bg-amber-500/10 text-white" : "text-slate-300 hover:bg-white/5 hover:text-white",
               )}
             >
               {item.label}
@@ -84,7 +96,7 @@ export function SiteHeader() {
       {open ? (
         <nav id="site-mobile-nav" className="border-t border-white/5 px-4 py-2 md:hidden" aria-label="Main">
           {siteNav.map((item) => (
-            <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={cn("block rounded-lg px-3 py-2.5 text-sm font-semibold", isActive(item.href) ? "bg-amber-500/10 text-amber-100" : "text-slate-200 hover:bg-white/5")}>
+            <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={cn("block rounded-lg px-3 py-2.5 text-sm font-semibold", isActive(item.href) ? "bg-amber-500/15 text-white shadow-[inset_3px_0_0_var(--color-amber-400)]" : "text-slate-200 hover:bg-white/5")}>
               {item.label}
             </Link>
           ))}

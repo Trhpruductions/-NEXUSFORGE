@@ -15,8 +15,12 @@ const baseConfig: NextConfig = {
 const EMBED_FRAME_HOSTS = ["https://www.youtube.com", "https://clips.twitch.tv", "https://player.twitch.tv", "https://kick.com", "https://player.kick.com", "https://streamable.com"];
 /** Chat uploads go from the browser straight to Cloudflare R2 with a presigned link (chat-page.tsx). */
 const UPLOAD_HOSTS = ["https://*.r2.cloudflarestorage.com"];
-/** Cloudflare Web Analytics: Cloudflare adds this script to every page it serves (it reports back to /cdn-cgi/rum here). */
+/**
+ * Cloudflare Web Analytics. The app loads this script only after consent (components/consent/analytics-loader.tsx),
+ * and loaded that way it reports to cloudflareinsights.com.
+ */
 const ANALYTICS_SCRIPT_HOSTS = ["https://static.cloudflareinsights.com"];
+const ANALYTICS_REPORT_HOSTS = ["https://cloudflareinsights.com"];
 export const CSP_REPORT_GROUP = "csp";
 
 /**
@@ -44,7 +48,7 @@ export function contentSecurityPolicies(options: { dev: boolean; apiOrigin?: str
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
     "font-src 'self' data:",
-    ["connect-src 'self'", ...apiSources, ...UPLOAD_HOSTS].join(" "),
+    ["connect-src 'self'", ...apiSources, ...UPLOAD_HOSTS, ...ANALYTICS_REPORT_HOSTS].join(" "),
     // blob: is the ID-review screen's PDF viewer.
     ["frame-src 'self' blob:", ...EMBED_FRAME_HOSTS].join(" "),
     "worker-src 'self' blob:",

@@ -50,6 +50,7 @@ import { useAuthStore, useQueryScope } from "@/store/auth-store";
 import { useWorkspaceStore } from "@/store/workspace-store";
 import { AccountProtection } from "@/components/settings/account-protection";
 import { AccountDataCard } from "@/components/settings/account-data-card";
+import { CookieSettingsButton } from "@/components/consent/cookie-settings-button";
 import { ActiveSessions } from "@/components/settings/active-sessions";
 import { QuietHoursEditor } from "@/components/settings/quiet-hours-editor";
 import { Toggle } from "@/components/settings/toggle";
@@ -585,6 +586,11 @@ function SettingsInner() {
               <div className="space-y-4">
                 <AccountProtection highlight={highlightProtection} />
                 <AgeVerificationCard highlight={highlightAge} />
+                <section className={`${panel} space-y-3`}>
+                  <h2 className={sectionTitle}>Cookies and analytics</h2>
+                  <p className="text-xs text-slate-400">Choose whether page views on this browser are counted.</p>
+                  <CookieSettingsButton className={ghostBtn} />
+                </section>
               </div>
             </div>
           ) : null}
@@ -772,7 +778,6 @@ function SettingsInner() {
             <div className="space-y-2">
               {[
                 { label: "View audit logs", href: selectedForgeId ? `/app/chat?forge=${selectedForgeId}&manage=audit` : "/app/chat", icon: ScrollText },
-                { label: "Server boost", href: "/core-plus", icon: Zap },
                 { label: "Apps & integrations", href: "/developer", icon: Puzzle },
               ].map((action) => (
                 <Link key={action.label} href={action.href} className="flex items-center gap-3 rounded-lg border border-white/5 bg-[#11151e] px-3 py-2.5 text-sm text-slate-200 transition hover:border-amber-400/50 hover:text-white nf-set-row">
@@ -795,8 +800,7 @@ function SettingsInner() {
                   {billingQuery.data?.premium.subscription ? (
                     <p className="mt-1 text-xs text-slate-400">
                       {billingQuery.data.premium.subscription.status.toLowerCase()} · billed {billingQuery.data.premium.subscription.interval.toLowerCase()}
-                      {billingQuery.data.premium.subscription.currentPeriodEnd ? ` · renews ${new Date(billingQuery.data.premium.subscription.currentPeriodEnd).toLocaleDateString()}` : ""}
-                      {billingQuery.data.premium.subscription.cancelAtPeriodEnd ? " · cancels at period end" : ""}
+                      {billingQuery.data.premium.subscription.currentPeriodEnd ? ` · ${billingQuery.data.premium.subscription.cancelAtPeriodEnd ? "ends" : "renews"} ${new Date(billingQuery.data.premium.subscription.currentPeriodEnd).toLocaleDateString()}` : ""}
                     </p>
                   ) : (
                     <p className="mt-1 text-xs text-slate-400">No active subscription.</p>

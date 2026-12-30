@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 import { AuthFormCard } from "@/components/auth/auth-form-card";
 import { AuthPageShell } from "@/components/auth/auth-page-shell";
-import { AuthField, authPrimaryButtonClass } from "@/components/auth/auth-field";
+import { AuthError, AuthField, authPrimaryButtonClass } from "@/components/auth/auth-field";
+import { AuthHero } from "@/components/auth/auth-showcase";
 import { forgotPassword, forgotPasswordByPhone, getApiErrorMessage, getDeliveryOptions, resetPasswordByPhone } from "@/lib/api";
 
 type Mode = "email" | "phone";
@@ -86,34 +88,22 @@ export default function ForgotPasswordPage() {
     </p>
   ) : null;
 
-  const errorBox = serverError ? (
-    <p role="alert" className="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-      {serverError}
-    </p>
-  ) : null;
+  const errorBox = serverError ? <AuthError>{serverError}</AuthError> : null;
+  const spinner = busy ? <Loader2 className="nf-auth-spin h-4 w-4" aria-hidden="true" /> : null;
 
   return (
     <AuthPageShell
       hero={
-        <>
-          <p className="nexus-eyebrow text-amber-200">Recovery</p>
-          <h2 className="mt-2 font-[family-name:var(--font-orbitron)] text-3xl leading-tight text-white">Forgot your password?</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            {smsAvailable
-              ? "Get a reset link by email, or a 6-digit code by text if you've verified your phone number."
-              : "Enter your account email and we'll send you a link to choose a new password. The link works for 30 minutes."}
-          </p>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <div className="glass-cut auth-hero-card rounded-[20px] border border-white/8 bg-white/[0.03] p-4">
-              <p className="text-[10px] uppercase tracking-[0.24em] text-amber-200">Fast recovery</p>
-              <p className="mt-2 text-sm text-slate-400">Check your inbox (and spam folder) for an email from Nexus Forge Gaming{smsAvailable ? ", or your texts" : ""}.</p>
-            </div>
-            <div className="glass-cut auth-hero-card rounded-[20px] border border-white/8 bg-white/[0.03] p-4">
-              <p className="text-[10px] uppercase tracking-[0.24em] text-sky-300">Signed out everywhere</p>
-              <p className="mt-2 text-sm text-slate-400">Choosing a new password signs your account out on every device.</p>
-            </div>
-          </div>
-        </>
+        <AuthHero
+          calm
+          title="Forgot your"
+          accent="password?"
+          note={`Check your inbox (and spam folder)${smsAvailable ? ", or your texts," : ""} for a message from Nexus Forge Gaming. A new password signs your account out on every device.`}
+        >
+          {smsAvailable
+            ? "Get a reset link by email, or a 6-digit code by text if you've verified your phone number."
+            : "Enter your account email and we'll send you a link to choose a new password. The link works for 30 minutes."}
+        </AuthHero>
       }
     >
       <AuthFormCard
@@ -167,7 +157,8 @@ export default function ForgotPasswordPage() {
                 {resultBox}
                 {errorBox}
                 <button type="submit" disabled={busy} className={authPrimaryButtonClass}>
-                  {busy ? "Sending..." : result ? "Send again" : "Email me a reset link"}
+                  {spinner}
+                  {busy ? "Sending…" : result ? "Send again" : "Email me a reset link"}
                 </button>
               </form>
             ) : (
@@ -214,7 +205,8 @@ export default function ForgotPasswordPage() {
                     />
                     {errorBox}
                     <button type="submit" disabled={busy} className={authPrimaryButtonClass}>
-                      {busy ? "Saving..." : "Set new password"}
+                      {spinner}
+                      {busy ? "Saving…" : "Set new password"}
                     </button>
                     <button
                       type="button"
@@ -228,7 +220,8 @@ export default function ForgotPasswordPage() {
                   <>
                     {errorBox}
                     <button type="submit" disabled={busy} className={authPrimaryButtonClass}>
-                      {busy ? "Sending..." : "Text me a code"}
+                      {spinner}
+                      {busy ? "Sending…" : "Text me a code"}
                     </button>
                   </>
                 )}

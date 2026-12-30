@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/consent/cookie-settings-button";
 import { FooterLink } from "@/components/site/footer-link";
 import { footerColumns } from "@/components/site/site-nav";
 
-/** The public website's footer. Plain links only, so it can render on the server. */
+/** The public website's footer. Renders on the server; only the current-page links and Cookie settings run in the browser. */
 export function SiteFooter() {
   return (
     <footer className="relative border-t border-white/5 bg-[#040812]">
@@ -39,6 +40,7 @@ export function SiteFooter() {
       <div className="border-t border-white/5">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© 2026 Nexus Forge Gaming · TRH Development. All rights reserved.</p>
+          <CookieSettingsButton className="self-start py-1 text-slate-400 transition hover:text-white sm:self-auto" />
           <p>Discord is a trademark of Discord Inc. Nexus Forge Gaming isn&apos;t affiliated with Discord.</p>
         </div>
       </div>

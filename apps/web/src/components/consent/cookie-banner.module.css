@@ -1,0 +1,19 @@
+/* One short fade and slide, turned off by the motion settings. */
+.banner {
+  animation: nf-consent-in 0.22s ease-out;
+}
+@keyframes nf-consent-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+:global(html[data-motion="reduce"]) .banner,
+:global(html[data-animation="off"]) .banner {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    animation: none;
+  }
+}

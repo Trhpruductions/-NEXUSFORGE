@@ -12,7 +12,7 @@ type Manifest = {
   sha256?: string;
 };
 
-const card = "rounded-2xl border border-white/[0.07] bg-[#0d1119] p-5 sm:p-6";
+const card = "nfs-card p-5 sm:p-6";
 const sectionTitle = "nf-heading text-sm font-bold uppercase tracking-[0.18em] text-white";
 const primaryButton =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(120deg,#9fd8ff,#2ea4ff_55%,#0b6fe0)] px-7 py-3 text-sm font-bold uppercase tracking-[0.14em] text-slate-950 shadow-[0_14px_40px_rgba(46,164,255,0.3)] transition hover:-translate-y-px";
@@ -38,7 +38,7 @@ export function PublicDownload() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-5">
-          <section id="get-the-app" aria-labelledby="get-heading" className="scroll-mt-24 rounded-2xl border border-amber-500/25 bg-[#0d1119] p-5 sm:p-7">
+          <section id="get-the-app" aria-labelledby="get-heading" className="nfs-card scroll-mt-24 p-5 sm:p-7">
             <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-amber-300">
               <Monitor className="h-3.5 w-3.5" aria-hidden="true" /> Windows app
             </p>
@@ -50,7 +50,7 @@ export function PublicDownload() {
             ) : manifest ? (
               <>
                 <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  Version {manifest.version} for Windows 10 and 11. Installs in a few clicks, then updates itself.
+                  Version {manifest.version} for Windows 10 and 11. Installs in a few clicks. New versions download on their own and install when you restart or quit the app.
                 </p>
                 <a href={manifest.downloadUrl} className={cn(primaryButton, "mt-5 w-full sm:w-auto")}>
                   <Download className="h-4 w-4" aria-hidden="true" /> Download for Windows
@@ -71,21 +71,22 @@ export function PublicDownload() {
 
           <section aria-labelledby="install-heading" className={card}>
             <h2 id="install-heading" className={sectionTitle}>Install in three steps</h2>
-            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-300">
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-300 marker:font-bold marker:text-amber-300">
               <li>Press <strong className="text-white">Download for Windows</strong> and run the installer.</li>
               <li>
                 If Windows shows a blue &ldquo;Windows protected your PC&rdquo; screen, choose <strong className="text-white">More info</strong>, then{" "}
                 <strong className="text-white">Run anyway</strong>. The installer isn&apos;t code-signed yet.
               </li>
-              <li>Sign in with your Nexus Forge account. The app keeps itself up to date after that.</li>
+              <li>Sign in with your Nexus Forge account. After that it downloads updates on its own and installs them when you restart or quit.</li>
             </ol>
           </section>
 
           <section aria-labelledby="devices-heading" className="grid gap-4 md:grid-cols-2">
             <h2 id="devices-heading" className="sr-only">Other ways to play</h2>
-            <div id="xbox" className={cn(card, "scroll-mt-24")}>
-              <h3 className={cn(sectionTitle, "inline-flex items-center gap-2")}>
-                <Gamepad2 className="h-4 w-4 text-emerald-300" aria-hidden="true" /> Play on Xbox
+            <div id="xbox" className={cn(card, "nfs-lift scroll-mt-24 [--hue:#34d399]")}>
+              <span className="nfs-tile mb-4" aria-hidden="true"><Gamepad2 className="h-5 w-5" /></span>
+              <h3 className={sectionTitle}>
+                Play on Xbox
               </h3>
               <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
                 <li>On your Xbox, open <strong className="text-white">Microsoft Edge</strong> (it&apos;s in My games &amp; apps).</li>
@@ -94,9 +95,10 @@ export function PublicDownload() {
               </ol>
               <p className="mt-3 text-xs leading-relaxed text-slate-400">A USB or Bluetooth keyboard makes typing on Xbox much faster.</p>
             </div>
-            <div className={card}>
-              <h3 className={cn(sectionTitle, "inline-flex items-center gap-2")}>
-                <Smartphone className="h-4 w-4 text-sky-300" aria-hidden="true" /> Phone, tablet or Mac
+            <div className={cn(card, "nfs-lift [--hue:#a78bfa]")}>
+              <span className="nfs-tile mb-4" aria-hidden="true"><Smartphone className="h-5 w-5" /></span>
+              <h3 className={sectionTitle}>
+                Phone, tablet or Mac
               </h3>
               <p className="mt-3 text-sm text-slate-300">Open <strong className="text-white">nfgcord.com</strong> in your browser, then:</p>
               <ul className="mt-2 space-y-1.5 text-sm text-slate-300">
