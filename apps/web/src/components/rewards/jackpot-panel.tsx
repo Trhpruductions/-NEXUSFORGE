@@ -49,7 +49,7 @@ function RecentRound({ round }: { round: JackpotRound }) {
   }, [open, round, verified]);
 
   return (
-    <li className="rounded-xl border border-white/5 bg-[#11151e]">
+    <li className="rounded-xl border border-white/5 bg-[#11151e] nf-set-row">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center gap-3 px-3 py-2 text-left">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-500/10 text-amber-300"><Trophy className="h-4 w-4" /></span>
         <span className="min-w-0 flex-1">
@@ -130,7 +130,7 @@ export function JackpotPanel({ balance }: { balance: string }) {
   const closed = countdown.ms === 0;
 
   return (
-    <section className="relative overflow-clip rounded-2xl border border-amber-500/25 bg-[#0d1119]">
+    <section className="relative overflow-clip rounded-2xl border border-amber-500/25 bg-[#0d1119] nf-set-panel nf-shop-jackpot">
       <CoverArt seed={`jackpot-${round?.number ?? 0}`} variant="shards" className="absolute inset-0 h-full w-full opacity-60" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#0d1119] via-[#0d1119]/85 to-[#0d1119]/40" />
       <div className="relative grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -140,7 +140,7 @@ export function JackpotPanel({ balance }: { balance: string }) {
             <p className="mt-3 flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading the jackpot...</p>
           ) : (
             <>
-              <p className="nf-heading mt-2 text-4xl font-bold text-white">{Number(round.projectedPayout).toLocaleString()} <span className="text-base text-amber-300">to the winner</span></p>
+              <p className="nf-heading nf-title-gradient nf-shop-figure mt-2 text-4xl font-bold text-white">{Number(round.projectedPayout).toLocaleString()} <span className="text-base text-amber-300">to the winner</span></p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-slate-300">
                 <span className="inline-flex items-center gap-1.5"><Timer className="h-3.5 w-3.5 text-amber-300" /> {closed ? "Drawing..." : <>Draw in <span className="font-mono text-white">{countdown.label}</span></>}</span>
                 <span className="inline-flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-amber-300" /> {data.playerCount} player{data.playerCount === 1 ? "" : "s"}</span>
@@ -158,14 +158,14 @@ export function JackpotPanel({ balance }: { balance: string }) {
                     type="button"
                     disabled={n > maxLeft}
                     onClick={() => { setCount(n); setConfirming(false); setNotice(null); }}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-30 ${count === n ? "border-amber-400 bg-amber-400 text-slate-950" : "border-white/10 text-slate-200 hover:border-amber-400/50"}`}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-30 ${count === n ? "border-amber-400 text-slate-950 nf-set-tabon" : "border-white/10 text-slate-200 hover:border-amber-400/50"}`}
                   >
                     {n}
                   </button>
                 ))}
                 {confirming ? (
                   <>
-                    <button type="button" onClick={() => buy.mutate()} disabled={buy.isPending} className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 hover:bg-amber-300 disabled:opacity-60">
+                    <button type="button" onClick={() => buy.mutate()} disabled={buy.isPending} className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 disabled:opacity-60 nf-btn-primary">
                       {buy.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Pay {cost.toLocaleString()} coins
                     </button>
                     <button type="button" onClick={() => setConfirming(false)} disabled={buy.isPending} className="rounded-lg px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 hover:text-white">Cancel</button>
@@ -175,7 +175,7 @@ export function JackpotPanel({ balance }: { balance: string }) {
                     type="button"
                     onClick={() => { setNotice(null); setConfirming(true); }}
                     disabled={closed || count > maxLeft || tooPoor}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 hover:bg-amber-300 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 disabled:opacity-50 nf-btn-primary"
                   >
                     <Ticket className="h-3.5 w-3.5" /> Buy {count} · {cost.toLocaleString()}
                   </button>

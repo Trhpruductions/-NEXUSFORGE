@@ -1,6 +1,7 @@
 "use client";
 
 import type { CosmeticItem } from "@/lib/api";
+import { EXTRA_ART } from "@/components/wardrobe/cosmetic-art-extra";
 
 /**
  * Vector artwork for every cosmetic in the catalog, drawn from the item's slot, key,
@@ -44,6 +45,9 @@ export function CosmeticArt({ item, size = 120, className }: { item: CosmeticIte
 function shapeFor(item: CosmeticItem, id: string, accent: string, base: string) {
   const key = (item.key ?? "").toLowerCase();
   const shine = `url(#${id}-shine)`;
+
+  const extra = EXTRA_ART[key];
+  if (extra) return extra({ base, accent, shine, dark: darken(base, 0.3) });
 
   switch (item.slot) {
     case "TOP": {

@@ -328,7 +328,7 @@ export function AvatarStudio() {
       {notice ? (
         <div className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${notice.tone === "ok" ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-100" : "border-rose-400/30 bg-rose-500/10 text-rose-100"}`}>
           {notice.text}
-          <button type="button" onClick={() => setNotice(null)} title="Dismiss"><X className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={() => setNotice(null)} title="Dismiss" aria-label="Dismiss"><X className="h-3.5 w-3.5" /></button>
         </div>
       ) : null}
 
@@ -476,7 +476,7 @@ export function AvatarStudio() {
                 </div>
                 <div>
                   <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Style</p>
-                  <select value={config.hair} onChange={(event) => update({ hair: event.target.value as AvatarConfig["hair"] })} className="h-9 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none focus:border-amber-400/60">
+                  <select aria-label="Hair style" value={config.hair} onChange={(event) => update({ hair: event.target.value as AvatarConfig["hair"] })} className="h-9 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none focus:border-amber-400/60">
                     {hairStyles.map((hair) => <option key={hair} value={hair}>{hairLabels[hair]}</option>)}
                   </select>
                 </div>
@@ -485,7 +485,7 @@ export function AvatarStudio() {
                     <span>Length</span>
                     <span className="text-amber-300">{config.hairLength}</span>
                   </div>
-                  <input type="range" min={0} max={100} value={config.hairLength} onChange={(event) => setConfig((current) => ({ ...current, hairLength: Number(event.target.value) }))} onMouseUp={() => setHistory((stack) => [...stack.slice(-30), config])} className="w-full accent-amber-400" />
+                  <input aria-label="Hair length" type="range" min={0} max={100} value={config.hairLength} onChange={(event) => setConfig((current) => ({ ...current, hairLength: Number(event.target.value) }))} onMouseUp={() => setHistory((stack) => [...stack.slice(-30), config])} className="w-full accent-amber-400" />
                 </div>
               </>
             ) : null}
@@ -636,7 +636,7 @@ export function AvatarStudio() {
                     <p className="truncate text-[11px] text-slate-500">{preset.tagline || new Date(preset.createdAt).toLocaleDateString()}</p>
                     <div className="mt-2 flex gap-1.5">
                       <button type="button" onClick={() => { setTab("studio"); applyMutation.mutate(preset.id); }} className={`${goldBtn} flex-1 justify-center px-2`}>Use</button>
-                      <button type="button" onClick={() => window.confirm(`Delete "${preset.name}"?`) && deletePresetMutation.mutate(preset.id)} className="rounded-lg border border-white/10 px-2 text-rose-300 hover:border-rose-400/50" title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
+                      <button type="button" onClick={() => window.confirm(`Delete "${preset.name}"?`) && deletePresetMutation.mutate(preset.id)} className="rounded-lg border border-white/10 px-2 text-rose-300 hover:border-rose-400/50" title="Delete" aria-label="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
                     </div>
                   </div>
                 </div>
@@ -676,7 +676,7 @@ export function AvatarStudio() {
                         <p className="truncate text-sm font-semibold text-white">{item.name}</p>
                         <p className="truncate text-[11px] text-slate-500">{item.description}</p>
                       </div>
-                      <button type="button" onClick={() => playEmote(item)} className={`${ghostBtn} px-2.5`} title="Play"><Play className="h-3.5 w-3.5" /></button>
+                      <button type="button" onClick={() => playEmote(item)} className={`${ghostBtn} px-2.5`} title="Play" aria-label="Play"><Play className="h-3.5 w-3.5" /></button>
                       <button type="button" onClick={() => equipEmote.mutate(equipped ? null : item.id)} disabled={equipEmote.isPending} className={equipped ? "rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-2.5 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-200" : `${goldBtn} px-2.5`}>
                         {equipped ? "Profile emote" : "Use"}
                       </button>
@@ -698,8 +698,8 @@ export function AvatarStudio() {
           <div className="relative w-full max-w-sm rounded-2xl border border-amber-500/25 bg-[#0d1119] p-5">
             <h3 className="nf-heading mb-3 text-base font-bold text-white">Save avatar preset</h3>
             <div className="space-y-3">
-              <input value={presetName} onChange={(event) => setPresetName(event.target.value)} maxLength={40} placeholder="Name (e.g. Ranked)" className="h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none focus:border-amber-400/60" />
-              <input value={presetTagline} onChange={(event) => setPresetTagline(event.target.value)} maxLength={60} placeholder="Tagline (optional)" className="h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none focus:border-amber-400/60" />
+              <input aria-label="Preset name, for example Ranked" value={presetName} onChange={(event) => setPresetName(event.target.value)} maxLength={40} placeholder="Name (e.g. Ranked)" className="h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none focus:border-amber-400/60" />
+              <input aria-label="Preset tagline (optional)" value={presetTagline} onChange={(event) => setPresetTagline(event.target.value)} maxLength={60} placeholder="Tagline (optional)" className="h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none focus:border-amber-400/60" />
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setPresetDialog(false)} className={ghostBtn}>Cancel</button>
                 <button type="button" onClick={() => presetMutation.mutate()} disabled={!presetName.trim() || presetMutation.isPending} className={goldBtn}>

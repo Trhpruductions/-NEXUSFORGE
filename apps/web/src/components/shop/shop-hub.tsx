@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Coins, Cpu, Crown, Shirt, Ticket } from "lucide-react";
@@ -11,7 +11,7 @@ import { useAuthStore, useQueryScope } from "@/store/auth-store";
 import { JACKPOT_ENABLED, MINING_ENABLED } from "@/lib/held-features";
 import { shownUploadBytes } from "@/lib/plan-perks";
 
-const panel = "vx-panel rounded-2xl p-5";
+const panel = "vx-panel rounded-2xl p-5 nf-set-panel";
 const rarityTone: Record<string, string> = {
   COMMON: "border-slate-400/30 bg-slate-400/10 text-slate-300",
   RARE: "border-sky-400/35 bg-sky-400/10 text-sky-200",
@@ -40,20 +40,20 @@ export function useShopOverview() {
   });
 }
 
-function SectionCard({ icon: Icon, title, blurb, href, cta, children }: { icon: typeof Shirt; title: string; blurb: string; href: string; cta: string; children: ReactNode }) {
+function SectionCard({ icon: Icon, hue, title, blurb, href, cta, children }: { icon: typeof Shirt; hue: string; title: string; blurb: string; href: string; cta: string; children: ReactNode }) {
   return (
-    <section className={cn(panel, "flex flex-col gap-4")} aria-label={title}>
+    <section className={cn(panel, "nf-shop-card group flex flex-col gap-4")} style={{ "--hue": hue } as CSSProperties} aria-label={title}>
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-200">
+        <span className="nf-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ "--tile": hue } as CSSProperties}>
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0">
-          <h2 className="nf-heading text-base font-bold text-white">{title}</h2>
+          <h2 className="nf-heading nf-title-gradient text-base font-bold text-white">{title}</h2>
           <p className="text-sm text-slate-400">{blurb}</p>
         </div>
       </div>
       <div className="flex-1 space-y-2">{children}</div>
-      <Link href={href} className="inline-flex items-center gap-1 self-start rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300">
+      <Link href={href} className="inline-flex items-center gap-1 self-start rounded-lg px-4 py-2 text-sm font-semibold text-slate-950 nf-btn-primary">
         {cta} <ChevronRight className="h-4 w-4" />
       </Link>
     </section>
@@ -72,7 +72,7 @@ export function ShopHub() {
     return (
       <div className={cn(panel, "text-sm text-slate-300")}>
         <p>The shop couldn&apos;t load.</p>
-        <button type="button" onClick={() => void query.refetch()} className="mt-3 rounded-lg border border-white/15 px-3 py-2 text-sm text-white hover:border-amber-400/60">
+        <button type="button" onClick={() => void query.refetch()} className="mt-3 rounded-lg border border-white/15 px-3 py-2 text-sm text-white hover:border-amber-400/60 nf-btn-ghost">
           Try again
         </button>
       </div>
@@ -84,18 +84,18 @@ export function ShopHub() {
     <div className="mx-auto max-w-5xl space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="nf-heading text-xl font-bold text-white">Shop</h1>
+          <h1 className="nf-heading nf-title-gradient text-xl font-bold text-white">Shop</h1>
           <p className="text-xs text-slate-400">Everything you can buy in Nexus Forge Gaming, with prices shown before you spend anything.</p>
         </div>
         {shop.coins !== null ? (
-          <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-sm font-semibold text-amber-100">
+          <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-sm font-semibold text-amber-100 nf-shop-coin">
             <Coins className="h-4 w-4" /> {coinsText(shop.coins)}
           </span>
         ) : null}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <SectionCard icon={Shirt} title="Outfits & emotes" blurb="Clothing, accessories and emotes for your avatar." href="/app/store" cta="Browse outfits">
+      <div className="nf-shop-enter grid gap-4 md:grid-cols-2">
+        <SectionCard icon={Shirt} hue="#a78bfa" title="Outfits & emotes" blurb="Clothing, accessories and emotes for your avatar." href="/app/store" cta="Browse outfits">
           {shop.cosmetics ? (
             <>
               <p className="text-sm text-slate-300">
@@ -104,13 +104,13 @@ export function ShopHub() {
               </p>
               <ul className="space-y-1.5">
                 {shop.cosmetics.featured.map((item) => (
-                  <li key={item.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/8 bg-black/20 px-3 py-2 text-sm">
+                  <li key={item.id} data-rarity={item.rarity} className="nf-shop-item flex items-center justify-between gap-2 rounded-lg border border-white/8 bg-black/20 px-3 py-2 text-sm">
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="h-3 w-3 shrink-0 rounded-full border border-white/20" style={{ background: item.color ?? "#334155" }} />
+                      <span className="nf-shop-swatch h-3 w-3 shrink-0 rounded-full border border-white/20" style={{ background: item.color ?? "#334155", "--swatch": item.color ?? "#334155" } as CSSProperties} />
                       <span className="truncate text-white">{item.name}</span>
-                      <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold", rarityTone[item.rarity] ?? rarityTone.COMMON)}>{titleCase(item.rarity)}</span>
+                      <span className={cn("nf-shop-rarity shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold", rarityTone[item.rarity] ?? rarityTone.COMMON)}>{titleCase(item.rarity)}</span>
                     </span>
-                    <span className="shrink-0 font-semibold text-amber-200">{item.priceCoins.toLocaleString()}</span>
+                    <span className="nf-shop-price shrink-0 font-semibold text-amber-200">{item.priceCoins.toLocaleString()}</span>
                   </li>
                 ))}
               </ul>
@@ -120,7 +120,7 @@ export function ShopHub() {
           )}
         </SectionCard>
 
-        <SectionCard icon={Crown} title="Core+ membership" blurb="Bigger uploads, more servers and extra profile perks." href="/pricing" cta="Compare plans">
+        <SectionCard icon={Crown} hue="var(--color-amber-400)" title="Core+ membership" blurb="Bigger uploads, more servers and extra profile perks." href="/pricing" cta="Compare plans">
           {shop.plans ? (
             <>
               {!shop.plans.enforced ? (
@@ -128,7 +128,7 @@ export function ShopHub() {
               ) : null}
               <ul className="grid gap-1.5 sm:grid-cols-2">
                 {shop.plans.tiers.map((plan) => (
-                  <li key={plan.tier} className="rounded-lg border border-white/8 bg-black/20 px-3 py-2 text-sm">
+                  <li key={plan.tier} className="nf-shop-item rounded-lg border border-white/8 bg-black/20 px-3 py-2 text-sm">
                     <span className="font-semibold text-white">{plan.label}</span>
                     <span className="block text-xs text-slate-400">
                       Up to {plan.maxServers} servers · {Math.round(shownUploadBytes(plan) / (1024 * 1024))} MB uploads
@@ -143,13 +143,13 @@ export function ShopHub() {
         </SectionCard>
 
         {MINING_ENABLED && (
-          <SectionCard icon={Cpu} title="Mining rigs" blurb="Earn coins over time with a rig of your own." href="/app/mining" cta="Open mining">
+          <SectionCard icon={Cpu} hue="#22d3ee" title="Mining rigs" blurb="Earn coins over time with a rig of your own." href="/app/mining" cta="Open mining">
             {shop.rigs ? (
               <ul className="space-y-1.5">
                 {shop.rigs.map((rig) => (
-                  <li key={rig.tier} className="flex items-center justify-between rounded-lg border border-white/8 bg-black/20 px-3 py-2 text-sm">
+                  <li key={rig.tier} className="nf-shop-item flex items-center justify-between rounded-lg border border-white/8 bg-black/20 px-3 py-2 text-sm">
                     <span className="text-white">{titleCase(rig.tier)}</span>
-                    <span className="text-xs text-slate-400">{rig.hashRate} H/s · <span className="font-semibold text-amber-200">{rig.cost.toLocaleString()} coins</span></span>
+                    <span className="text-xs text-slate-400">{rig.hashRate} H/s · <span className="nf-shop-price font-semibold text-amber-200">{rig.cost.toLocaleString()} coins</span></span>
                   </li>
                 ))}
               </ul>
@@ -160,7 +160,7 @@ export function ShopHub() {
         )}
 
         {JACKPOT_ENABLED && (
-          <SectionCard icon={Ticket} title="Hourly jackpot" blurb="Buy tickets for the hourly draw. Every draw can be checked." href="/app/rewards" cta="Join the jackpot">
+          <SectionCard icon={Ticket} hue="#f472b6" title="Hourly jackpot" blurb="Buy tickets for the hourly draw. Every draw can be checked." href="/app/rewards" cta="Join the jackpot">
             {shop.jackpot ? (
               <p className="text-sm text-slate-300">
                 {shop.jackpot.myTickets} ticket{shop.jackpot.myTickets === 1 ? "" : "s"} in this round · {shop.jackpot.playerCount} player{shop.jackpot.playerCount === 1 ? "" : "s"} entered
@@ -225,7 +225,7 @@ export function ShopWidget() {
       <ul className="space-y-2">
         {rows.map((row) => (
           <li key={row.label}>
-            <Link href={row.href} className="group flex items-center gap-3 rounded-lg border border-white/5 bg-[#11151e]/80 px-3 py-2 text-sm text-slate-200 hover:border-amber-400/40">
+            <Link href={row.href} className="group flex items-center gap-3 rounded-lg border border-white/5 bg-[#11151e]/80 px-3 py-2 text-sm text-slate-200 hover:border-amber-400/40 nf-set-row nf-card-hover">
               <row.icon className="h-4 w-4 shrink-0 text-amber-200" />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium text-white">{row.label}</span>

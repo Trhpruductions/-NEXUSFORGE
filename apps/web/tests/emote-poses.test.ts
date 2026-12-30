@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
+import { readFileSync } from "node:fs";
 import { buildAvatarModel } from "../src/components/avatar3d/base-model";
 import { BLEND_SECONDS, EMOTE_IDS, EMOTE_JOINTS, emoteDuration, emoteFrame, isEmoteId } from "../src/components/avatar3d/emote-poses";
 
@@ -21,6 +22,12 @@ test("only the catalog emote ids are accepted", () => {
   assert.ok(isEmoteId("emote-drop-in"));
   assert.equal(isEmoteId("emote-unknown"), false);
   assert.equal(isEmoteId("top-tee"), false);
+});
+
+test("every emote in the shop catalog has a pose, and every pose is in the catalog", () => {
+  const catalog = readFileSync(new URL("../../server/src/lib/cosmetic-catalog.ts", import.meta.url), "utf8");
+  const sold = [...catalog.matchAll(/key: "(emote-[a-z-]+)"/g)].map((match) => match[1]);
+  assert.deepEqual([...EMOTE_IDS].sort(), sold.sort());
 });
 
 test("an emote is not playing before it starts or after it ends", () => {

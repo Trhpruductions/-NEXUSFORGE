@@ -6,7 +6,17 @@
  * Emote ids are the catalog keys of the emote items (apps/server/src/lib/cosmetic-catalog.ts). An unknown id plays nothing.
  */
 
-export const EMOTE_IDS = ["emote-gg", "emote-victory-flex", "emote-drop-in"] as const;
+export const EMOTE_IDS = [
+  "emote-gg",
+  "emote-victory-flex",
+  "emote-drop-in",
+  "emote-friendly-wave",
+  "emote-shrug",
+  "emote-double-cheer",
+  "emote-slow-clap",
+  "emote-power-flex",
+  "emote-meteor-drop",
+] as const;
 export type EmoteId = (typeof EMOTE_IDS)[number];
 
 export const EMOTE_JOINTS = ["Shoulder_L", "Shoulder_R", "Elbow_L", "Elbow_R", "Knee_L", "Knee_R"] as const;
@@ -49,6 +59,45 @@ const spread = (knee: number): Partial<JointAngles> => ({
   Knee_R: { x: knee, z: 0 },
 });
 
+/** The right hand up and out, with the forearm at `bend` radians. */
+const wave = (bend: number): Partial<JointAngles> => ({
+  Shoulder_R: { x: 0, z: 2.1 },
+  Elbow_R: { x: 0, z: bend },
+});
+
+/** Both elbows tucked, forearms forward and out, palms up. */
+const shrug: Partial<JointAngles> = {
+  Shoulder_L: { x: -0.2, z: -0.55 },
+  Shoulder_R: { x: -0.2, z: 0.55 },
+  Elbow_L: { x: -1.5, z: -0.5 },
+  Elbow_R: { x: -1.5, z: 0.5 },
+};
+
+/** Both arms overhead, with the elbows bent `bend` radians and the knees by `knee`. */
+const cheer = (bend: number, knee: number): Partial<JointAngles> => ({
+  Shoulder_L: { x: 0, z: -2.6 },
+  Shoulder_R: { x: 0, z: 2.6 },
+  Elbow_L: { x: 0, z: -bend },
+  Elbow_R: { x: 0, z: bend },
+  Knee_L: { x: knee, z: 0 },
+  Knee_R: { x: knee, z: 0 },
+});
+
+/** Hands in front of the chest. `gap` of 0 is palms together. */
+const clap = (gap: number): Partial<JointAngles> => ({
+  Shoulder_L: { x: -0.9, z: 0.3 - gap },
+  Shoulder_R: { x: -0.9, z: gap - 0.3 },
+  Elbow_L: { x: -1.1, z: 0 },
+  Elbow_R: { x: -1.1, z: 0 },
+});
+
+/** A flex held low in a squat. */
+const squatFlex = (bend: number, knee: number): Partial<JointAngles> => ({
+  ...flex(bend),
+  Knee_L: { x: knee, z: 0 },
+  Knee_R: { x: knee, z: 0 },
+});
+
 const TIMELINES: Record<EmoteId, { duration: number; keys: Key[] }> = {
   // GG salute: the right hand comes up to the brow, holds, and drops.
   "emote-gg": {
@@ -82,6 +131,36 @@ const TIMELINES: Record<EmoteId, { duration: number; keys: Key[] }> = {
       key(2.2, spread(0.3)),
       key(3.0),
     ],
+  },
+  // Big wave: the right arm goes up and the forearm swings side to side.
+  "emote-friendly-wave": {
+    duration: 2.6,
+    keys: [key(0), key(0.5, wave(0.3)), key(0.85, wave(1.2)), key(1.2, wave(0.3)), key(1.55, wave(1.2)), key(1.9, wave(0.3)), key(2.6)],
+  },
+  // Shrug: forearms out with palms up, held.
+  "emote-shrug": {
+    duration: 2.2,
+    keys: [key(0), key(0.55, shrug), key(1.6, shrug), key(2.2)],
+  },
+  // Double cheer: both arms overhead, pumping twice with a small knee bounce.
+  "emote-double-cheer": {
+    duration: 2.6,
+    keys: [key(0), key(0.5, cheer(0.2, 0)), key(0.85, cheer(1.1, 0.35)), key(1.2, cheer(0.2, 0)), key(1.55, cheer(1.1, 0.35)), key(1.9, cheer(0.2, 0)), key(2.6)],
+  },
+  // Slow clap: three unhurried claps.
+  "emote-slow-clap": {
+    duration: 3.2,
+    keys: [key(0), key(0.5, clap(0.55)), key(0.85, clap(0)), key(1.3, clap(0.55)), key(1.65, clap(0)), key(2.1, clap(0.55)), key(2.45, clap(0)), key(3.2)],
+  },
+  // Power flex: drop into a squat and flex twice.
+  "emote-power-flex": {
+    duration: 2.8,
+    keys: [key(0), key(0.55, squatFlex(1.35, 0.6)), key(1.0, squatFlex(2.0, 0.75)), key(1.5, squatFlex(1.35, 0.6)), key(1.95, squatFlex(2.0, 0.75)), key(2.3, squatFlex(1.35, 0.6)), key(2.8)],
+  },
+  // Meteor drop: arms reach high, then sweep wide into a deep crouch.
+  "emote-meteor-drop": {
+    duration: 3.0,
+    keys: [key(0), key(0.6, cheer(0.1, 0)), key(1.0, cheer(0.1, 0)), key(1.35, spread(0.9)), key(2.3, spread(0.9)), key(3.0)],
   },
 };
 

@@ -34,7 +34,7 @@ export function CoinHistory({ className = "" }: { className?: string }) {
   return (
     <section className={className}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="nf-heading text-[13px] font-bold uppercase tracking-[0.18em] text-white">Coin history</h2>
+        <h2 className="nf-heading nf-set-heading text-[13px] font-bold uppercase tracking-[0.18em] text-white">Coin history</h2>
         <div className="flex gap-1 rounded-lg border border-white/5 bg-[#0a0d14] p-0.5" role="tablist" aria-label="Filter coin history">
           {tabs.map((tab) => (
             <button
@@ -43,7 +43,7 @@ export function CoinHistory({ className = "" }: { className?: string }) {
               role="tab"
               aria-selected={kind === tab.key}
               onClick={() => setKind(tab.key)}
-              className={`rounded-md px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] transition ${kind === tab.key ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white"}`}
+              className={`rounded-md px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] transition ${kind === tab.key ? "nf-set-tabon" : "text-slate-400 hover:text-white"}`}
             >
               {tab.label}
             </button>
@@ -60,7 +60,7 @@ export function CoinHistory({ className = "" }: { className?: string }) {
               const credit = Number(entry.amount) >= 0;
               const transfer = entry.type === "TRANSFER_IN" || entry.type === "TRANSFER_OUT";
               return (
-                <li key={entry.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] px-3 py-2">
+                <li key={entry.id} className="nf-set-lift flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] px-3 py-2 nf-set-row">
                   <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${credit ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-300" : "border-rose-400/40 bg-rose-500/10 text-rose-300"}`}>
                     {transfer && !credit ? <Send className="h-3.5 w-3.5" /> : credit ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
                   </span>

@@ -2,12 +2,15 @@ import { prisma } from "./prisma.js";
 import { EconomyAuthority } from "./economy-authority.js";
 import { achievementReference, dailyClaimReference, welcomeBonusReference } from "./economy-references.js";
 
-/** Coin rewards that keep a new account moving: welcome bonus, daily claim, achievement payouts. */
-export const WELCOME_BONUS = 1000n;
-export const DAILY_BASE = 250n;
-export const DAILY_STREAK_STEP = 25n;
+/**
+ * Coin rewards that keep a new account moving: welcome bonus, daily claim, achievement payouts.
+ * Tripled on 2026-12-29 at the owner's request (was 1000 / 250 + 25 a day / 100); shop prices did not change.
+ */
+export const WELCOME_BONUS = 3000n;
+export const DAILY_BASE = 750n;
+export const DAILY_STREAK_STEP = 75n;
 export const DAILY_STREAK_CAP = 30;
-export const ACHIEVEMENT_REWARD = 100n;
+export const ACHIEVEMENT_REWARD = 300n;
 
 function utcDay(date: Date) {
   return Math.floor(date.getTime() / 86_400_000);

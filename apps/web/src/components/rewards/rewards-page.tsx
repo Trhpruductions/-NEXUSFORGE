@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Award, Check, Coins, Cpu, Flame, Gift, Loader2, Send, ShoppingBag, Sparkles } from "lucide-react";
 import { claimDailyReward, getApiErrorMessage, getDailyReward, getEconomyAccounts, getUserMedals } from "@/lib/api";
@@ -11,8 +11,8 @@ import { CoinHistory } from "./coin-history";
 import { JackpotPanel } from "./jackpot-panel";
 import { SendCoinsDialog } from "./send-coins-dialog";
 
-const panel = "vx-panel rounded-2xl p-4";
-const sectionTitle = "nf-heading text-[13px] font-bold uppercase tracking-[0.18em] text-white";
+const panel = "vx-panel rounded-2xl p-4 nf-set-panel";
+const sectionTitle = "nf-set-heading nf-heading text-[13px] font-bold uppercase tracking-[0.18em] text-white";
 
 const currencyMeta: Record<string, { label: string; hint: string }> = {
   NC: { label: "Nexus Forge Coins", hint: "Spend in the Store" },
@@ -40,8 +40,12 @@ export function RewardsPage() {
     mutationFn: () => claimDailyReward(accessToken!, csrfToken!),
     onSuccess: async (result) => {
       setClaimNotice(`+${Number(result.amount).toLocaleString()} Nexus Forge Coins. Day ${result.streak} streak.`);
-      await queryClient.invalidateQueries({ queryKey: ["daily-reward"] });
-      await queryClient.invalidateQueries({ queryKey: ["economy"] });
+      // The claim is a new line in the coin history too, not only a new balance.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["daily-reward"] }),
+        queryClient.invalidateQueries({ queryKey: ["economy"] }),
+        queryClient.invalidateQueries({ queryKey: ["coin-history"] }),
+      ]);
     },
     onError: (error) => setClaimNotice(getApiErrorMessage(error)),
   });
@@ -63,13 +67,13 @@ export function RewardsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="nf-heading text-xl font-bold text-white">Rewards</h1>
+        <h1 className="nf-heading nf-title-gradient text-xl font-bold text-white">Rewards</h1>
         <p className="text-xs text-slate-400">Your balances, recent activity and achievements.</p>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-4">
-          <section className="relative overflow-hidden rounded-2xl border border-amber-500/25 bg-[#0d1119] p-5">
+          <section className="relative overflow-hidden rounded-2xl border border-amber-500/25 bg-[#0d1119] p-5 nf-set-panel nf-shop-hero nf-shop-sheen nf-edge">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_30%,rgba(46,164,255,0.25),transparent_50%)]" />
             <div className="relative">
               <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-amber-300"><Coins className="h-3.5 w-3.5" /> Wallet</p>
@@ -77,13 +81,13 @@ export function RewardsPage() {
                 <p className="mt-2 flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading balances...</p>
               ) : (
                 <>
-                  <p className="nf-heading mt-2 text-4xl font-bold text-white">{fmt(coins?.balance ?? 0)} <span className="text-base text-amber-300">Nexus Forge Coins</span></p>
+                  <p className="nf-heading nf-title-gradient nf-shop-figure mt-2 text-4xl font-bold text-white">{fmt(coins?.balance ?? 0)} <span className="text-base text-amber-300">Nexus Forge Coins</span></p>
                   <p className="text-xs text-slate-400">Lifetime earned: {fmt(coins?.lifetimeEarnings ?? 0)}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <Link href="/app/store" className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 hover:bg-amber-300"><ShoppingBag className="h-3.5 w-3.5" /> Spend in Store</Link>
+                    <Link href="/app/store" className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 nf-btn-primary"><ShoppingBag className="h-3.5 w-3.5" /> Spend in Store</Link>
                     <button type="button" onClick={() => setSendOpen(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-100 hover:border-amber-300"><Send className="h-3.5 w-3.5" /> Send coins</button>
                     {MINING_ENABLED && (
-                      <Link href="/app/mining" className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 hover:border-amber-400/50"><Cpu className="h-3.5 w-3.5" /> Mining rigs</Link>
+                      <Link href="/app/mining" className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 hover:border-amber-400/50 nf-btn-ghost"><Cpu className="h-3.5 w-3.5" /> Mining rigs</Link>
                     )}
                   </div>
                 </>
@@ -93,8 +97,8 @@ export function RewardsPage() {
 
           {JACKPOT_ENABLED && <JackpotPanel balance={coins?.balance ?? "0"} />}
 
-          <section className={`${panel} flex flex-wrap items-center gap-4`}>
-            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${daily?.claimedToday ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-300" : "border-amber-400/50 bg-amber-500/10 text-amber-300"}`}>
+          <section className={`${panel} nf-shop-card nf-shop-still flex flex-wrap items-center gap-4`}>
+            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${daily?.claimedToday ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-300" : "nf-shop-ready border-amber-400/50 bg-amber-500/10 text-amber-300"}`}>
               {daily?.claimedToday ? <Check className="h-5 w-5" /> : <Gift className="h-5 w-5" />}
             </span>
             <div className="min-w-0 flex-1">
@@ -113,20 +117,20 @@ export function RewardsPage() {
               type="button"
               disabled={!daily || daily.claimedToday || claimMutation.isPending}
               onClick={() => claimMutation.mutate()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 hover:bg-amber-300 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 disabled:opacity-50 nf-btn-primary"
             >
               {claimMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Gift className="h-3.5 w-3.5" />} {daily?.claimedToday ? "Claimed" : "Claim"}
             </button>
           </section>
 
-          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <section className="nf-shop-enter grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {(["NC", "FS", "AC", "FR"] as const).map((code) => {
               const account = accounts.find((entry) => entry.currencyType === code);
               const meta = currencyMeta[code];
               return (
-                <div key={code} className={panel}>
+                <div key={code} className={`${panel} nf-shop-card`} style={{ "--hue": { NC: "var(--color-amber-400)", FS: "#22d3ee", AC: "#a78bfa", FR: "#34d399" }[code] } as CSSProperties}>
                   <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">{meta.label}</p>
-                  <p className="nf-heading mt-1 text-xl font-bold text-white">{fmt(account?.balance ?? 0)}</p>
+                  <p className="nf-heading nf-num mt-1 text-xl font-bold text-white">{fmt(account?.balance ?? 0)}</p>
                   <p className="text-[11px] text-slate-500">{meta.hint}</p>
                 </div>
               );
@@ -143,8 +147,8 @@ export function RewardsPage() {
           ) : medalsQuery.data?.medals.length ? (
             <ul className="space-y-2">
               {medalsQuery.data.medals.map((medal) => (
-                <li key={medal.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-amber-400/40 bg-amber-500/10 text-lg">{medal.icon ?? <Sparkles className="h-4 w-4 text-amber-300" />}</span>
+                <li key={medal.id} className="nf-set-lift flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-2.5 nf-set-row">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-amber-400/40 bg-amber-500/10 text-lg nf-shop-rarity text-amber-300">{medal.icon ?? <Sparkles className="h-4 w-4 text-amber-300" />}</span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-white">{medal.name}</span>
                     <span className="block truncate text-[11px] text-slate-500">{medal.description}</span>

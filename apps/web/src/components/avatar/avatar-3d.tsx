@@ -86,11 +86,13 @@ function buildRig(T: Lib, config: AvatarConfig, equipped: EquippedCosmetic[]): R
     return { group: look.group, body: look.body, head: look.head, armL: look.armL, armR: look.armR };
   }
   const s = SIZES[config.body] ?? SIZES.athletic;
+  // A worn item's colour replaces the chosen clothing colour.
+  const worn = (slot: EquippedCosmetic["slot"]) => equipped.find((item) => item.slot === slot);
   const skin = material(T, config.skin, { roughness: 0.55 });
   const hairMat = material(T, config.hairColor, { roughness: 0.5 });
-  const topMat = material(T, config.topColor, { roughness: 0.92 });
-  const bottomMat = material(T, config.bottomColor, { roughness: 0.85 });
-  const shoeMat = material(T, config.shoeColor, { roughness: 0.45 });
+  const topMat = material(T, worn("TOP")?.color ?? config.topColor, { roughness: 0.92 });
+  const bottomMat = material(T, worn("BOTTOM")?.color ?? config.bottomColor, { roughness: 0.85 });
+  const shoeMat = material(T, worn("SHOES")?.color ?? config.shoeColor, { roughness: 0.45 });
   const accentMat = material(T, config.accent, { emissive: config.accent, emissiveIntensity: 0.3 });
   const darkMat = material(T, "#0b1220", { roughness: 0.25, metalness: 0.35 });
   const eyeMat = material(T, config.eyeColor, { emissive: config.eyeColor, emissiveIntensity: 0.4 });
@@ -277,10 +279,70 @@ function buildRig(T: Lib, config: AvatarConfig, equipped: EquippedCosmetic[]): R
     place(body, new T.Mesh(new T.BoxGeometry(0.03, 0.05, 0.008), silverMat), 0, 1.44, 0.14);
   }
 
+  addSimpleGear(T, equipped, body, head);
+
   // Start the arms in a relaxed pose.
   armPivots[0].rotation.z = 0.09;
   armPivots[1].rotation.z = -0.09;
   return { group, body, head, armL: armPivots[0], armR: armPivots[1] };
+}
+
+/** Items with their own model in buildRig, so addSimpleGear leaves them alone. */
+const MODELLED_GEAR = new Set(["head-snapback", "head-crown", "face-cyber-shades", "acc-headset", "acc-chain"]);
+
+/** A simple shape in the item's colour for every other worn head, face, back and accessory item. */
+function addSimpleGear(T: Lib, equipped: EquippedCosmetic[], body: THREE.Group, head: THREE.Group) {
+  for (const item of equipped) {
+    if (MODELLED_GEAR.has(item.key)) continue;
+    const mat = material(T, item.color ?? "#64748b", { roughness: 0.5, side: T.DoubleSide });
+    const trim = material(T, item.metadata?.accent ?? item.color ?? "#2ea4ff", { emissive: item.metadata?.accent ?? "#000000", emissiveIntensity: 0.3 });
+    if (item.slot === "HEAD") {
+      if (item.key === "head-drake-horns") {
+        for (const side of [-1, 1]) place(head, new T.Mesh(new T.ConeGeometry(0.035, 0.18, 10), mat), side * 0.11, 0.18, 0).rotation.z = side * -0.6;
+      } else if (item.key === "head-rogue-mask") {
+        // A band across the eyes with two lit slits, as on its store art (not a cap).
+        place(head, new T.Mesh(new T.BoxGeometry(0.2, 0.06, 0.03), mat), 0, 0.02, 0.135);
+        for (const side of [-1, 1]) place(head, new T.Mesh(new T.BoxGeometry(0.036, 0.014, 0.006), trim), side * 0.045, 0.02, 0.152);
+      } else if (item.key === "head-starweaver-hat") {
+        place(head, new T.Mesh(new T.ConeGeometry(0.13, 0.3, 24), mat), 0, 0.25, 0);
+        place(head, new T.Mesh(new T.CylinderGeometry(0.23, 0.23, 0.014, 32), trim), 0, 0.1, 0);
+      } else {
+        place(head, new T.Mesh(new T.SphereGeometry(0.155, 32, 16, 0, Math.PI * 2, 0, 1.15), mat), 0, 0.01, 0);
+        place(head, new T.Mesh(new T.TorusGeometry(0.142, 0.012, 8, 40), trim), 0, 0.075, 0).rotation.x = Math.PI / 2;
+      }
+    } else if (item.slot === "FACE" && item.key === "face-war-paint") {
+      // Two thin stripes on each cheek, not a bar over the eyes.
+      for (const side of [-1, 1]) {
+        for (const row of [0, 1]) {
+          place(head, new T.Mesh(new T.BoxGeometry(0.05, 0.01, 0.004), trim), side * 0.068, -0.012 - row * 0.022, 0.146).rotation.z = side * 0.18;
+        }
+      }
+    } else if (item.slot === "FACE") {
+      const low = item.key === "face-filter-mask";
+      place(head, new T.Mesh(new T.BoxGeometry(0.19, low ? 0.08 : 0.04, 0.02), mat), 0, low ? -0.06 : 0.02, 0.14);
+    } else if (item.slot === "BACK") {
+      if (item.key.includes("cape")) {
+        place(body, new T.Mesh(new T.PlaneGeometry(0.46, 0.85), mat), 0, 1.05, -0.2).rotation.x = 0.12;
+      } else if (item.key.includes("wings")) {
+        for (const side of [-1, 1]) place(body, new T.Mesh(new T.ConeGeometry(0.09, 0.55, 3), mat), side * 0.34, 1.42, -0.18).rotation.z = side * -1.1;
+      } else {
+        place(body, new T.Mesh(new T.BoxGeometry(0.28, 0.4, 0.1), mat), 0, 1.25, -0.2);
+        place(body, new T.Mesh(new T.BoxGeometry(0.2, 0.02, 0.11), trim), 0, 1.3, -0.2);
+      }
+    } else if (item.slot === "ACCESSORY") {
+      if (item.key === "acc-orbit-drone") {
+        place(body, new T.Mesh(new T.SphereGeometry(0.06, 16, 12), mat), 0.42, 1.68, 0.05);
+        place(body, new T.Mesh(new T.SphereGeometry(0.022, 12, 10), trim), 0.42, 1.68, 0.11);
+      } else if (item.key === "acc-signal-scarf") {
+        place(body, new T.Mesh(new T.TorusGeometry(0.085, 0.035, 10, 32), mat), 0, 1.56, 0).rotation.x = Math.PI / 2;
+        place(body, new T.Mesh(new T.BoxGeometry(0.07, 0.24, 0.02), mat), 0.04, 1.42, 0.15);
+      } else {
+        for (const side of item.key === "acc-pulse-watch" ? [-1] : [-1, 1]) {
+          place(body, new T.Mesh(new T.CylinderGeometry(0.066, 0.066, 0.05, 16, 1, true), trim), side * 0.27, 0.83, 0);
+        }
+      }
+    }
+  }
 }
 
 function disposeGroup(group: THREE.Object3D) {
