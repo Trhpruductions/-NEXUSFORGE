@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ReportProblem } from "@/components/home/report-problem";
 import { ServerMockup } from "@/components/site/app-mockups";
+import { HomeShowcase } from "@/components/site/home-showcase";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import {
@@ -11,9 +12,13 @@ import {
   AtSign,
   Bot,
   Check,
+  Clapperboard,
   Download,
+  Gamepad2,
+  Hash,
   KeyRound,
   Layers,
+  Megaphone,
   MessagesSquare,
   Mic,
   Mic2,
@@ -21,8 +26,11 @@ import {
   Radio,
   ShieldCheck,
   Sparkles,
+  Trophy,
   Users2,
   Video,
+  Volume2,
+  Webhook,
   X,
 } from "lucide-react";
 
@@ -74,6 +82,22 @@ const freeVsPaid: Array<{ item: string; vexora: string; discord: string }> = [
   { item: "Servers you can join", vexora: "200", discord: "100 (200 needs Nitro)" },
 ];
 
+/** The channels each template really creates (forgeTemplateChannels on the server). */
+const templates = [
+  { title: "Gaming", text: "For your squad and your regulars.", icon: Gamepad2, channels: ["general", "announcements", "Squad Voice"] },
+  { title: "Esports", text: "For teams, scrims and match days.", icon: Trophy, channels: ["team-comms", "match-updates", "Scrim Voice"] },
+  { title: "Creator", text: "For you and your audience.", icon: Clapperboard, channels: ["creator-lounge", "content-drops", "Live Studio"] },
+];
+
+/** Every template is one text, one announcement and one voice channel, in that order. */
+const channelIcons = [Hash, Megaphone, Volume2];
+
+const developerItems = [
+  { title: "Bots with /commands", text: "Register slash commands and add your bot to a server in a click.", icon: Bot },
+  { title: "Webhooks", text: "Post into a channel from your own tools and scripts.", icon: Webhook },
+  { title: "Sign in with Nexus Forge", text: "Let people use their Nexus Forge account in your app.", icon: KeyRound },
+];
+
 const steps = [
   { title: "Create your free account", text: "Email and password. You can verify your email afterwards to secure your account. No card needed." },
   { title: "Start a server", text: "Pick a template or start empty. Share the invite link with your squad." },
@@ -84,6 +108,7 @@ const faqs = [
   { q: "Is Nexus Forge free?", a: "Yes. The Free plan includes everything on this page with generous limits. Core+ plans (from $3.99 a month) raise upload size, server count and video quality for people who want more." },
   { q: "Who can join?", a: "Nexus Forge is for adults: you need to be 18 or older to create an account." },
   { q: "Do I need to download anything?", a: "No. It works in your browser. There's also a Windows desktop app if you prefer a separate window with automatic updates." },
+  { q: "Does it work on my phone?", a: "Yes, in your phone's browser. You can also install it from there: choose Install app on Android, or Share, then Add to Home Screen on iPhone and iPad. Xbox isn't tested yet." },
   { q: "Is my account safe?", a: "Passwords are hashed, sign-ins can be protected with two-factor codes, and you get an email whenever your email or phone changes or a new device signs in." },
   { q: "Can I bring my Discord community?", a: "There is no Discord import yet. You can recreate your community here: create a server from a template (gaming, esports or creator), set up your channels and roles, then share your invite link." },
 ];
@@ -193,66 +218,111 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Free vs paid elsewhere */}
+        {/* Showcase */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-            <div className="space-y-3">
-              <p className={eyebrow}>More for free</p>
-              <h2 className="nf-heading text-3xl font-bold tracking-tight text-white sm:text-4xl">The good stuff isn&apos;t behind a paywall.</h2>
-              <p className="text-slate-400">
-                The Free plan already includes several things Discord charges Nitro for. Core+ is there if you want even bigger uploads, more servers and ultra-quality video.
-              </p>
-              <Link href="/pricing" className="inline-flex min-h-11 items-center gap-1.5 pt-2 text-sm font-semibold text-amber-200 hover:text-white">
-                See all plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="nfs-compare overflow-hidden rounded-[22px] border border-amber-400/25 bg-slate-950/70">
-              {/* Phones: one card per item. Wider screens: a comparison table. */}
-              <ul className="divide-y divide-white/5 sm:hidden" aria-label="What the free plans include">
-                {freeVsPaid.map((row) => (
-                  <li key={row.item} className="space-y-2 px-4 py-3.5">
-                    <p className="text-sm font-semibold text-slate-100">{row.item}</p>
-                    <div className="grid grid-cols-2 gap-3 text-sm">
-                      <div className="nfs-col rounded-lg p-2">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-200">Nexus Forge</p>
-                        <p className="mt-0.5 inline-flex items-start gap-1.5 font-semibold text-emerald-200"><Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {row.vexora}</p>
-                      </div>
-                      <div className="p-2">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Discord</p>
-                        <p className="mt-0.5 text-slate-300"><DiscordValue value={row.discord} /></p>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <table className="hidden w-full text-left text-sm sm:table">
-                <caption className="sr-only">What the free plans include</caption>
-                <thead>
-                  <tr className="border-b border-white/10 text-[11px] uppercase tracking-[0.18em] text-slate-400">
-                    <th scope="col" className="px-4 py-3 font-semibold">Free plan</th>
-                    <th scope="col" className="nfs-col px-4 py-3 font-semibold"><span className="nfs-colpill">Nexus Forge</span></th>
-                    <th scope="col" className="px-4 py-3 font-semibold">Discord</th>
-                  </tr>
-                </thead>
-                <tbody>
+          <div className="mb-8 max-w-2xl space-y-3">
+            <p className={eyebrow}>See it in action</p>
+            <h2 className="nf-heading text-3xl font-bold tracking-tight text-white sm:text-4xl">See how it plays.</h2>
+            <p className="text-slate-400">Pick a part of the app to see how it works.</p>
+          </div>
+          <HomeShowcase />
+        </section>
+
+        {/* Free vs paid elsewhere */}
+        <section className="nfs-divide border-y border-white/5 bg-white/[0.02]">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+            <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
+              <div className="space-y-3">
+                <p className={eyebrow}>More for free</p>
+                <h2 className="nf-heading text-3xl font-bold tracking-tight text-white sm:text-4xl">The good stuff isn&apos;t behind a paywall.</h2>
+                <p className="text-slate-400">
+                  The Free plan already includes several things Discord charges Nitro for. Core+ is there if you want even bigger uploads, more servers and ultra-quality video.
+                </p>
+                <Link href="/pricing" className="inline-flex min-h-11 items-center gap-1.5 pt-2 text-sm font-semibold text-amber-200 hover:text-white">
+                  See all plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="nfs-compare overflow-hidden rounded-[22px] border border-amber-400/25 bg-slate-950/70">
+                {/* Phones: one card per item. Wider screens: a comparison table. */}
+                <ul className="divide-y divide-white/5 sm:hidden" aria-label="What the free plans include">
                   {freeVsPaid.map((row) => (
-                    <tr key={row.item} className="border-b border-white/5 last:border-0">
-                      <th scope="row" className="px-4 py-3 font-medium text-slate-200">{row.item}</th>
-                      <td className="nfs-col px-4 py-3 font-semibold text-emerald-200">
-                        <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 shrink-0" aria-hidden="true" /> {row.vexora}</span>
-                      </td>
-                      <td className="px-4 py-3 text-slate-400">
-                        <DiscordValue value={row.discord} />
-                      </td>
-                    </tr>
+                    <li key={row.item} className="space-y-2 px-4 py-3.5">
+                      <p className="text-sm font-semibold text-slate-100">{row.item}</p>
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div className="nfs-col rounded-lg p-2">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-200">Nexus Forge</p>
+                          <p className="mt-0.5 inline-flex items-start gap-1.5 font-semibold text-emerald-200"><Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {row.vexora}</p>
+                        </div>
+                        <div className="p-2">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Discord</p>
+                          <p className="mt-0.5 text-slate-300"><DiscordValue value={row.discord} /></p>
+                        </div>
+                      </div>
+                    </li>
                   ))}
-                </tbody>
-              </table>
-              <p className="border-t border-white/5 px-4 py-3 text-xs leading-relaxed text-slate-400">
-                Discord figures are its free-tier limits as we understand them; they change, so check discord.com. Discord is a trademark of Discord Inc.; Nexus Forge isn&apos;t affiliated with it.
-              </p>
+                </ul>
+                <table className="hidden w-full text-left text-sm sm:table">
+                  <caption className="sr-only">What the free plans include</caption>
+                  <thead>
+                    <tr className="border-b border-white/10 text-[11px] uppercase tracking-[0.18em] text-slate-400">
+                      <th scope="col" className="px-4 py-3 font-semibold">Free plan</th>
+                      <th scope="col" className="nfs-col px-4 py-3 font-semibold"><span className="nfs-colpill">Nexus Forge</span></th>
+                      <th scope="col" className="px-4 py-3 font-semibold">Discord</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {freeVsPaid.map((row) => (
+                      <tr key={row.item} className="border-b border-white/5 last:border-0">
+                        <th scope="row" className="px-4 py-3 font-medium text-slate-200">{row.item}</th>
+                        <td className="nfs-col px-4 py-3 font-semibold text-emerald-200">
+                          <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 shrink-0" aria-hidden="true" /> {row.vexora}</span>
+                        </td>
+                        <td className="px-4 py-3 text-slate-400">
+                          <DiscordValue value={row.discord} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="border-t border-white/5 px-4 py-3 text-xs leading-relaxed text-slate-400">
+                  Discord figures are its free-tier limits as we understand them; they change, so check discord.com. Discord is a trademark of Discord Inc.; Nexus Forge isn&apos;t affiliated with it.
+                </p>
+              </div>
             </div>
           </div>
+        </section>
+
+        {/* Templates */}
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="mb-10 max-w-2xl space-y-3">
+            <p className={eyebrow}>Start from a template</p>
+            <h2 className="nf-heading text-3xl font-bold tracking-tight text-white sm:text-4xl">Pick a starting point.</h2>
+            <p className="text-slate-400">Create a server from a template and its channels are ready straight away. Rename, add or remove anything later.</p>
+          </div>
+          <div className="nfs-cycle grid gap-4 md:grid-cols-3">
+            {templates.map((template) => (
+              <article key={template.title} className="nfs-card nfs-lift p-6">
+                <div className="nfs-tile mb-4">
+                  <template.icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="text-lg font-semibold text-white">{template.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{template.text}</p>
+                <ul className="mt-4 space-y-1.5 text-sm text-slate-300" aria-label={`${template.title} channels`}>
+                  {template.channels.map((channel, index) => {
+                    const Icon = channelIcons[index];
+                    return (
+                      <li key={channel} className="flex items-center gap-2 rounded-lg border border-white/5 bg-white/[0.03] px-2.5 py-1.5">
+                        <Icon className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" /> {channel}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <Link href="/register" className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-amber-200 hover:text-white">
+            Start a server free <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </section>
 
         {/* How it works */}
@@ -270,6 +340,58 @@ export default function Home() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        {/* Developers */}
+        <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-20">
+          <div className="min-w-0 space-y-5">
+            <div className="space-y-3">
+              <p className={eyebrow}>For developers</p>
+              <h2 className="nf-heading text-3xl font-bold tracking-tight text-white sm:text-4xl">Build bots and apps on Nexus Forge.</h2>
+              <p className="text-slate-400">Everything you need to connect your own tools, with docs that are open to everyone.</p>
+            </div>
+            <ul className="nfs-cycle space-y-4">
+              {developerItems.map((item) => (
+                <li key={item.title} className="flex items-start gap-3">
+                  <span className="nfs-tile">
+                    <item.icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-white">{item.title}</h3>
+                    <p className="text-sm leading-relaxed text-slate-400">{item.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <Link href="/developer" className="nfs-cardlink">
+              Open the developer portal <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          {/* Decoration: what a command in your own bot could look like. */}
+          <div aria-hidden="true" className="nfs-card min-w-0 select-none space-y-4 p-5 sm:p-6">
+            <div className="flex gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-300 to-cyan-400 text-sm font-bold text-slate-950">K</span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-sky-300">Kade</p>
+                <p className="mt-1 w-fit rounded-lg border border-white/10 bg-black/40 px-2.5 py-1 font-mono text-[13px] text-pink-200">/lfg mode:ranked size:5</p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 to-fuchsia-400 text-slate-950">
+                <Bot className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-violet-300">
+                  Your bot <span className="rounded bg-violet-500/30 px-1.5 text-[10px] font-bold leading-4 text-violet-100">BOT</span>
+                </p>
+                <p className="mt-1 text-sm text-slate-200">Posted to #lfg. 2 of 5 spots filled.</p>
+                <p className="mt-2 flex gap-2 text-xs font-semibold">
+                  <span className="rounded-lg bg-emerald-400/15 px-3 py-1.5 text-emerald-200">Join</span>
+                  <span className="rounded-lg bg-white/10 px-3 py-1.5 text-slate-200">Leave</span>
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 

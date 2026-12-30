@@ -1,6 +1,8 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { BarChart3, Hash, Headphones, Mic, MonitorUp, PhoneOff, Smile, Video, Volume2 } from "lucide-react";
+import { BarChart3, Hand, Hash, Headphones, LogOut, Mic, MonitorUp, PhoneOff, Radio, ShieldCheck, Smile, Timer, Video, Volume2 } from "lucide-react";
+import { BadgeEmblem } from "@/components/profile/badge-emblem";
+import { resolveBadgeByKey } from "@/lib/brand-badges";
 import { cn } from "@/lib/utils";
 
 /*
@@ -38,6 +40,7 @@ const people = {
   Raven: "from-violet-300 to-fuchsia-400",
   Kade: "from-sky-300 to-cyan-400",
   Nova: "from-amber-200 to-amber-400",
+  Ash: "from-emerald-200 to-emerald-400",
 } as const;
 type Person = keyof typeof people;
 const chatMessages: Array<{ name: Person; color: string; text: string }> = [
@@ -204,6 +207,144 @@ export function VoiceMockup({ className }: { className?: string }) {
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-500/30 text-sky-100"><MonitorUp className="h-4 w-4" /></span>
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-slate-100"><Headphones className="h-4 w-4" /></span>
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-500/80 text-white"><PhoneOff className="h-4 w-4" /></span>
+            </div>
+          </div>
+        </DeviceFrame>
+      </div>
+    </div>
+  );
+}
+
+const listeners = [
+  "from-sky-400 to-cyan-500", "from-violet-400 to-fuchsia-500", "from-emerald-400 to-teal-500", "from-amber-300 to-amber-600", "from-rose-300 to-pink-500",
+  "from-sky-300 to-indigo-500", "from-teal-300 to-emerald-600", "from-fuchsia-300 to-violet-600", "from-cyan-300 to-sky-600", "from-slate-300 to-slate-500",
+];
+
+/** A stage channel: speakers up front, everyone else listening. */
+export function StageMockup({ className }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={cn("relative mx-auto w-full max-w-xl select-none", className)}>
+      <div className="nfs-glow" />
+      <div className="relative">
+        <DeviceFrame url="nfgcord.com/app/stage">
+          <div className="flex h-[400px] flex-col gap-3 p-3 sm:h-[430px] sm:p-4">
+            <div className="flex items-center justify-between gap-2 border-b border-white/5 pb-3">
+              <p className="flex min-w-0 items-center gap-1.5 text-[13px] font-semibold text-white"><Radio className="h-4 w-4 shrink-0 text-violet-300" /> <span className="truncate">Friday finals watch party</span></p>
+              <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold tracking-[0.16em] text-rose-200">LIVE</span>
+            </div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Speakers</p>
+            <div className="grid grid-cols-3 gap-2">
+              {(["Raven", "Kade", "Nova"] as const).map((name, index) => (
+                <div key={name} className="flex flex-col items-center gap-2 rounded-xl border border-white/5 bg-white/[0.03] py-3">
+                  <LetterAvatar name={name} className={cn("h-12 w-12 text-base sm:h-14 sm:w-14", index === 0 && "nfs-speaking")} />
+                  <p className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-100">
+                    {name}
+                    {index === 0 ? <span className="nfs-bars flex h-3 items-end gap-0.5 text-emerald-300"><span className="h-full" /><span className="h-2" /><span className="h-full" /></span> : null}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Listening</p>
+            <div className="flex flex-wrap items-center gap-2">
+              {listeners.map((gradient) => (
+                <span key={gradient} className={cn("h-7 w-7 rounded-full bg-gradient-to-br opacity-80 sm:h-8 sm:w-8", gradient)} />
+              ))}
+              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-slate-300">+ more</span>
+            </div>
+            <p className="flex w-fit items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-100">
+              <Hand className="h-3.5 w-3.5" /> 2 hands raised
+            </p>
+            <div className="mt-auto flex items-center justify-center gap-2">
+              <span className="flex h-9 items-center gap-1.5 rounded-full bg-violet-500/30 px-4 text-[12px] font-semibold text-violet-100"><Hand className="h-4 w-4" /> Raise hand</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-500/80 text-white"><LogOut className="h-4 w-4" /></span>
+            </div>
+          </div>
+        </DeviceFrame>
+      </div>
+    </div>
+  );
+}
+
+const profileBadges = ["beta-user", "verified-member", "creator", "rep"];
+
+/** A profile: banner, avatar, badges and a short bio. */
+export function ProfileMockup({ className }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={cn("relative mx-auto w-full max-w-xl select-none", className)}>
+      <div className="nfs-glow" />
+      <div className="relative">
+        <DeviceFrame url="nfgcord.com/app/profile">
+          <div className="flex h-[400px] flex-col sm:h-[430px]">
+            <div className="h-28 shrink-0 bg-[linear-gradient(120deg,#0b6fe0,#7c3aed_55%,#22d3ee)] sm:h-32" />
+            <div className="flex flex-1 flex-col gap-3 px-4 pb-4">
+              <div className="relative -mt-10 w-fit">
+                <LetterAvatar name="Nova" className="h-20 w-20 border-4 border-[#0b0f17] text-3xl" />
+                <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-[#0b0f17] bg-emerald-400" />
+              </div>
+              <div>
+                <p className="text-lg font-semibold text-white">Nova</p>
+                <p className="text-[12px] text-slate-400">Playing ranked</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {profileBadges.map((key) => (
+                  <span key={key} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] p-1.5 sm:pr-2.5">
+                    <BadgeEmblem badgeKey={key} size={28} />
+                    <span className="hidden text-[11px] font-semibold text-slate-200 sm:inline">{resolveBadgeByKey(key)?.label}</span>
+                  </span>
+                ))}
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">About me</p>
+                <p className="mt-1 text-[12px] leading-snug text-slate-200">Night Raid captain. Clips in #highlights.</p>
+              </div>
+              <p className="mt-auto text-[11px] text-slate-500">Member since the beta</p>
+            </div>
+          </div>
+        </DeviceFrame>
+      </div>
+    </div>
+  );
+}
+
+const auditRows: Array<{ name: Person; text: string; time: string }> = [
+  { name: "Raven", text: "Raven timed out a member for 10 minutes", time: "2m ago" },
+  { name: "Nova", text: "AutoMod blocked a link in #general", time: "6m ago" },
+  { name: "Kade", text: "Kade turned on slowmode in #lfg", time: "14m ago" },
+  { name: "Ash", text: "Nova gave Ash the Moderator role", time: "1h ago" },
+];
+
+/** A chat that AutoMod just stepped into, with the audit log underneath. */
+export function ModerationMockup({ className }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={cn("relative mx-auto w-full max-w-xl select-none", className)}>
+      <div className="nfs-glow" />
+      <div className="relative">
+        <DeviceFrame url="nfgcord.com/app/settings/moderation">
+          <div className="flex h-[400px] flex-col gap-3 overflow-hidden p-3 sm:h-[430px] sm:p-4">
+            <div className="flex items-center justify-between gap-2 border-b border-white/5 pb-2">
+              <p className="flex items-center gap-1 text-[12px] font-semibold text-white"><Hash className="h-3 w-3 text-slate-500" /> general</p>
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-300"><Timer className="h-3 w-3" /> Slowmode: 10s</span>
+            </div>
+            <div className="flex gap-2">
+              <LetterAvatar name="Kade" className="mt-0.5 h-7 w-7 text-[11px]" />
+              <div className="min-w-0">
+                <p className="text-[12px] font-semibold text-sky-300">Kade</p>
+                <p className="text-[12px] leading-snug text-slate-200">Good games tonight, everyone.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2 rounded-xl border border-rose-400/35 bg-rose-500/10 p-2.5">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-rose-300" />
+              <p className="text-[12px] leading-snug text-rose-100">AutoMod blocked a message from a new member: invite link</p>
+            </div>
+            <p className="mt-1 border-t border-white/5 pt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Audit log</p>
+            <div className="space-y-1.5">
+              {auditRows.map((row, index) => (
+                <div key={row.text} className={cn("items-center gap-2 rounded-lg bg-white/[0.03] px-2 py-1.5", index === 3 ? "hidden sm:flex" : "flex")}>
+                  <LetterAvatar name={row.name} className="h-6 w-6 text-[10px]" />
+                  <p className="min-w-0 flex-1 text-[11px] leading-snug text-slate-200">{row.text}</p>
+                  <span className="shrink-0 text-[10px] text-slate-500">{row.time}</span>
+                </div>
+              ))}
             </div>
           </div>
         </DeviceFrame>

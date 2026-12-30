@@ -247,6 +247,34 @@ thead .nfs-col { box-shadow: inset 1px 0 0 color-mix(in srgb, var(--color-amber-
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-amber-400) 14%, transparent), 0 0 26px -2px color-mix(in srgb, var(--color-amber-400) 75%, transparent);
 }
 
+/* ---------------------------------------------------------------- Home: showcase */
+
+.nfs-tab {
+  position: relative;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+}
+.nfs-tab:hover { border-color: color-mix(in srgb, var(--color-amber-400) 45%, transparent); color: #fff; }
+.nfs-tab:focus-visible { outline: 2px solid var(--color-amber-300); outline-offset: 2px; }
+.nfs-tab[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--color-amber-400) 70%, transparent);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--color-amber-400) 24%, transparent), rgba(167, 139, 250, 0.22));
+  color: #fff;
+  box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--color-amber-400) 85%, transparent);
+}
+.nfs-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 1.1rem;
+  right: 1.1rem;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-amber-300), #a78bfa);
+}
+.nfs-panel-in { animation: nf-polish-rise 420ms var(--nf-ease) backwards; }
+
 /* ---------------------------------------------------------------- Header */
 
 .nfs-header {
@@ -362,8 +390,30 @@ thead .nfs-col { box-shadow: inset 1px 0 0 color-mix(in srgb, var(--color-amber-
 .nfs-page .nf-shop-tier { display: flex; flex-direction: column; background: linear-gradient(180deg, #141c2c, #0b0f18); transition: transform 260ms var(--nf-ease), border-color 260ms var(--nf-ease); }
 .nfs-page .nf-shop-tier:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--color-amber-400) 55%, transparent); }
 /* Buttons line up across the row whatever the length of each plan's list. */
-.nfs-page .nf-shop-tier > button { margin-top: auto; flex-shrink: 0; }
+.nfs-page .nf-shop-tier > button,
+.nfs-page .nf-shop-tier > a { margin-top: auto; flex-shrink: 0; }
 .nfs-page .nf-shop-tier > ul { padding-bottom: 1rem; }
+.nfs-page .nfs-free-art {
+  background:
+    radial-gradient(70% 55% at 50% 45%, color-mix(in srgb, var(--color-amber-400) 26%, transparent), transparent 75%),
+    linear-gradient(160deg, #151d30, #0a0e17);
+}
+.nfs-unavailable { border: 1px solid rgba(148, 163, 184, 0.45); background: transparent; color: #cbd5e1; cursor: not-allowed; }
+.nfs-notice {
+  display: flex;
+  gap: 0.625rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-amber-400) 40%, transparent);
+  background: color-mix(in srgb, var(--color-amber-500) 10%, transparent);
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-amber-100);
+}
+/* Row labels stay put while the comparison table scrolls sideways. */
+@media (max-width: 767px) {
+  .nfs-page .nfs-rowhead { position: sticky; left: 0; z-index: 1; max-width: 8.5rem; background: var(--nf-raised); box-shadow: 1px 0 0 rgba(148, 163, 184, 0.25); }
+}
 
 /* ---------------------------------------------------------------- Respecting settings */
 
@@ -379,6 +429,7 @@ thead .nfs-col { box-shadow: inset 1px 0 0 color-mix(in srgb, var(--color-amber-
 [data-effects="off"] .nfs-stepnum,
 [data-effects="off"] .nfs-server-on { box-shadow: 0 0 0 2px var(--color-amber-300); }
 [data-effects="off"] .nfs-speaking { box-shadow: 0 0 0 2px #34d399; }
+[data-effects="off"] .nfs-tab[aria-selected="true"] { box-shadow: none; }
 [data-effects="off"] .nfs-header,
 [data-effects="off"] .nfs-header[data-scrolled="true"] { backdrop-filter: none; background-color: #050914; }
 
@@ -388,6 +439,9 @@ thead .nfs-col { box-shadow: inset 1px 0 0 color-mix(in srgb, var(--color-amber-
 [data-animation="off"] .nfs-bars > span,
 [data-animation="off"] .nfs-enter,
 [data-animation="off"] .nfs-enter-2,
+[data-animation="subtle"] .nfs-panel-in,
+[data-animation="off"] .nfs-panel-in,
+html[data-motion="reduce"] .nfs-panel-in,
 html[data-motion="reduce"] .nfs-float,
 html[data-motion="reduce"] .nfs-bars > span,
 html[data-motion="reduce"] .nfs-enter,
@@ -400,7 +454,8 @@ html[data-motion="reduce"] .nfs-page .nf-shop-tier:hover { transform: none; }
   .nfs-float,
   .nfs-bars > span,
   .nfs-enter,
-  .nfs-enter-2 { animation: none !important; }
+  .nfs-enter-2,
+  .nfs-panel-in { animation: none !important; }
   .nfs-card,
   .nfs-navlink::after,
   .nfs-page .nf-shop-tier { transition: none; }
@@ -417,6 +472,13 @@ html[data-motion="reduce"] .nfs-page .nf-shop-tier:hover { transform: none; }
 [data-theme="high-contrast"] .nfs-accent,
 [data-theme="high-contrast"] .nfs-page .nf-shell-hero h1 { background: none; -webkit-text-fill-color: currentColor; }
 [data-theme="high-contrast"] .nfs-page .nf-shell-hero { background: #0a0e17; border-color: rgba(255, 255, 255, 0.55); }
+[data-theme="high-contrast"] .nfs-tab { border-color: rgba(255, 255, 255, 0.55); }
+[data-theme="high-contrast"] .nfs-tab[aria-selected="true"] { border: 2px solid #fff; background: #0a0e17; box-shadow: none; }
+[data-theme="high-contrast"] .nfs-page .nf-shop-tier,
+[data-theme="high-contrast"] .nfs-page .nfs-free-art { background: #0a0e17; }
+[data-theme="high-contrast"] .nfs-notice,
+[data-theme="high-contrast"] .nfs-unavailable { border-color: rgba(255, 255, 255, 0.55); background: #0a0e17; color: #fff; }
+[data-theme="high-contrast"] .nfs-tablecheck { color: #fff; }
 [data-theme="high-contrast"] .nfs-header { backdrop-filter: none; background-color: #000; border-bottom-color: rgba(255, 255, 255, 0.55); }
 @media (forced-colors: active) {
   .nfs-accent,
@@ -433,4 +495,10 @@ html[data-motion="reduce"] .nfs-page .nf-shop-tier:hover { transform: none; }
   .nfs-colpill { background: none; color: CanvasText; border: 1px solid CanvasText; }
   .nfs-navlink[aria-current="page"] { outline: 2px solid Highlight; }
   .nfs-perk::before { border-color: CanvasText; }
+  .nfs-notice,
+  .nfs-faq { border: 1px solid CanvasText; }
+  .nfs-unavailable { border: 1px solid GrayText; color: GrayText; }
+  .nfs-tablecheck { color: CanvasText; }
+  .nfs-tab { border-color: CanvasText; }
+  .nfs-tab[aria-selected="true"] { border: 2px solid Highlight; outline: 2px solid Highlight; outline-offset: -5px; }
 }

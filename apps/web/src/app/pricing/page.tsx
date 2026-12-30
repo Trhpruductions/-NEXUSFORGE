@@ -28,7 +28,7 @@ export default async function PricingPage({
       actions={[
         { label: "Sign in", href: "/login?redirect=/pricing", tone: "ghost" },
         { label: "Create account", href: "/register?redirect=/pricing", tone: "primary" },
-        { label: "Open App", href: "/app", tone: "ghost" },
+        { label: "Open app", href: "/app", tone: "ghost" },
       ]}
       maxWidthClassName="max-w-[1300px]"
     >
