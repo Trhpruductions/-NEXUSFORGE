@@ -26,7 +26,7 @@ export function ProfilePreview({
   const visibleLinks = links.filter((link) => link.value.trim());
 
   return (
-    <section aria-label="Profile preview" className="overflow-hidden rounded-2xl border border-amber-500/20 bg-[#0d1119]">
+    <section aria-label="Profile preview" className="nf-page-hero overflow-hidden rounded-2xl border border-amber-500/20 bg-[#0d1119]">
       <div className="relative h-32 sm:h-40">
         {bannerUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -39,7 +39,7 @@ export function ProfilePreview({
 
       <div className="px-4 pb-4 sm:px-5">
         <div className="-mt-10 flex items-end gap-3">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#0d1119] bg-slate-800 text-lg font-bold text-slate-200">
+          <div className="nf-ring flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#0d1119] bg-slate-800 text-lg font-bold text-slate-200">
             {avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
@@ -61,7 +61,7 @@ export function ProfilePreview({
               const href = safeHref(link.value);
               const text = <><span className="uppercase text-slate-500">{link.label}</span> <span className="break-all">{link.value}</span></>;
               return (
-                <li key={link.key} className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-slate-200">
+                <li key={link.key} className="nf-chip rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-slate-200">
                   {href ? <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="hover:text-amber-200">{text}</a> : text}
                 </li>
               );

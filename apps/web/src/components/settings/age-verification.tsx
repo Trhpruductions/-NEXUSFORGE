@@ -7,9 +7,9 @@ import { BadgeCheck, CalendarDays, FileUp, IdCard, Loader2, ShieldAlert, ShieldC
 import { attestAge, getAgeSummary, submitAgeDocument, withdrawAgeSubmission, type AgeDocumentType, type AgeSummary } from "@/lib/api";
 import { useAuthStore, useQueryScope } from "@/store/auth-store";
 
-const inputClass = "h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60";
-const goldBtn = "inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
+const inputClass = "h-10 w-full rounded-lg border border-white/10 px-3 text-sm text-slate-100 placeholder:text-slate-500 outline-none nf-input nf-set-input";
+const goldBtn = "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 disabled:opacity-50 nf-btn-primary";
+const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 hover:border-amber-400/50 disabled:opacity-50 nf-btn-ghost";
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const documentTypes: Array<{ value: AgeDocumentType; label: string }> = [
@@ -100,7 +100,7 @@ export function BirthdateForm({
         </div>
       </label>
       <label className="flex cursor-pointer items-start gap-2 text-xs text-slate-300">
-        <input type="checkbox" className="mt-0.5 h-4 w-4 rounded border-white/20 bg-[#11151e] accent-amber-400" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
+        <input type="checkbox" className="mt-0.5 h-4 w-4 rounded border-white/20 bg-[#11151e] accent-amber-400 nf-set-row" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
         <span>I confirm this date of birth is accurate and that I am 18 or older. Giving a false date is grounds for a permanent ban.</span>
       </label>
       <button type="submit" className={goldBtn} disabled={!valid || !confirmed || busy}>
@@ -179,7 +179,7 @@ export function AgeVerificationCard({ highlight = false }: { highlight?: boolean
 
   if (!summary) {
     return (
-      <div className="rounded-2xl border border-amber-500/15 bg-[#0d1119] p-4 text-sm text-slate-400">
+      <div className="rounded-2xl border border-amber-500/15 bg-[#0d1119] p-4 text-sm text-slate-400 nf-set-panel">
         <Loader2 className="mr-2 inline h-4 w-4 animate-spin" /> Loading age verification...
       </div>
     );
@@ -190,10 +190,10 @@ export function AgeVerificationCard({ highlight = false }: { highlight?: boolean
   const needsAttention = summary.level === "NONE";
 
   return (
-    <section className={`rounded-2xl border bg-[#0d1119] p-4 ${highlight && needsAttention ? "border-amber-400/60 shadow-[0_0_30px_rgba(46,164,255,0.2)]" : "border-amber-500/15"}`}>
+    <section className={`nf-set-panel rounded-2xl border bg-[#0d1119] p-4 ${highlight && needsAttention ? "border-amber-400/60 nf-halo" : "border-amber-500/15"}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="nf-heading inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.18em] text-white">
+          <h2 className="nf-heading nf-set-heading inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.18em] text-white">
             <IdCard className={`h-4 w-4 ${summary.level === "VERIFIED" ? "text-emerald-300" : "text-amber-300"}`} /> Age Verification
           </h2>
           <p className="text-xs text-slate-400">Nexus Forge Gaming is 18+. Declare your date of birth to play, and verify with a government ID to unlock prize tournaments and the Verified badge.</p>
@@ -207,7 +207,7 @@ export function AgeVerificationCard({ highlight = false }: { highlight?: boolean
 
       <div className="grid gap-3 lg:grid-cols-2">
         {/* Step 1: date of birth */}
-        <div className="rounded-xl border border-white/5 bg-[#11151e] p-3">
+        <div className="rounded-xl border border-white/5 bg-[#11151e] p-3 nf-set-row">
           <div className="mb-2 flex items-center justify-between">
             <p className="inline-flex items-center gap-2 text-sm font-semibold text-white"><CalendarDays className="h-4 w-4 text-amber-300" /> Step 1 · Date of birth</p>
             <span className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${summary.level === "NONE" ? "text-rose-300" : "text-emerald-300"}`}>{summary.level === "NONE" ? "Required" : "Done"}</span>
@@ -231,7 +231,7 @@ export function AgeVerificationCard({ highlight = false }: { highlight?: boolean
         </div>
 
         {/* Step 2: ID */}
-        <div className="rounded-xl border border-white/5 bg-[#11151e] p-3">
+        <div className="rounded-xl border border-white/5 bg-[#11151e] p-3 nf-set-row">
           <div className="mb-2 flex items-center justify-between">
             <p className="inline-flex items-center gap-2 text-sm font-semibold text-white"><IdCard className="h-4 w-4 text-amber-300" /> Step 2 · Government ID</p>
             <span className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${summary.level === "VERIFIED" ? "text-emerald-300" : pending ? "text-amber-300" : "text-slate-500"}`}>
@@ -268,13 +268,13 @@ export function AgeVerificationCard({ highlight = false }: { highlight?: boolean
                 ))}
               </select>
               <div className="grid gap-2 sm:grid-cols-2">
-                <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-amber-400/30 bg-[#0d1119] px-3 py-4 text-center text-xs text-slate-300 hover:border-amber-400/60">
+                <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-amber-400/30 bg-[#0d1119] px-3 py-4 text-center text-xs text-slate-300 hover:border-amber-400/60 nf-set-lift">
                   <FileUp className="h-5 w-5 text-amber-300" />
                   <span className="font-semibold text-white">{documentFile ? documentFile.name : "ID photo"}</span>
                   <span className="text-[10px] text-slate-500">JPG, PNG, WEBP or PDF · up to 8 MB</span>
                   <input ref={documentInput} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={(event) => setDocumentFile(event.target.files?.[0] ?? null)} />
                 </label>
-                <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-white/10 bg-[#0d1119] px-3 py-4 text-center text-xs text-slate-300 hover:border-amber-400/60">
+                <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-white/10 bg-[#0d1119] px-3 py-4 text-center text-xs text-slate-300 hover:border-amber-400/60 nf-set-lift">
                   <UserCheck className="h-5 w-5 text-amber-300" />
                   <span className="font-semibold text-white">{selfieFile ? selfieFile.name : "Selfie holding the ID"}</span>
                   <span className="text-[10px] text-slate-500">Optional · speeds up review</span>

@@ -73,7 +73,7 @@ export function ActiveSessions({ sessions, onChanged }: { sessions: ActiveSessio
       </div>
       <ul className="space-y-1.5">
         {sessions.map((session) => (
-          <li key={session.id} className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-xs ${session.current ? "border-emerald-400/30 bg-emerald-500/5" : "border-white/5 bg-[#11151e]"}`}>
+          <li key={session.id} className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-xs ${session.current ? "border-emerald-400/30 bg-emerald-500/5" : "border-white/5 bg-[#11151e] nf-set-row"}`}>
             <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${session.current ? "border-emerald-400/40 text-emerald-300" : "border-white/10 text-slate-400"}`}>
               <DeviceIcon label={session.deviceLabel} />
             </span>

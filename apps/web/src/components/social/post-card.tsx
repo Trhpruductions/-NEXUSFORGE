@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Heart, MessageCircle, Trash2 } from "lucide-react";
 import type { Post } from "@/lib/api";
@@ -45,14 +45,14 @@ export function PostCard({ post, selfId, onLike, onDelete, linkAuthor = false, c
   const name = post.author.displayName || post.author.username;
   const avatar = post.author.avatar ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={post.author.avatar} alt="" className="h-10 w-10 rounded-full border border-amber-500/30 object-cover" />
+    <img src={post.author.avatar} alt="" className="nf-page-avatar h-10 w-10 rounded-full border border-amber-500/30 object-cover" />
   ) : (
-    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-500/30 bg-slate-800 text-xs font-bold text-amber-100">{initials(post.author.username)}</span>
+    <span className="nf-page-avatar flex h-10 w-10 items-center justify-center rounded-full border border-amber-500/30 bg-slate-800 text-xs font-bold text-amber-100">{initials(post.author.username)}</span>
   );
   const profileHref = `/app/profile?user=${post.author.id}`;
 
   return (
-    <article className={className}>
+    <article className={`nf-card-hover ${className}`}>
       <div className="flex items-start gap-3">
         {linkAuthor ? <Link href={profileHref} className="shrink-0">{avatar}</Link> : <span className="shrink-0">{avatar}</span>}
         <div className="min-w-0 flex-1">
@@ -74,7 +74,7 @@ export function PostCard({ post, selfId, onLike, onDelete, linkAuthor = false, c
               <ClipEmbed url={post.mediaUrl} className="mt-2 max-w-2xl" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={post.mediaUrl} alt="" className="mt-2 max-h-80 rounded-xl border border-white/10 object-cover" />
+              <img src={post.mediaUrl} alt="" className="mt-2 max-h-80 rounded-xl border border-white/10 object-cover shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]" />
             )
           ) : null}
           {post.tags.length ? <p className="mt-2 text-xs text-amber-300">{post.tags.map((tag) => `#${tag}`).join(" ")}</p> : null}
@@ -84,7 +84,8 @@ export function PostCard({ post, selfId, onLike, onDelete, linkAuthor = false, c
               onClick={() => onLike(post.id)}
               aria-pressed={post.liked}
               aria-label={post.liked ? "Unlike" : "Like"}
-              className={`inline-flex items-center gap-1 transition hover:text-rose-300 ${post.liked ? "text-rose-400" : ""}`}
+              className={`nf-page-react inline-flex items-center gap-1 hover:text-rose-300 ${post.liked ? "text-rose-400" : ""}`}
+              style={{ "--tint": "#fb7185" } as CSSProperties}
             >
               <Heart className={`h-3.5 w-3.5 ${post.liked ? "fill-current" : ""}`} /> {post._count.likes}
             </button>
@@ -93,7 +94,7 @@ export function PostCard({ post, selfId, onLike, onDelete, linkAuthor = false, c
               onClick={() => setShowComments((open) => !open)}
               aria-expanded={showComments}
               aria-label={`${commentCount} comment${commentCount === 1 ? "" : "s"}`}
-              className={`inline-flex items-center gap-1 transition hover:text-amber-200 ${showComments ? "text-amber-200" : ""}`}
+              className={`nf-page-react inline-flex items-center gap-1 hover:text-amber-200 ${showComments ? "text-amber-200" : ""}`}
             >
               <MessageCircle className="h-3.5 w-3.5" /> {commentCount}
             </button>

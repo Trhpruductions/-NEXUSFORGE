@@ -36,6 +36,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
                 "rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] transition",
                 isActive(item.href) ? "bg-amber-500/10 text-amber-100 shadow-[inset_0_0_0_1px_rgba(46,164,255,0.3)]" : "text-slate-400 hover:bg-white/5 hover:text-white",
@@ -83,7 +84,7 @@ export function SiteHeader() {
       {open ? (
         <nav id="site-mobile-nav" className="border-t border-white/5 px-4 py-2 md:hidden" aria-label="Main">
           {siteNav.map((item) => (
-            <Link key={item.href} href={item.href} className={cn("block rounded-lg px-3 py-2.5 text-sm font-semibold", isActive(item.href) ? "bg-amber-500/10 text-amber-100" : "text-slate-200 hover:bg-white/5")}>
+            <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={cn("block rounded-lg px-3 py-2.5 text-sm font-semibold", isActive(item.href) ? "bg-amber-500/10 text-amber-100" : "text-slate-200 hover:bg-white/5")}>
               {item.label}
             </Link>
           ))}

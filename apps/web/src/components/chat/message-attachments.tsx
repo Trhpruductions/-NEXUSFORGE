@@ -45,12 +45,12 @@ export function MessageAttachments({ urls }: { urls: string[] }) {
           return (
             <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block w-fit max-w-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={fileName(url)} loading="lazy" className="max-h-80 max-w-full rounded-lg border border-white/10 object-contain sm:max-w-md" />
+              <img src={url} alt={fileName(url)} loading="lazy" className="nf-chat-media max-h-80 max-w-full rounded-lg border border-white/10 object-contain sm:max-w-md" />
             </a>
           );
         }
         if (own && VIDEO_RE.test(url)) {
-          return <video key={url} src={url} controls preload="metadata" className="max-h-80 max-w-full rounded-lg border border-white/10 bg-black sm:max-w-md" />;
+          return <video key={url} src={url} controls preload="metadata" className="nf-chat-media max-h-80 max-w-full rounded-lg border border-white/10 bg-black sm:max-w-md" />;
         }
         return (
           <a
@@ -58,7 +58,7 @@ export function MessageAttachments({ urls }: { urls: string[] }) {
             href={url}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="inline-flex w-fit max-w-full items-center gap-2 rounded-lg border border-white/10 bg-[#11151e] px-3 py-2 text-xs text-slate-200 hover:border-amber-400/50"
+            className="nf-chat-card inline-flex w-fit max-w-full items-center gap-2 rounded-lg border border-white/10 bg-[#11151e] px-3 py-2 text-xs text-slate-200 hover:border-amber-400/50"
           >
             {own ? <FileText className="h-4 w-4 shrink-0 text-amber-300" /> : <Paperclip className="h-4 w-4 shrink-0 text-slate-400" />}
             <span className="truncate">{own ? fileName(url) : url}</span>

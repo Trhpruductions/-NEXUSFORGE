@@ -7,8 +7,8 @@ import { useLayoutPrefs, useLayoutStore } from "@/store/layout-store";
 
 const label = "mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500";
 const group = "space-y-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4";
-const selectClass = "h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none focus:border-amber-400/60";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-amber-400/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400";
+const selectClass = "h-10 w-full rounded-lg border border-white/10 px-3 text-sm text-slate-100 outline-none nf-input nf-set-input";
+const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:border-amber-400/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 nf-btn-ghost";
 
 type DesktopBridge = { runtime?: string; features?: readonly string[]; resetWindowLayout?: () => Promise<boolean> };
 
@@ -25,7 +25,7 @@ function Toggle({ checked, onChange, text, hint }: { checked: boolean; onChange:
         aria-checked={checked}
         aria-label={text}
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-11 shrink-0 rounded-full border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 ${checked ? "border-amber-400/60 bg-amber-500/40" : "border-white/15 bg-white/10"}`}
+        className={`nf-set-switch relative h-6 w-11 shrink-0 rounded-full border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 ${checked ? "border-amber-400/60 bg-amber-500/40" : "border-white/15 bg-white/10"}`}
       >
         <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${checked ? "left-6" : "left-1"}`} />
       </button>

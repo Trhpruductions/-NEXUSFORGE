@@ -68,9 +68,14 @@ import { ForumView } from "@/components/chat/forum-view";
 import { createThread, listForgeEmojis, listForgeStickers, listThreads } from "@/lib/api";
 import { CustomEmoji } from "@/components/chat/rich-text";
 import { plainText } from "@/lib/plain-text";
+import { messageSpeech } from "@/lib/a11y/announcer";
+import { LiveLog, useAnnouncer } from "@/lib/a11y/use-announcer";
+import { useMenuFocus } from "@/lib/a11y/use-menu-focus";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
+import { StatusDot, presenceLabel } from "@/components/ui/status-dot";
 
 
-const iconBtn = "inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/5 hover:text-amber-200";
+const iconBtn = "nf-icon-btn inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400";
 
 // Shared empty lists, so a missing forge or thread doesn't hand the memoised lists a new [] on every render.
 const NO_MESSAGES: Message[] = [];
@@ -246,6 +251,10 @@ function ChatInner() {
     enabled: Boolean(accessToken && channelId && mode === "channel"),
   });
 
+  // Screen readers hear other people's new messages in the open channel or conversation (throttled, see
+  // lib/a11y/announcer.ts). Switching channel drops anything still queued.
+  const { entries: liveEntries, announce } = useAnnouncer(mode === "dm" ? `dm:${requestedDm}` : `channel:${channelId}`);
+
   // Realtime for the open channel.
   useEffect(() => {
     if (!accessToken || !channelId || mode !== "channel") return;
@@ -273,6 +282,10 @@ function ChatInner() {
         if (current.messages.some((msg) => msg.id === payload.message.id)) return current;
         return { ...current, messages: [...current.messages, payload.message] };
       });
+      if (payload.message.authorId !== user?.id) {
+        const message = payload.message;
+        announce(messageSpeech(message.botName ?? message.author?.username ?? "Someone", plainText(message.content), { attachments: message.attachments?.length, sticker: Boolean(message.sticker), poll: Boolean(message.poll) }));
+      }
       if (accessToken && csrfToken && payload.message.authorId !== user?.id) void markChannelRead(accessToken, csrfToken, channelId).catch(() => undefined);
     };
     const onUpdated = (payload: { message: Message }) => patch((current) => ({ ...current, messages: current.messages.map((msg) => (msg.id === payload.message.id ? payload.message : msg)) }));
@@ -316,7 +329,7 @@ function ChatInner() {
       socket.off("typing:start", onTypingStart);
       socket.off("typing:stop", onTypingStop);
     };
-  }, [accessToken, csrfToken, channelId, mode, queryClient, queryScope, user?.id, forge?.members]);
+  }, [accessToken, csrfToken, channelId, mode, queryClient, queryScope, user?.id, forge?.members, announce]);
 
   const slashCommands = useMemo(
     () => (forge?.botInstallations ?? []).filter((install) => install.enabled).flatMap((install) => install.commands.filter((command) => command.enabled).map((command) => ({ ...command, botName: install.bot.name }))),
@@ -343,6 +356,22 @@ function ChatInner() {
     const query = trimmed.slice(1).toLowerCase();
     return slashCommands.filter((command) => !query || command.name.toLowerCase().startsWith(query)).slice(0, 6);
   }, [draft, slashCommands]);
+
+  // The @mention and /command suggestions work as a combobox (same pattern as layout/quick-switcher.tsx): Up and Down
+  // move the highlight, Enter or Tab picks it, Escape hides the list until the text changes.
+  const [suggestIndex, setSuggestIndex] = useState(0);
+  const [suggestDismissedAt, setSuggestDismissedAt] = useState<string | null>(null);
+  const suggestKind = mentionSuggestions.length ? "mention" : slashSuggestions.length ? "slash" : null;
+  const suggestCount = suggestKind === "mention" ? mentionSuggestions.length : suggestKind === "slash" ? slashSuggestions.length : 0;
+  const suggestOpen = suggestCount > 0 && suggestDismissedAt !== draft;
+  const activeSuggestion = Math.min(suggestIndex, Math.max(0, suggestCount - 1));
+  useEffect(() => {
+    setSuggestIndex(0);
+  }, [draft]);
+  const pickSuggestion = (index: number) => {
+    if (suggestKind === "mention" && mentionSuggestions[index]) applyMention(mentionSuggestions[index].user.username);
+    else if (suggestKind === "slash" && slashSuggestions[index]) setDraft(`/${slashSuggestions[index].name} `);
+  };
 
   const uploadFiles = async (files: File[]) => {
     const urls: string[] = [];
@@ -617,7 +646,10 @@ function ChatInner() {
         const messages = current?.messages ?? [];
         return messages.some((msg) => msg.id === payload.message.id) ? current : { messages: [...messages, payload.message] };
       });
-      if (payload.message.authorId !== user?.id) markRead();
+      if (payload.message.authorId !== user?.id) {
+        markRead();
+        announce(messageSpeech(payload.message.author.username, plainText(payload.message.content), { attachments: payload.message.attachments?.length }));
+      }
     };
     const onDmUpdated = (payload: { threadId: string; message: DmMessage }) => {
       if (payload.threadId !== dmThreadId) return;
@@ -641,7 +673,7 @@ function ChatInner() {
       socket.off("dm:message:updated", onDmUpdated);
       socket.off("dm:message:deleted", onDmDeleted);
     };
-  }, [accessToken, csrfToken, dmThreadId, mode, queryClient, queryScope, user?.id]);
+  }, [accessToken, csrfToken, dmThreadId, mode, queryClient, queryScope, user?.id, announce]);
   const dmSend = useMutation({
     mutationFn: async () => {
       const attachments = dmFiles.length ? await uploadFiles(dmFiles) : undefined;
@@ -675,6 +707,11 @@ function ChatInner() {
     staleTime: 60_000,
   });
   const [stickerPickerOpen, setStickerPickerOpen] = useState(false);
+  // Keyboard for the composer's pickers: focus moves in when one opens, Escape closes it and returns to its button.
+  const { menuRef: emojiMenuRef, triggerRef: emojiMenuTriggerRef, onKeyDown: emojiMenuKeyDown } = useMenuFocus({ open: emojiPickerOpen, onClose: () => setEmojiPickerOpen(false) });
+  const { menuRef: stickerMenuRef, triggerRef: stickerMenuTriggerRef, onKeyDown: stickerMenuKeyDown } = useMenuFocus({ open: stickerPickerOpen, onClose: () => setStickerPickerOpen(false) });
+  const { menuRef: dmEmojiMenuRef, triggerRef: dmEmojiMenuTriggerRef, onKeyDown: dmEmojiMenuKeyDown } = useMenuFocus({ open: dmEmojiOpen, onClose: () => setDmEmojiOpen(false) });
+  const { menuRef: pinsMenuRef, triggerRef: pinsMenuTriggerRef, onKeyDown: pinsMenuKeyDown } = useMenuFocus({ open: pinsOpen, onClose: () => setPinsOpen(false) });
   const sendSticker = async (sticker: { id: string; name: string; imageUrl: string }) => {
     if (!channelId) return;
     setStickerPickerOpen(false);
@@ -704,10 +741,15 @@ function ChatInner() {
   // Threads: the one open beside the channel, and the channel's thread list.
   const [openThreadId, setOpenThreadId] = useState<string | null>(null);
   const [threadsOpen, setThreadsOpen] = useState(false);
+  const { menuRef: threadsMenuRef, triggerRef: threadsMenuTriggerRef, onKeyDown: threadsMenuKeyDown } = useMenuFocus({ open: threadsOpen, onClose: () => setThreadsOpen(false), arrows: true });
   useEffect(() => {
     setOpenThreadId(null);
     setThreadsOpen(false);
   }, [channelId]);
+  // Below the lg breakpoint the thread covers the whole screen, so it is a modal dialog there; beside the channel on
+  // wide screens it is just a panel.
+  const viewportIsNarrow = viewportWidth > 0 && viewportWidth < 1024;
+  const threadDialog = useDialogFocus({ open: Boolean(openThreadId) && viewportIsNarrow, onClose: () => setOpenThreadId(null), label: "Thread" });
   const threadsQuery = useQuery({
     queryKey: ["threads", channelId, queryScope],
     queryFn: () => listThreads(accessToken!, channelId!),
@@ -786,17 +828,18 @@ function ChatInner() {
   const membersMax = maxDragWidth("right", viewportWidth || 1920, layout.left);
 
   const header = (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-white/[0.06] bg-gradient-to-r from-sky-500/[0.07] via-transparent to-violet-500/[0.07] px-4">
+    <header className="nf-chat-head flex h-12 shrink-0 items-center gap-3 border-b border-white/[0.06] px-4">
       {mode === "voice" ? (
         <>
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-300"><Volume2 className="h-4 w-4" /></span>
-          <span className="text-sm font-semibold text-white">{voiceChannel?.name ?? "Voice"}</span>
+          <span className="nf-tile flex h-7 w-7 items-center justify-center rounded-lg [--tile:var(--color-emerald-300)]"><Volume2 className="h-4 w-4" /></span>
+          {/* The open channel or conversation names the page section (h2 under the page's sr-only "Chat" h1). */}
+          <h2 className="text-sm font-semibold text-white">{voiceChannel?.name ?? "Voice"}</h2>
           <span className="text-xs text-slate-500">{voiceChannel?.type === "STAGE" ? "Stage" : "Voice channel"}</span>
         </>
       ) : mode === "dm" ? (
         <>
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-pink-500/15 text-pink-300"><AtSign className="h-4 w-4" /></span>
-          <span className="text-sm font-semibold text-white">{dmThread ? dmLabel(dmThread) : "Direct messages"}</span>
+          <span className="nf-tile flex h-7 w-7 items-center justify-center rounded-lg [--tile:var(--color-pink-300)]"><AtSign className="h-4 w-4" /></span>
+          <h2 className="text-sm font-semibold text-white">{dmThread ? dmLabel(dmThread) : "Direct messages"}</h2>
           {dmThread?.isGroup && accessToken && csrfToken ? (
             <button
               type="button"
@@ -819,30 +862,33 @@ function ChatInner() {
       ) : (
         <>
           {channel?.type === "ANNOUNCEMENT" ? (
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500/15 text-orange-300"><Megaphone className="h-4 w-4" /></span>
+            <span className="nf-tile flex h-7 w-7 items-center justify-center rounded-lg [--tile:var(--color-orange-300)]"><Megaphone className="h-4 w-4" /></span>
           ) : (
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 text-sky-300"><Hash className="h-4 w-4" /></span>
+            <span className="nf-tile flex h-7 w-7 items-center justify-center rounded-lg"><Hash className="h-4 w-4" /></span>
           )}
-          <span className="text-sm font-semibold text-white">{channel?.name ?? (forgeQuery.isLoading ? "Loading..." : "No channel")}</span>
+          <h2 className="text-sm font-semibold text-white">
+            {channel ? <span className="sr-only">{channel.type === "ANNOUNCEMENT" ? "Announcement channel " : channel.type === "FORUM" ? "Forum channel " : "Channel "}</span> : null}
+            {channel?.name ?? (forgeQuery.isLoading ? "Loading..." : "No channel")}
+          </h2>
           {channel?.topic ? <span className="hidden truncate text-xs text-slate-500 md:inline">{channel.topic}</span> : null}
         </>
       )}
       <div className="ml-auto flex items-center gap-1">
         {mode === "channel" && channel ? (
-          <div className="relative">
-            <button type="button" onClick={() => setThreadsOpen((value) => !value)} title="Threads" aria-expanded={threadsOpen} className={cn("rounded-lg p-1.5 transition hover:bg-white/5", threadsOpen ? "text-violet-200" : "text-slate-400 hover:text-white")}>
+          <div className="relative" onKeyDown={threadsMenuKeyDown}>
+            <button ref={threadsMenuTriggerRef} type="button" onClick={() => setThreadsOpen((value) => !value)} title="Threads" aria-label={`Threads in #${channel.name}`} aria-haspopup="dialog" aria-expanded={threadsOpen} className={cn("nf-icon-btn rounded-lg p-1.5", threadsOpen ? "text-violet-200" : "text-slate-400 hover:text-white")}>
               <MessagesSquare className="h-4 w-4" />
             </button>
             {threadsOpen ? (
-              <div className="absolute right-0 top-[calc(100%+6px)] z-40 w-72 rounded-xl border border-white/10 bg-[#0d1119] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
-                <p className="px-2 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-300/80">Threads in #{channel.name}</p>
+              <div ref={threadsMenuRef} role="dialog" aria-modal="true" aria-labelledby="threads-popup-title" tabIndex={-1} className="nf-chat-popover nf-chat-pop absolute right-0 top-[calc(100%+6px)] z-40 w-72 rounded-xl border p-1.5 outline-none">
+                <p id="threads-popup-title" className="px-2 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-300/80">Threads in #{channel.name}</p>
                 {threadsQuery.isLoading ? (
                   <p className="px-2 py-2 text-xs text-slate-400">Loading...</p>
                 ) : threadsQuery.data?.threads.length ? (
                   <ul className="max-h-72 overflow-y-auto">
                     {threadsQuery.data.threads.map((entry) => (
                       <li key={entry.id}>
-                        <button type="button" onClick={() => { setOpenThreadId(entry.id); setThreadsOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-slate-200 hover:bg-white/5">
+                        <button type="button" onClick={() => { setOpenThreadId(entry.id); setThreadsOpen(false); }} className="nf-chat-thread-row flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-slate-200 hover:bg-white/5">
                           <MessagesSquare className={cn("h-3.5 w-3.5 shrink-0", entry.archived ? "text-slate-600" : "text-violet-300")} />
                           <span className="min-w-0 flex-1 truncate">{entry.title}</span>
                           <span className="shrink-0 text-[10px] text-slate-500">{entry.archived ? "archived" : `${entry.messageCount}`}</span>
@@ -862,15 +908,19 @@ function ChatInner() {
             {searchOpen ? (
               <div className="relative w-full">
                 <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
-                <input autoFocus aria-label="Search messages" value={search} onChange={(event) => setSearch(event.target.value)} onBlur={() => !search && setSearchOpen(false)} placeholder="Search messages" className="h-8 w-full rounded-lg border border-white/10 bg-[#11151e] pl-7 pr-7 text-xs text-slate-100 outline-none focus:border-amber-400/60" />
-                <button type="button" onClick={() => { setSearch(""); setSearchOpen(false); }} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white" title="Close search"><X className="h-3.5 w-3.5" /></button>
+                <input autoFocus aria-label="Search messages" value={search} onChange={(event) => setSearch(event.target.value)} onBlur={() => !search && setSearchOpen(false)} placeholder="Search messages" className="nf-input nf-chat-field h-8 w-full rounded-lg pl-7 pr-7 text-xs text-slate-100 outline-none" />
+                <button type="button" onClick={() => { setSearch(""); setSearchOpen(false); }} className="absolute right-1 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-slate-500 hover:text-white" title="Close search" aria-label="Close search"><X className="h-3.5 w-3.5" /></button>
               </div>
             ) : (
-              <button type="button" onClick={() => setSearchOpen(true)} className={iconBtn} title="Search"><Search className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setSearchOpen(true)} className={iconBtn} title="Search" aria-label="Search messages"><Search className="h-4 w-4" /></button>
             )}
           </div>
         ) : null}
-        {mode === "channel" ? <button type="button" onClick={() => setPinsOpen((open) => !open)} className={cn(iconBtn, pinsOpen && "text-amber-200")} title="Pinned messages"><Pin className="h-4 w-4" /></button> : null}
+        {mode === "channel" ? (
+          <button ref={pinsMenuTriggerRef} type="button" onClick={() => setPinsOpen((open) => !open)} onKeyDown={pinsMenuKeyDown} className={cn(iconBtn, pinsOpen && "text-amber-200")} title="Pinned messages" aria-label="Pinned messages" aria-haspopup="dialog" aria-expanded={pinsOpen}>
+            <Pin className="h-4 w-4" />
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={() => {
@@ -880,11 +930,13 @@ function ChatInner() {
           }}
           className={cn(iconBtn, (layout.right > 0 || membersOverlay || membersPopout) && "text-amber-200")}
           title={membersPopout ? "Members (open in its own window)" : layout.right ? "Hide members" : "Show members"}
+          // A toggle: the name stays the same and aria-pressed says whether the list is showing.
+          aria-label={membersPopout ? "Members (open in its own window)" : "Member list"}
           aria-pressed={Boolean(layout.right || membersOverlay)}
         >
           <Users className="h-4 w-4" />
         </button>
-        {selectedForgeId ? <button type="button" onClick={() => setSettingsOpen(true)} className={iconBtn} title="Forge settings"><Settings2 className="h-4 w-4" /></button> : null}
+        {selectedForgeId ? <button type="button" onClick={() => setSettingsOpen(true)} className={iconBtn} title="Forge settings" aria-label="Server settings"><Settings2 className="h-4 w-4" /></button> : null}
       </div>
     </header>
   );
@@ -896,6 +948,7 @@ function ChatInner() {
     // screens (phones, where the header and banner wrap) the panel grew past the bottom and hid the composer.
     <div className="relative flex h-full min-h-0 flex-1 [contain:size]">
       <h1 className="sr-only">Chat</h1>
+      <LiveLog entries={liveEntries} label="New messages" />
       {selectedForgeId ? (
         <ForgeSettingsPanel forgeId={selectedForgeId} open={settingsOpen} initialTab={isManageTab(requestedManage) ? requestedManage : undefined} onClose={() => setSettingsOpen(false)} onForgeGone={() => router.push("/app")} />
       ) : null}
@@ -906,9 +959,10 @@ function ChatInner() {
         {header}
 
         {status ? (
-          <div className="flex items-center justify-between border-b border-rose-400/30 bg-rose-500/10 px-4 py-1.5 text-xs text-rose-100">
+          // Every status here is a failure (not sent, timed out, slowmode...), so it is read out straight away.
+          <div role="alert" className="flex items-center justify-between border-b border-rose-400/30 bg-rose-500/10 px-4 py-1.5 text-xs text-rose-100">
             {status}
-            <button type="button" onClick={() => setStatus(null)} title="Dismiss"><X className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => setStatus(null)} title="Dismiss" aria-label="Dismiss message" className="-my-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded"><X className="h-3.5 w-3.5" /></button>
           </div>
         ) : null}
 
@@ -916,47 +970,47 @@ function ChatInner() {
           <div className={`flex min-h-0 flex-1 flex-col gap-4 ${voiceSession && voiceSession.channelId === voiceChannel?.id ? "p-2 sm:p-3" : "items-center justify-center p-6"}`}>
             {voiceSession && voiceSession.channelId === voiceChannel?.id && voicePopout?.channelId === voiceSession.channelId ? (
               // The room is open in its own window: the same call, so nothing is shown twice here.
-              <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-amber-500/20 bg-[#0d1119] p-6 text-center text-slate-100">
+              <div className="nf-voice-room flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3 rounded-2xl border p-6 text-center text-slate-100">
                 <ExternalLink className="h-7 w-7 text-amber-300" aria-hidden="true" />
                 <p className="text-sm text-slate-300">
                   <span className="font-semibold text-white">{voiceSession.channelName}</span> is open in its own window. You are still in the call.
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
-                  <button type="button" onClick={() => focusPopout("voice")} className="rounded-lg border border-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 hover:border-amber-400/60">Show that window</button>
-                  <button type="button" onClick={() => closePopout("voice")} className="rounded-lg bg-amber-400 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-950 hover:bg-amber-300">Bring it back here</button>
+                  <button type="button" onClick={() => focusPopout("voice")} className="nf-btn-ghost rounded-lg border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200">Show that window</button>
+                  <button type="button" onClick={() => closePopout("voice")} className="nf-btn-primary rounded-lg px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em]">Bring it back here</button>
                 </div>
               </div>
             ) : voiceSession && voiceSession.channelId === voiceChannel?.id ? (
               // In the call: the room fills the whole content area.
-              <div className="flex min-h-0 w-full flex-1 flex-col rounded-2xl border border-amber-500/20 bg-[#0d1119] p-3 text-slate-100 sm:p-4">
+              <div className="nf-voice-room flex min-h-0 w-full flex-1 flex-col rounded-2xl border p-3 text-slate-100 sm:p-4">
                 <VoiceRoomPanel members={forge?.members ?? []} />
               </div>
             ) : voiceSession ? (
-              <div className="w-full max-w-2xl rounded-2xl border border-amber-500/20 bg-[#0d1119] p-6 text-center text-slate-100">
+              <div className="nf-voice-room w-full max-w-2xl rounded-2xl border p-6 text-center text-slate-100">
                 <p className="text-sm text-slate-300">You are in <span className="font-semibold text-white">{voiceSession.channelName}</span>.</p>
                 <div className="mt-3 flex justify-center gap-2">
                   {voiceChannel ? (
-                    <button type="button" onClick={() => void joinVoice(voiceChannel)} className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 hover:bg-amber-300">
+                    <button type="button" onClick={() => void joinVoice(voiceChannel)} className="nf-btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em]">
                       <Mic className="h-3.5 w-3.5" /> Switch to {voiceChannel.name}
                     </button>
                   ) : null}
-                  <button type="button" onClick={() => useVoiceStore.getState().leave()} className="rounded-lg border border-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 hover:border-rose-400/50">Leave</button>
+                  <button type="button" onClick={() => useVoiceStore.getState().leave()} className="nf-btn-ghost rounded-lg border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200">Leave</button>
                 </div>
               </div>
             ) : (
               <div className="text-center">
-                <span className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-300"><Radio className="h-7 w-7" /></span>
-                <h2 className="nf-heading text-lg font-bold text-white">{voiceChannel?.name ?? "No voice channel"}</h2>
+                <span className="nf-voice-orb mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-200"><Radio className="h-7 w-7" /></span>
+                <h2 className="nf-heading nf-chat-title nf-title-gradient text-lg font-bold text-white">{voiceChannel?.name ?? "No voice channel"}</h2>
                 <p className="mt-1 text-sm text-slate-400">{voiceChannel ? "Join to talk with your squad." : "This forge has no voice channels yet."}</p>
                 {voiceChannel ? (
-                  <button type="button" onClick={() => void joinVoice(voiceChannel)} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-amber-400 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 hover:bg-amber-300">
+                  <button type="button" onClick={() => void joinVoice(voiceChannel)} className="nf-btn-primary mt-4 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em]">
                     <Mic className="h-4 w-4" /> Join voice
                   </button>
                 ) : null}
                 {voiceChannels.length > 1 ? (
                   <div className="mt-4 flex flex-wrap justify-center gap-1.5">
                     {voiceChannels.map((entry) => (
-                      <Link key={entry.id} href={`/app/chat?forge=${selectedForgeId}&voice=${entry.id}`} className={cn("rounded-full border px-3 py-1 text-xs", entry.id === voiceChannel?.id ? "border-amber-400 text-amber-100" : "border-white/10 text-slate-300")}>{entry.name}</Link>
+                      <Link key={entry.id} href={`/app/chat?forge=${selectedForgeId}&voice=${entry.id}`} data-active={entry.id === voiceChannel?.id} className={cn("nf-voice-pill rounded-full border px-3 py-1 text-xs", entry.id === voiceChannel?.id ? "border-amber-400 text-amber-100" : "border-white/10 text-slate-300")}>{entry.name}</Link>
                     ))}
                   </div>
                 ) : null}
@@ -965,15 +1019,15 @@ function ChatInner() {
           </div>
         ) : mode === "dm" ? (
           <div className="flex min-h-0 flex-1">
-            <aside className="hidden w-56 shrink-0 border-r border-white/5 p-2 md:block">
+            <aside aria-label="Direct messages" className="nf-chat-side hidden w-56 shrink-0 border-r border-white/5 p-2 md:block">
               <div className="flex items-center justify-between px-2 py-1">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Direct messages</p>
-                <button type="button" onClick={() => setGroupOpen((open) => !open)} className={cn("text-slate-600 transition hover:text-amber-300", groupOpen && "text-amber-300")} title="New group"><Plus className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => setGroupOpen((open) => !open)} className={cn("-my-1 inline-flex h-6 w-6 items-center justify-center rounded transition hover:text-amber-300", groupOpen ? "text-amber-300" : "text-slate-400")} title="New group" aria-label="New group conversation" aria-expanded={groupOpen}><Plus className="h-3.5 w-3.5" /></button>
               </div>
               {groupOpen ? (
-                <div className="mb-2 rounded-xl border border-amber-500/25 bg-[#0d1119] p-2">
+                <div className="nf-chat-popover nf-chat-pop mb-2 rounded-xl border p-2">
                   <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-200">New group</p>
-                  <input aria-label="Group name" value={groupName} onChange={(event) => setGroupName(event.target.value)} maxLength={80} placeholder="Group name" className="mb-2 h-8 w-full rounded-lg border border-white/10 bg-[#11151e] px-2 text-xs text-slate-100 outline-none focus:border-amber-400/60" />
+                  <input aria-label="Group name" value={groupName} onChange={(event) => setGroupName(event.target.value)} maxLength={80} placeholder="Group name" className="nf-input nf-chat-field mb-2 h-8 w-full rounded-lg px-2 text-xs text-slate-100 outline-none" />
                   <div className="max-h-40 space-y-0.5 overflow-y-auto">
                     {friendsQuery.isLoading ? <p className="px-1 text-[11px] text-slate-500">Loading friends...</p> : null}
                     {friendOptions.map((friend) => {
@@ -992,7 +1046,7 @@ function ChatInner() {
                     })}
                     {friendsQuery.data && friendOptions.length < 2 ? <p className="px-1 text-[11px] text-slate-500">You need at least two friends to start a group.</p> : null}
                   </div>
-                  <button type="button" disabled={groupName.trim().length < 2 || groupMembers.size < 2 || groupMutation.isPending} onClick={() => groupMutation.mutate()} className="mt-2 inline-flex w-full items-center justify-center gap-1 rounded-lg bg-amber-400 px-2 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-950 hover:bg-amber-300 disabled:opacity-50">
+                  <button type="button" disabled={groupName.trim().length < 2 || groupMembers.size < 2 || groupMutation.isPending} onClick={() => groupMutation.mutate()} className="nf-btn-primary mt-2 inline-flex w-full items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] disabled:opacity-50">
                     {groupMutation.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : null} Create group ({groupMembers.size})
                   </button>
                 </div>
@@ -1000,14 +1054,15 @@ function ChatInner() {
               <ul className="space-y-0.5">
                 {(dmThreadsQuery.data?.threads ?? []).map((thread) => (
                   <li key={thread.id}>
-                    <Link href={`/app/chat?dm=${thread.id}`} className={cn("flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm", thread.id === dmThreadId ? "bg-amber-500/10 text-amber-100" : "text-slate-300 hover:bg-white/5")}>
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-800 text-[10px] font-bold">{initials(dmLabel(thread))}</span>
+                    <Link href={`/app/chat?dm=${thread.id}`} aria-current={thread.id === dmThreadId ? "page" : undefined} className={cn("nf-chat-thread-row flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm", thread.id === dmThreadId ? "bg-amber-500/10 text-amber-100" : "text-slate-300 hover:bg-white/5")}>
+                      <span aria-hidden="true" className="nf-chat-avatar flex h-7 w-7 items-center justify-center rounded-full bg-slate-800 text-[10px] font-bold">{initials(dmLabel(thread))}</span>
                       <span className={cn("min-w-0 flex-1 truncate", thread.unreadCount ? "font-semibold text-white" : "")}>{dmLabel(thread)}</span>
-                      {thread.unreadCount && thread.id !== dmThreadId ? <span className="rounded-full bg-rose-500 px-1.5 text-[10px] font-bold text-white">{thread.unreadCount}</span> : null}
+                      {/* rose-700: white on rose-500 was 3.7:1. */}
+                      {thread.unreadCount && thread.id !== dmThreadId ? <span className="nf-chat-unread rounded-full bg-rose-700 px-1.5 text-[10px] font-bold text-white">{thread.unreadCount}<span className="sr-only"> unread</span></span> : null}
                     </Link>
                   </li>
                 ))}
-                {!dmThreadsQuery.data?.threads.length && !dmThreadsQuery.isLoading ? <li className="px-2 text-xs text-slate-600">No conversations yet.</li> : null}
+                {!dmThreadsQuery.data?.threads.length && !dmThreadsQuery.isLoading ? <li className="px-2 text-xs text-slate-400">No conversations yet.</li> : null}
               </ul>
             </aside>
             <div className="flex min-w-0 flex-1 flex-col">
@@ -1027,28 +1082,28 @@ function ChatInner() {
                   {dmFiles.length ? (
                     <div className="mb-2 flex flex-wrap gap-1.5">
                       {dmFiles.map((file, index) => (
-                        <span key={`${file.name}-${index}`} className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#11151e] px-2 py-1 text-[11px] text-slate-300">
+                        <span key={`${file.name}-${index}`} className="nf-chip inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-slate-300">
                           <Paperclip className="h-3 w-3" /> {file.name}
-                          <button type="button" onClick={() => setDmFiles((current) => current.filter((_, i) => i !== index))} className="text-slate-500 hover:text-rose-300" aria-label={`Remove ${file.name}`}><X className="h-3 w-3" /></button>
+                          <button type="button" onClick={() => setDmFiles((current) => current.filter((_, i) => i !== index))} className="-my-1 inline-flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:text-rose-300" aria-label={`Remove ${file.name}`}><X className="h-3 w-3" /></button>
                         </span>
                       ))}
                     </div>
                   ) : null}
-                  <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#11151e] px-3 py-2">
+                  <div className="nf-chat-composer flex items-center gap-2 rounded-xl border bg-[#11151e] px-3 py-2">
                     <input ref={dmFileInput} type="file" multiple className="hidden" onChange={(event) => { setDmFiles((current) => [...current, ...Array.from(event.target.files ?? [])].slice(0, 8)); event.target.value = ""; }} />
-                    <button type="button" onClick={() => dmFileInput.current?.click()} className="text-slate-500 hover:text-amber-200" title="Attach files" aria-label="Attach files"><Paperclip className="h-4 w-4" /></button>
-                    <div className="relative">
-                      <button type="button" onClick={() => setDmEmojiOpen((value) => !value)} className="text-slate-500 hover:text-amber-200" title="Emoji" aria-label="Emoji" aria-expanded={dmEmojiOpen}><Smile className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => dmFileInput.current?.click()} className="nf-chat-tool text-slate-500 hover:text-amber-200" title="Attach files" aria-label="Attach files"><Paperclip className="h-4 w-4" /></button>
+                    <div className="relative" onKeyDown={dmEmojiMenuKeyDown}>
+                      <button ref={dmEmojiMenuTriggerRef} type="button" onClick={() => setDmEmojiOpen((value) => !value)} className="nf-chat-tool text-slate-500 hover:text-amber-200" title="Emoji" aria-label="Emoji" aria-haspopup="dialog" aria-expanded={dmEmojiOpen}><Smile className="h-4 w-4" /></button>
                       {dmEmojiOpen ? (
-                        <div className="absolute bottom-[calc(100%+10px)] left-0 z-30 grid w-64 grid-cols-8 gap-0.5 rounded-xl border border-white/10 bg-[#0d1119] p-2 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+                        <div ref={dmEmojiMenuRef} role="dialog" aria-modal="true" aria-label="Emoji" tabIndex={-1} className="nf-chat-popover nf-chat-pop absolute bottom-[calc(100%+10px)] left-0 z-30 grid w-64 grid-cols-8 gap-0.5 rounded-xl border p-2 outline-none">
                           {["😀", "😂", "😅", "😍", "😎", "🤔", "😭", "😡", "👍", "👎", "🙏", "👏", "🔥", "💯", "🎉", "❤️", "🎮", "🕹️", "🏆", "⚔️", "🛡️", "💀", "👀", "✅"].map((emoji) => (
-                            <button key={emoji} type="button" className="h-7 w-7 rounded text-lg hover:bg-white/10" onClick={() => { setDmDraft((current) => `${current}${emoji}`); setDmEmojiOpen(false); }}>{emoji}</button>
+                            <button key={emoji} type="button" className="nf-chat-emoji h-7 w-7 rounded text-lg hover:bg-white/10" onClick={() => { setDmDraft((current) => `${current}${emoji}`); setDmEmojiOpen(false); }}>{emoji}</button>
                           ))}
                         </div>
                       ) : null}
                     </div>
-                    <input value={dmDraft} onChange={(event) => setDmDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); if (dmDraft.trim() || dmFiles.length) dmSend.mutate(); } }} placeholder={`Message ${dmThread ? dmLabel(dmThread) : ""}`} aria-label="Message" className="h-8 flex-1 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500" />
-                    <button type="button" onClick={() => dmSend.mutate()} disabled={(!dmDraft.trim() && !dmFiles.length) || dmSend.isPending} className="rounded-lg bg-gradient-to-br from-amber-300 via-orange-400 to-pink-500 p-2 text-slate-950 disabled:opacity-40" title="Send" aria-label="Send">{dmSend.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}</button>
+                    <input value={dmDraft} onChange={(event) => setDmDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); if (dmDraft.trim() || dmFiles.length) dmSend.mutate(); } }} placeholder={`Message ${dmThread ? dmLabel(dmThread) : ""}`} aria-label="Message" className="nf-composer-input h-8 flex-1 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500" />
+                    <button type="button" onClick={() => dmSend.mutate()} disabled={(!dmDraft.trim() && !dmFiles.length) || dmSend.isPending} className="nf-btn-primary rounded-lg p-2 disabled:opacity-40" title="Send" aria-label="Send message">{dmSend.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}</button>
                   </div>
                 </div>
               ) : null}
@@ -1064,9 +1119,9 @@ function ChatInner() {
               ) : channel ? (
                 <>
                   {!messagesQuery.data?.nextCursor && !search ? (
-                    <div className="mb-4 border-b border-white/5 pb-4">
-                      <span className="mb-2 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/40 bg-amber-500/10 text-amber-300"><Hash className="h-7 w-7" /></span>
-                      <h2 className="nf-heading text-lg font-bold text-white">Welcome to #{channel.name}</h2>
+                    <div className="nf-chat-hero mb-4 border-b border-white/5 pb-4">
+                      <span className="nf-tile nf-chat-hero-icon mb-2 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/40"><Hash className="h-7 w-7" /></span>
+                      <h2 className="nf-heading nf-chat-title nf-title-gradient text-lg font-bold text-white">Welcome to #{channel.name}</h2>
                       <p className="text-sm text-slate-400">{channel.topic || `This is the start of #${channel.name}.`}</p>
                     </div>
                   ) : null}
@@ -1092,16 +1147,16 @@ function ChatInner() {
                     lastReadAt={unreadSince?.channelId === channelId ? unreadSince.at : null}
                   />
                   {pinsOpen ? (
-                    <div className="absolute right-3 top-14 z-30 w-[min(420px,calc(100%-24px))] overflow-hidden rounded-2xl border border-amber-500/25 bg-[#0d1119] shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+                    <div ref={pinsMenuRef} role="dialog" aria-modal="true" aria-labelledby="pins-popup-title" tabIndex={-1} onKeyDown={pinsMenuKeyDown} className="nf-chat-popover nf-chat-pop absolute right-3 top-14 z-30 w-[min(420px,calc(100%-24px))] overflow-hidden rounded-2xl border outline-none">
                       <div className="flex items-center justify-between border-b border-white/5 px-3 py-2">
-                        <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-200"><Pin className="h-3.5 w-3.5" /> Pinned messages</p>
-                        <button type="button" onClick={() => setPinsOpen(false)} className="text-slate-500 hover:text-white" title="Close"><X className="h-3.5 w-3.5" /></button>
+                        <p id="pins-popup-title" className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-200"><Pin className="h-3.5 w-3.5" aria-hidden="true" /> Pinned messages</p>
+                        <button type="button" onClick={() => setPinsOpen(false)} className="-my-1 inline-flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:text-white" title="Close" aria-label="Close pinned messages"><X className="h-3.5 w-3.5" /></button>
                       </div>
                       <div className="max-h-80 space-y-1 overflow-y-auto p-2">
                         {pinsQuery.isLoading ? <p className="p-2 text-xs text-slate-400">Loading...</p> : null}
                         {pinsQuery.data?.messages.length ? (
                           pinsQuery.data.messages.map((pinned) => (
-                            <div key={pinned.id} className="rounded-lg border border-white/5 bg-[#11151e] px-3 py-2">
+                            <div key={pinned.id} className="nf-raised rounded-lg px-3 py-2">
                               <p className="text-[11px] text-slate-400"><span className="font-semibold text-slate-200">{pinned.botName ?? pinned.author?.username ?? "Unknown"}</span> · {new Date(pinned.createdAt).toLocaleDateString()}</p>
                               <p className="mt-0.5 line-clamp-3 whitespace-pre-wrap text-sm text-slate-100">{plainText(pinned.content)}</p>
                               {canModerate ? <button type="button" onClick={() => pinMutation.mutate({ messageId: pinned.id, pinned: false })} className="mt-1 text-[10px] uppercase tracking-[0.14em] text-slate-500 hover:text-rose-300">Unpin</button> : null}
@@ -1116,7 +1171,7 @@ function ChatInner() {
                 </>
               ) : (
                 <div className="flex h-full flex-col items-center justify-center text-center">
-                  <MessageSquare className="mb-3 h-10 w-10 text-slate-600" />
+                  <MessageSquare className="nf-chat-empty-icon mb-3 h-10 w-10 text-slate-600" />
                   <p className="text-sm text-slate-400">{forge ? "This forge has no text channels yet." : "Join or create a forge to start chatting."}</p>
                   <Link href="/app/server" className="mt-3 text-xs uppercase tracking-[0.16em] text-amber-300">Community</Link>
                 </div>
@@ -1129,50 +1184,75 @@ function ChatInner() {
                   {typingNames.length ? `${typingNames.slice(0, 3).join(", ")} ${typingNames.length === 1 ? "is" : "are"} typing...` : null}
                 </div>
                 {replyTarget ? (
-                  <div className="mb-2 flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-950/25 px-3 py-1.5 text-xs text-amber-100">
+                  <div className="nf-chat-replying mb-2 flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-950/25 px-3 py-1.5 text-xs text-amber-100">
                     <span className="shrink-0 text-[10px] uppercase tracking-[0.16em] text-amber-300">Replying to</span>
                     <span className="shrink-0 font-semibold">{replyTarget.botName ?? replyTarget.author?.username ?? "message"}</span>
                     <span className="min-w-0 flex-1 truncate text-slate-300">{plainText(replyTarget.content)}</span>
-                    <button type="button" onClick={() => setReplyTarget(null)} className="text-slate-400 hover:text-white" title="Cancel reply"><X className="h-3.5 w-3.5" /></button>
+                    <button type="button" onClick={() => setReplyTarget(null)} className="-my-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-slate-400 hover:text-white" title="Cancel reply" aria-label={`Cancel reply to ${replyTarget.botName ?? replyTarget.author?.username ?? "message"}`}><X className="h-3.5 w-3.5" /></button>
                   </div>
                 ) : null}
                 {pendingFiles.length ? (
                   <div className="mb-2 flex flex-wrap gap-1.5">
                     {pendingFiles.map((file) => (
-                      <span key={file.name} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#11151e] px-2 py-0.5 text-[11px] text-slate-200">
+                      <span key={file.name} className="nf-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] text-slate-200">
                         <Paperclip className="h-3 w-3" /> {file.name}
-                        <button type="button" onClick={() => setPendingFiles((current) => current.filter((entry) => entry !== file))} className="text-slate-500 hover:text-white" title="Remove"><X className="h-3 w-3" /></button>
+                        <button type="button" onClick={() => setPendingFiles((current) => current.filter((entry) => entry !== file))} className="-my-1 -mr-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-500 hover:text-white" title="Remove" aria-label={`Remove ${file.name}`}><X className="h-3 w-3" /></button>
                       </span>
                     ))}
                   </div>
                 ) : null}
                 <div className="relative">
-                  {mentionSuggestions.length ? (
-                    <div className="absolute inset-x-0 bottom-[calc(100%+0.4rem)] z-20 rounded-xl border border-amber-500/25 bg-[#0d1119] p-1.5 shadow-xl">
-                      <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Members</p>
-                      {mentionSuggestions.map((member) => (
-                        <button key={member.user.id} type="button" onClick={() => applyMention(member.user.username)} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-white/5">
-                          {member.user.avatar ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={member.user.avatar} alt="" className="h-6 w-6 rounded-full object-cover" />
-                          ) : (
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-[9px] font-bold text-amber-100">{member.user.username.slice(0, 2).toUpperCase()}</span>
-                          )}
-                          <span className="font-semibold text-white">@{member.user.username}</span>
-                          <span className={cn("ml-auto h-2 w-2 rounded-full", member.user.status === "ONLINE" ? "bg-emerald-400" : member.user.status === "IDLE" ? "bg-yellow-300" : member.user.status === "DND" ? "bg-rose-400" : "bg-slate-600")} />
-                        </button>
-                      ))}
+                  {/* Options keep focus in the message box (mousedown is cancelled); the box points at the highlighted one. */}
+                  {/* Says that a list appeared; the highlighted option is read through aria-activedescendant. */}
+                  <p role="status" className="sr-only">{suggestOpen ? `${suggestCount} ${suggestCount === 1 ? "suggestion" : "suggestions"}. Use up and down arrows.` : ""}</p>
+                  {suggestOpen && suggestKind === "mention" ? (
+                    <div className="nf-chat-popover nf-chat-pop absolute inset-x-0 bottom-[calc(100%+0.4rem)] z-20 rounded-xl border p-1.5">
+                      <p id="composer-suggestions-label" className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Members</p>
+                      <ul id="composer-suggestions" role="listbox" aria-labelledby="composer-suggestions-label">
+                        {mentionSuggestions.map((member, index) => (
+                          <li
+                            key={member.user.id}
+                            id={`composer-option-${index}`}
+                            role="option"
+                            aria-selected={index === activeSuggestion}
+                            onMouseDown={(event) => event.preventDefault()}
+                            onMouseEnter={() => setSuggestIndex(index)}
+                            onClick={() => pickSuggestion(index)}
+                            className={cn("nf-chat-option flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs", index === activeSuggestion ? "bg-white/[0.07]" : "hover:bg-white/5")}
+                          >
+                            {member.user.avatar ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={member.user.avatar} alt="" className="h-6 w-6 rounded-full object-cover" />
+                            ) : (
+                              <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-[9px] font-bold text-amber-100">{member.user.username.slice(0, 2).toUpperCase()}</span>
+                            )}
+                            <span className="font-semibold text-white">@{member.user.username}</span>
+                            <span className="sr-only">, {presenceLabel[member.user.status] ?? "Offline"}</span>
+                            {/* The cut-out matches the row behind it (highlighted rows are a touch lighter). */}
+                            <StatusDot status={member.user.status} cutout={index === activeSuggestion ? "bg-[#1e2229]" : "bg-[#0d1119]"} className="ml-auto h-2.5 w-2.5" />
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   ) : null}
-                  {slashSuggestions.length ? (
-                    <div className="absolute inset-x-0 bottom-[calc(100%+0.4rem)] z-20 rounded-xl border border-amber-500/25 bg-[#0d1119] p-1.5 shadow-xl">
-                      {slashSuggestions.map((command) => (
-                        <button key={command.id} type="button" onClick={() => setDraft(`/${command.name} `)} className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-white/5">
+                  {suggestOpen && suggestKind === "slash" ? (
+                    <ul id="composer-suggestions" role="listbox" aria-label="Commands" className="nf-chat-popover nf-chat-pop absolute inset-x-0 bottom-[calc(100%+0.4rem)] z-20 rounded-xl border p-1.5">
+                      {slashSuggestions.map((command, index) => (
+                        <li
+                          key={command.id}
+                          id={`composer-option-${index}`}
+                          role="option"
+                          aria-selected={index === activeSuggestion}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onMouseEnter={() => setSuggestIndex(index)}
+                          onClick={() => pickSuggestion(index)}
+                          className={cn("nf-chat-option flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs", index === activeSuggestion ? "bg-white/[0.07]" : "hover:bg-white/5")}
+                        >
                           <span><span className="font-semibold text-amber-100">/{command.name}</span> <span className="text-slate-400">{command.description ?? ""}</span></span>
                           <span className="text-[10px] uppercase tracking-[0.12em] text-slate-500">{command.botName}</span>
-                        </button>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   ) : null}
                   {timedOutUntil ? (
                     <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-950/30 px-3 py-2.5 text-xs text-rose-100">
@@ -1187,19 +1267,19 @@ function ChatInner() {
                     </div>
                   ) : (
                   <>
-                  <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#11151e] px-3 py-2 focus-within:border-violet-400/60 focus-within:shadow-[0_0_0_3px_rgba(167,139,250,0.14),0_0_24px_rgba(56,189,248,0.12)] transition">
+                  <div className="nf-chat-composer flex items-center gap-2 rounded-xl border bg-[#11151e] px-3 py-2">
                     <input ref={fileInput} type="file" multiple className="hidden" onChange={(event) => setPendingFiles((current) => [...current, ...Array.from(event.target.files ?? [])])} />
-                    <button type="button" onClick={() => fileInput.current?.click()} className="text-slate-500 hover:text-amber-200" title="Attach files"><Paperclip className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => setPollOpen(true)} className="text-slate-500 hover:text-violet-200" title="Create a poll" aria-label="Create a poll"><BarChart3 className="h-4 w-4" /></button>
-                    <div className="relative">
-                      <button type="button" onClick={() => setStickerPickerOpen((value) => !value)} className="text-slate-500 hover:text-amber-200" title="Stickers" aria-label="Stickers" aria-expanded={stickerPickerOpen}><Sticker className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => fileInput.current?.click()} className="nf-chat-tool text-slate-500 hover:text-amber-200" title="Attach files" aria-label="Attach files"><Paperclip className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => setPollOpen(true)} className="nf-chat-tool text-slate-500 hover:text-violet-200" title="Create a poll" aria-label="Create a poll"><BarChart3 className="h-4 w-4" /></button>
+                    <div className="relative" onKeyDown={stickerMenuKeyDown}>
+                      <button ref={stickerMenuTriggerRef} type="button" onClick={() => setStickerPickerOpen((value) => !value)} className="nf-chat-tool text-slate-500 hover:text-amber-200" title="Stickers" aria-label="Stickers" aria-haspopup="dialog" aria-expanded={stickerPickerOpen}><Sticker className="h-4 w-4" /></button>
                       {stickerPickerOpen ? (
-                        <div className="absolute bottom-[calc(100%+10px)] left-0 z-30 w-72 rounded-xl border border-white/10 bg-[#0d1119] p-2 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
-                          <p className="mb-1 px-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-300/80">{forge?.name ?? "This forge"} stickers</p>
+                        <div ref={stickerMenuRef} role="dialog" aria-modal="true" aria-labelledby="sticker-picker-title" tabIndex={-1} className="nf-chat-popover nf-chat-pop absolute bottom-[calc(100%+10px)] left-0 z-30 w-72 rounded-xl border p-2 outline-none">
+                          <p id="sticker-picker-title" className="mb-1 px-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-300/80">{forge?.name ?? "This forge"} stickers</p>
                           {stickerQuery.data?.stickers.length ? (
                             <div className="grid max-h-64 grid-cols-3 gap-1 overflow-y-auto">
                               {stickerQuery.data.stickers.map((sticker) => (
-                                <button key={sticker.id} type="button" onClick={() => void sendSticker(sticker)} title={sticker.description || sticker.name} aria-label={`Send sticker ${sticker.name}`} className="rounded-lg p-1 hover:bg-white/10">
+                                <button key={sticker.id} type="button" onClick={() => void sendSticker(sticker)} title={sticker.description || sticker.name} aria-label={`Send sticker ${sticker.name}`} className="nf-chat-emoji rounded-lg p-1 hover:bg-white/10">
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
                                   <img src={sticker.imageUrl} alt="" className="mx-auto h-16 w-16 object-contain" style={{ display: "block" }} />
                                 </button>
@@ -1211,13 +1291,13 @@ function ChatInner() {
                         </div>
                       ) : null}
                     </div>
-                    <div className="relative">
-                      <button type="button" onClick={() => setEmojiPickerOpen((value) => !value)} className="text-slate-500 hover:text-amber-200" title="Emoji" aria-expanded={emojiPickerOpen}><Smile className="h-4 w-4" /></button>
+                    <div className="relative" onKeyDown={emojiMenuKeyDown}>
+                      <button ref={emojiMenuTriggerRef} type="button" onClick={() => setEmojiPickerOpen((value) => !value)} className="nf-chat-tool text-slate-500 hover:text-amber-200" title="Emoji" aria-label="Emoji" aria-haspopup="dialog" aria-expanded={emojiPickerOpen}><Smile className="h-4 w-4" /></button>
                       {emojiPickerOpen ? (
-                        <div className="absolute bottom-[calc(100%+10px)] left-0 z-30 w-64 rounded-xl border border-white/10 bg-[#0d1119] p-2 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+                        <div ref={emojiMenuRef} role="dialog" aria-modal="true" aria-label="Emoji" tabIndex={-1} className="nf-chat-popover nf-chat-pop absolute bottom-[calc(100%+10px)] left-0 z-30 w-64 rounded-xl border p-2 outline-none">
                           <div className="grid grid-cols-8 gap-0.5">
                             {["😀", "😂", "😅", "😍", "😎", "🤔", "😭", "😡", "👍", "👎", "🙏", "👏", "🔥", "💯", "🎉", "❤️", "🎮", "🕹️", "🏆", "⚔️", "🛡️", "💀", "👀", "✅"].map((emoji) => (
-                              <button key={emoji} type="button" className="h-7 w-7 rounded text-lg hover:bg-white/10" onClick={() => { setDraft((current) => `${current}${emoji}`); setEmojiPickerOpen(false); }}>{emoji}</button>
+                              <button key={emoji} type="button" className="nf-chat-emoji h-7 w-7 rounded text-lg hover:bg-white/10" onClick={() => { setDraft((current) => `${current}${emoji}`); setEmojiPickerOpen(false); }}>{emoji}</button>
                             ))}
                           </div>
                           {Object.keys(emojiMap).length ? (
@@ -1225,7 +1305,7 @@ function ChatInner() {
                               <p className="mb-1 mt-2 px-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-300/80">{forge?.name ?? "This forge"}</p>
                               <div className="grid max-h-40 grid-cols-8 gap-0.5 overflow-y-auto">
                                 {Object.keys(emojiMap).map((name) => (
-                                  <button key={name} type="button" title={`:${name}:`} className="flex h-7 w-7 items-center justify-center rounded hover:bg-white/10" onClick={() => { setDraft((current) => `${current}${current && !current.endsWith(" ") ? " " : ""}:${name}: `); setEmojiPickerOpen(false); }}>
+                                  <button key={name} type="button" title={`:${name}:`} aria-label={`:${name}:`} className="nf-chat-emoji flex h-7 w-7 items-center justify-center rounded hover:bg-white/10" onClick={() => { setDraft((current) => `${current}${current && !current.endsWith(" ") ? " " : ""}:${name}: `); setEmojiPickerOpen(false); }}>
                                     <CustomEmoji name={name} emojis={emojiMap} size={20} />
                                   </button>
                                 ))}
@@ -1239,15 +1319,28 @@ function ChatInner() {
                       value={draft}
                       onChange={(event) => onDraftChange(event.target.value)}
                       onKeyDown={(event) => {
-                        if ((event.key === "Tab" || event.key === "Enter") && mentionSuggestions.length) {
-                          event.preventDefault();
-                          applyMention(mentionSuggestions[0].user.username);
-                          return;
-                        }
-                        if (event.key === "Tab" && slashSuggestions.length) {
-                          event.preventDefault();
-                          setDraft(`/${slashSuggestions[0].name} `);
-                          return;
+                        if (suggestOpen) {
+                          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                            event.preventDefault();
+                            const step = event.key === "ArrowDown" ? 1 : -1;
+                            setSuggestIndex((activeSuggestion + step + suggestCount) % suggestCount);
+                            return;
+                          }
+                          if (event.key === "Escape") {
+                            event.preventDefault();
+                            setSuggestDismissedAt(draft);
+                            return;
+                          }
+                          // (Shift+Tab still leaves the box.)
+                          if ((event.key === "Tab" && !event.shiftKey) || event.key === "Enter") {
+                            // A command typed out in full is sent by Enter, as before; anything else is completed first.
+                            const typedInFull = suggestKind === "slash" && draft.trim() === `/${slashSuggestions[activeSuggestion]?.name}`;
+                            if (event.key === "Tab" || !typedInFull) {
+                              event.preventDefault();
+                              pickSuggestion(activeSuggestion);
+                              return;
+                            }
+                          }
                         }
                         if (event.key === "Enter" && !event.shiftKey) {
                           event.preventDefault();
@@ -1256,9 +1349,14 @@ function ChatInner() {
                       }}
                       placeholder={`Message #${channel.name}`}
                       aria-label={`Message #${channel.name}`}
-                      className="h-8 min-w-0 flex-1 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500"
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-expanded={suggestOpen}
+                      aria-controls="composer-suggestions"
+                      aria-activedescendant={suggestOpen ? `composer-option-${activeSuggestion}` : undefined}
+                      className="nf-composer-input h-8 min-w-0 flex-1 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500"
                     />
-                    <button type="button" onClick={() => void send()} disabled={(!draft.trim() && !pendingFiles.length) || uploading || sendMutation.isPending} className="rounded-lg bg-gradient-to-br from-amber-300 via-orange-400 to-pink-500 p-2 text-slate-950 shadow-[0_0_14px_rgba(251,138,60,0.35)] transition hover:brightness-110 disabled:opacity-40 disabled:shadow-none" title="Send">
+                    <button type="button" onClick={() => void send()} disabled={(!draft.trim() && !pendingFiles.length) || uploading || sendMutation.isPending} className="nf-btn-primary rounded-lg p-2 disabled:opacity-40" title="Send" aria-label="Send message">
                       {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                     </button>
                   </div>
@@ -1282,7 +1380,8 @@ function ChatInner() {
       </div>
 
       {openThreadId && channelId && mode === "channel" ? (
-        <div className="fixed inset-0 z-40 lg:static lg:z-auto lg:flex">
+        // On a phone-size screen the thread covers the chat: a modal dialog there (focus kept inside, Escape closes).
+        <div {...(viewportIsNarrow ? threadDialog : {})} className="fixed inset-0 z-40 lg:static lg:z-auto lg:flex">
           <ThreadPanel threadId={openThreadId} channelId={channelId} canModerate={canModerate} onClose={() => setOpenThreadId(null)} emojis={emojiMap} />
         </div>
       ) : forge && mode !== "dm" && !membersPopout && (layout.right > 0 || membersOverlay) ? (
@@ -1308,7 +1407,7 @@ function ChatInner() {
             style={{ width: layout.right > 0 ? membersWidth : LAYOUT_LIMITS.right.default }}
             aria-label="Members"
             className={cn(
-              "shrink-0 overflow-y-auto border-l border-white/[0.06] bg-[#0b0e17]/80 p-3 backdrop-blur-xl",
+              "nf-chat-side shrink-0 overflow-y-auto border-l border-white/[0.06] bg-[#0b0e17]/80 p-3 backdrop-blur-xl",
               layout.right > 0 ? "hidden lg:block" : "absolute inset-y-0 right-0 z-30 bg-[#0b0e17] shadow-[-20px_0_50px_rgba(0,0,0,0.55)]",
             )}
           >

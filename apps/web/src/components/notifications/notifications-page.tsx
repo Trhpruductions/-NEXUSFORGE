@@ -12,8 +12,8 @@ import { plainText } from "@/lib/plain-text";
 
 type Filter = "all" | "unread" | "mentions" | "friends" | "system";
 
-const panel = "vx-panel rounded-2xl p-4";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
+const panel = "vx-panel nf-page-card rounded-2xl p-4";
+const ghostBtn = "nf-btn-ghost inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
 
 const typeMeta: Record<NotificationItem["type"], { icon: typeof Bell; tone: string; label: string }> = {
   MENTION: { icon: AtSign, tone: "text-amber-300 border-amber-400/40 bg-amber-500/10", label: "Mention" },
@@ -92,10 +92,10 @@ export function NotificationsPage() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="nf-page-enter space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="nf-heading text-xl font-bold text-white">Notifications</h1>
+          <h1 className="nf-heading nf-title-gradient text-xl font-bold text-white">Notifications</h1>
           <p className="text-xs text-slate-400">{unread ? `${unread} unread` : "You are all caught up."}</p>
         </div>
         <button type="button" className={ghostBtn} disabled={!unread || readMutation.isPending} onClick={() => readMutation.mutate(undefined)}>
@@ -105,11 +105,11 @@ export function NotificationsPage() {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0 space-y-3">
-          <div className="flex gap-1 rounded-xl border border-white/5 bg-[#0d1119] p-1">
+          <div className="nf-page-seg flex gap-1 rounded-xl border border-white/5 bg-[#0d1119] p-1">
             {filters.map((entry) => (
-              <button key={entry.id} type="button" onClick={() => setFilter(entry.id)} className={cn("rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition", filter === entry.id ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white")}>
+              <button key={entry.id} type="button" data-active={filter === entry.id} onClick={() => setFilter(entry.id)} className={cn("nf-page-tab rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em]", filter === entry.id ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white")}>
                 {entry.label}
-                {entry.id === "unread" && unread ? <span className={cn("ml-1.5 rounded-full px-1.5 text-[9px]", filter === entry.id ? "bg-slate-950/20" : "bg-rose-500 text-white")}>{unread}</span> : null}
+                {entry.id === "unread" && unread ? <span className={cn("ml-1.5 rounded-full px-1.5 text-[9px]", filter === entry.id ? "bg-slate-950/20" : "nf-badge-count text-white")}>{unread}</span> : null}
               </button>
             ))}
           </div>
@@ -117,24 +117,24 @@ export function NotificationsPage() {
           {query.isLoading ? (
             <LoadingNote label="Loading..." onRetry={() => void query.refetch()} />
           ) : items.length ? (
-            <ul className="space-y-1.5">
+            <ul className="nf-page-stagger space-y-1.5">
               {items.map((item) => {
                 const meta = typeMeta[item.type] ?? typeMeta.SYSTEM;
                 const href = linkFor(item);
                 const body = (
-                  <div className={cn("flex items-start gap-3 rounded-xl border p-3 transition", item.read ? "border-white/5 bg-[#0d1119]" : "border-amber-500/30 bg-amber-500/[0.04]")}>
-                    <span className={cn("mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border", meta.tone)}><meta.icon className="h-4 w-4" /></span>
+                  <div className={cn("nf-page-row flex items-start gap-3 rounded-xl border p-3", item.read ? "border-white/5 bg-[#0d1119]" : "border-amber-500/30 bg-amber-500/[0.04]")}>
+                    <span className={cn("nf-page-glow mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border", meta.tone)}><meta.icon className="h-4 w-4" /></span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className={cn("text-sm font-semibold", item.read ? "text-slate-200" : "text-white")}>{item.title}</p>
                         <span className="rounded border border-white/10 px-1.5 text-[9px] uppercase tracking-[0.12em] text-slate-500">{meta.label}</span>
-                        {!item.read ? <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> : null}
+                        {!item.read ? <span className="nf-page-dot h-1.5 w-1.5 rounded-full bg-amber-400 text-amber-400" /> : null}
                       </div>
                       <p className="text-xs text-slate-400">{plainText(item.body)}</p>
                       <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-slate-600">{timeAgo(item.createdAt)}</p>
                     </div>
                     {!item.read ? (
-                      <button type="button" onClick={(event) => { event.preventDefault(); readMutation.mutate([item.id]); }} className="rounded-lg border border-white/10 p-1.5 text-slate-500 hover:border-amber-400/50 hover:text-amber-200" title="Mark read"><Check className="h-3.5 w-3.5" /></button>
+                      <button type="button" onClick={(event) => { event.preventDefault(); readMutation.mutate([item.id]); }} className="nf-icon-btn rounded-lg border border-white/10 p-1.5 text-slate-500 hover:border-amber-400/50 hover:text-amber-200" title="Mark read" aria-label="Mark read"><Check className="h-3.5 w-3.5" /></button>
                     ) : null}
                   </div>
                 );
@@ -142,8 +142,8 @@ export function NotificationsPage() {
               })}
             </ul>
           ) : (
-            <div className={`${panel} flex flex-col items-center py-10 text-center`}>
-              <Bell className="mb-2 h-8 w-8 text-slate-600" />
+            <div className={`${panel} nf-page-empty flex flex-col items-center py-10 text-center`}>
+              <Bell className="nf-page-orb mb-2 h-8 w-8" />
               <p className="text-sm text-slate-400">Nothing here yet.</p>
             </div>
           )}

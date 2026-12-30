@@ -37,13 +37,13 @@ export function SavedPanel({ open, onClose }: { open: boolean; onClose: () => vo
   return createPortal(
     <div className="fixed inset-0 z-[1100] flex items-start justify-center p-3 pt-[8vh]">
       <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" onClick={onClose} />
-      <div {...dialog} className="relative flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0d1119] text-slate-100 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
+      <div {...dialog} className="nf-chat-dialog nf-chat-pop relative flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border text-slate-100">
         <header className="flex items-center justify-between gap-3 border-b border-white/5 px-4 py-3">
           <div>
             <h2 id="saved-title" className="flex items-center gap-2 text-sm font-semibold"><Bookmark className="h-4 w-4 text-amber-300" /> Saved messages</h2>
             <p className="text-[11px] text-slate-400">Only you can see what you&apos;ve saved.</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded p-1 text-slate-400 hover:text-white" aria-label="Close"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={onClose} className="nf-icon-btn rounded p-1 text-slate-400 hover:text-white" aria-label="Close"><X className="h-4 w-4" /></button>
         </header>
         <div className="overflow-y-auto p-2">
           {query.isLoading ? (
@@ -56,7 +56,7 @@ export function SavedPanel({ open, onClose }: { open: boolean; onClose: () => vo
           ) : (
             <ul className="space-y-1.5">
               {items.map((item) => (
-                <li key={item.id} className="group rounded-xl border border-white/5 bg-white/[0.02] p-3 hover:border-amber-400/30">
+                <li key={item.id} className="nf-chat-card group rounded-xl border border-white/5 bg-white/[0.02] p-3 hover:border-amber-400/30">
                   <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
                     {item.kind === "DM" ? <MessageSquare className="h-3 w-3" /> : <Hash className="h-3 w-3" />}
                     <span className="truncate">{item.kind === "DM" ? item.where.label : `${item.where.forgeName} · #${item.where.channelName}${item.where.threadId ? " (thread)" : ""}`}</span>
@@ -68,7 +68,7 @@ export function SavedPanel({ open, onClose }: { open: boolean; onClose: () => vo
                     {item.message.attachments ? <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-500"><Paperclip className="h-3 w-3" /> {item.message.attachments} attachment{item.message.attachments === 1 ? "" : "s"}</span> : null}
                   </button>
                   <div className="mt-2 flex gap-2">
-                    <button type="button" onClick={() => jump(item)} className="rounded-md border border-white/10 px-2 py-1 text-[11px] text-slate-200 hover:border-amber-400/40">Go to conversation</button>
+                    <button type="button" onClick={() => jump(item)} className="nf-btn-ghost rounded-md border px-2 py-1 text-[11px] text-slate-200">Go to conversation</button>
                     <button type="button" onClick={() => saved.setSaved(item.kind, item.message.id, false)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] text-slate-400 hover:bg-rose-500/10 hover:text-rose-200"><BookmarkX className="h-3 w-3" /> Remove</button>
                   </div>
                 </li>

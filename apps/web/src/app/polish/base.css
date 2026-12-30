@@ -1,0 +1,436 @@
+/* Shared base of the polish layer: variables and nf-* classes. Loaded first (see ../polish.css), so the area files
+   that follow can override these with equal specificity. */
+:root {
+  /* Surfaces, darkest to lightest. Same values the components used before, now named. */
+  --nf-base: #070a10;
+  --nf-sunken: #0a0d14;
+  --nf-panel: #0d1119;
+  --nf-raised: #11151e;
+  --nf-overlay: #141a26;
+
+  /* Lines and light. */
+  --nf-line: rgba(255, 255, 255, 0.07);
+  --nf-line-strong: rgba(255, 255, 255, 0.14);
+  --nf-highlight: rgba(255, 255, 255, 0.06);
+  --nf-accent: var(--color-amber-400);
+  --nf-accent-soft: color-mix(in srgb, var(--color-amber-400) 16%, transparent);
+  --nf-accent-line: color-mix(in srgb, var(--color-amber-400) 42%, transparent);
+  --nf-accent-glow: color-mix(in srgb, var(--color-amber-400) 38%, transparent);
+  --nf-second: #a855f7;
+  --nf-third: #22d3ee;
+
+  /* Depth. */
+  --nf-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px -6px rgba(0, 0, 0, 0.5);
+  --nf-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3), 0 18px 40px -22px rgba(0, 0, 0, 0.85);
+  --nf-shadow-lg: 0 30px 80px -30px rgba(0, 0, 0, 0.9), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+
+  --nf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nf-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------------------------------------------------------------- Page-wide finish */
+
+::selection {
+  background: color-mix(in srgb, var(--color-amber-400) 38%, transparent);
+  color: #fff;
+}
+
+/* Thin scrollbars that match the panels and light up in the accent while dragged. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.22) transparent;
+}
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--color-amber-400) 55%, transparent); }
+*::-webkit-scrollbar-corner { background: transparent; }
+/* scrollbar-width above switches off ::-webkit-scrollbar styling in Chromium 121+, which is how .no-scrollbar hid
+   its bar (globals.css). Hide it the standard way too, so rails and tab strips stay bar-free. */
+.no-scrollbar { scrollbar-width: none; }
+
+/* A whisper of film grain over the whole app: it takes the flat, banded look off large dark gradients.
+   It sits on html::after (unused elsewhere), static and unblended, so the compositor only stacks one still layer. */
+html:not([data-effects="off"])::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@media print { html::after { display: none; } }
+
+/* ---------------------------------------------------------------- Surfaces */
+
+/* Glass panel: the standard card. Light catches the top edge; depth below. Its backdrop-filter makes it the
+   containing block for position: fixed children, so don't put it on an element that holds a fixed dialog. */
+.nf-glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 42%),
+    color-mix(in srgb, var(--nf-panel) 88%, transparent);
+  border: 1px solid var(--nf-line);
+  box-shadow: inset 0 1px 0 var(--nf-highlight), var(--nf-shadow-md);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+/* A raised piece inside a panel (rows, tiles, inputs' frames). */
+.nf-raised {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.005)),
+    var(--nf-raised);
+  border: 1px solid var(--nf-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+/* A recessed well (message lists, code, empty states). */
+.nf-sunken {
+  background: color-mix(in srgb, var(--nf-sunken) 80%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+/* Chrome bars (top bar, channel header): frosted, with a hairline of the accent underneath. */
+.nf-bar {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nf-panel) 82%, transparent), color-mix(in srgb, var(--nf-panel) 66%, transparent));
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 1px 0 var(--nf-line), 0 12px 30px -24px rgba(0, 0, 0, 0.9);
+}
+
+/* Cards that respond: lift, brighter edge, a glow in the page's accent (--page-accent is set per section). */
+.nf-card-hover {
+  transition: transform 260ms var(--nf-ease), border-color 260ms var(--nf-ease), box-shadow 260ms var(--nf-ease), background-color 260ms var(--nf-ease);
+}
+.nf-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--page-accent, var(--color-amber-400)) 40%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 22px 50px -26px rgba(0, 0, 0, 0.95),
+    0 0 0 1px color-mix(in srgb, var(--page-accent, var(--color-amber-400)) 10%, transparent),
+    0 10px 40px -18px color-mix(in srgb, var(--page-accent, var(--color-amber-400)) 45%, transparent);
+}
+.nf-card-hover:active { transform: translateY(0); }
+
+/* A gradient edge drawn with a mask, so it follows any border radius. Set --nf-edge to change the colours. */
+.nf-edge {
+  position: relative;
+  isolation: isolate;
+}
+.nf-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--nf-edge, linear-gradient(135deg, color-mix(in srgb, var(--color-amber-400) 70%, transparent), rgba(168, 85, 247, 0.35) 45%, rgba(34, 211, 238, 0.45)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Soft accent glow behind a hero or a featured card. */
+.nf-halo {
+  box-shadow: 0 0 0 1px var(--nf-accent-line), 0 0 34px -6px var(--nf-accent-glow), var(--nf-shadow-md);
+}
+
+/* ---------------------------------------------------------------- Type */
+
+/* Headline gradient: white into the accent's light tint. Falls back to plain white text. */
+.nf-title-gradient {
+  color: #fff;
+  background: linear-gradient(100deg, #ffffff 10%, var(--color-amber-200) 55%, #c4b5fd 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+[data-theme="high-contrast"] .nf-title-gradient {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+@media (forced-colors: active) {
+  .nf-title-gradient { background: none; -webkit-text-fill-color: currentColor; }
+}
+/* Coloured words inside a gradient heading keep their own colour instead of inheriting the clear fill. */
+.nf-title-gradient [class*="text-"] { -webkit-text-fill-color: currentColor; }
+/* Small all-caps section labels with a short accent tick before them. */
+.nf-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nf-eyebrow::before {
+  content: "";
+  width: 0.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--page-accent, var(--color-amber-400)), transparent);
+}
+.nf-num { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- Controls */
+
+/* Primary action: accent gradient, inner light, a sheen that sweeps across on hover. */
+.nf-btn-primary {
+  position: relative;
+  overflow: hidden;
+  color: #04101f;
+  background: linear-gradient(180deg, var(--color-amber-300), var(--color-amber-400) 55%, var(--color-amber-500));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 8px 22px -10px var(--nf-accent-glow);
+  transition: transform 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease), filter 180ms var(--nf-ease);
+}
+.nf-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.nf-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 14px 30px -12px var(--nf-accent-glow);
+}
+.nf-btn-primary:hover:not(:disabled)::after { transform: translateX(120%); transition: transform 700ms var(--nf-ease); }
+.nf-btn-primary:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.nf-btn-primary:disabled { filter: saturate(0.4) brightness(0.8); box-shadow: none; cursor: not-allowed; }
+
+/* Secondary action: glass with a brighter edge on hover. */
+.nf-btn-ghost {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  border: 1px solid var(--nf-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 180ms var(--nf-ease), background-color 180ms var(--nf-ease), transform 180ms var(--nf-ease), color 180ms var(--nf-ease);
+}
+.nf-btn-ghost:hover:not(:disabled) {
+  border-color: var(--nf-accent-line);
+  background-color: var(--nf-accent-soft);
+  color: #fff;
+}
+.nf-btn-ghost:active:not(:disabled) { transform: scale(0.98); }
+
+/* Small round icon buttons in bars and toolbars. */
+.nf-icon-btn {
+  transition: background-color 160ms var(--nf-ease), color 160ms var(--nf-ease), transform 160ms var(--nf-ease), box-shadow 160ms var(--nf-ease);
+}
+.nf-icon-btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.nf-icon-btn:active:not(:disabled) { transform: scale(0.92); }
+.nf-icon-btn[aria-pressed="true"],
+.nf-icon-btn[aria-expanded="true"] {
+  color: var(--color-amber-200);
+  background-color: var(--nf-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--nf-accent-line);
+}
+
+/* Inputs: recessed, with an accent ring on focus (globals.css draws the keyboard ring). */
+.nf-input {
+  background: color-mix(in srgb, var(--nf-sunken) 85%, transparent);
+  border: 1px solid var(--nf-line-strong);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: border-color 160ms var(--nf-ease), box-shadow 160ms var(--nf-ease), background-color 160ms var(--nf-ease);
+}
+.nf-input:hover { border-color: rgba(255, 255, 255, 0.2); }
+/* Focus keeps the solid 2px accent ring from globals.css (3:1 against the panel) with a soft halo outside it. */
+.nf-input:focus,
+.nf-input:focus-within {
+  border-color: var(--nf-accent-line);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 2px var(--color-amber-400), 0 0 0 6px var(--nf-accent-soft);
+}
+
+/* Pills and counters. */
+.nf-chip {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--nf-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.nf-badge-count {
+  /* Deep enough reds that the small white digits stay above 4.5:1. */
+  background: linear-gradient(180deg, #e11d48, #be123c);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--nf-panel), 0 4px 12px -2px rgba(225, 29, 72, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+.nf-kbd {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--nf-line-strong);
+  border-bottom-width: 2px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* ---------------------------------------------------------------- Icons and markers */
+
+/*
+ * Icon tile in a hue: set --tile to the hue (inline style), e.g. style={{ "--tile": hue.base }}. Inner light, tinted
+ * fill and edge; brighter when its row is hovered, active or pressed.
+ */
+.nf-tile {
+  background:
+    radial-gradient(120% 120% at 30% 0%, color-mix(in srgb, var(--tile, var(--color-amber-400)) 34%, transparent), transparent 70%),
+    color-mix(in srgb, var(--tile, var(--color-amber-400)) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile, var(--color-amber-400)) 28%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--tile, var(--color-amber-400));
+  transition: transform 220ms var(--nf-ease-spring), box-shadow 220ms var(--nf-ease), background-color 220ms var(--nf-ease);
+}
+.group:hover .nf-tile,
+.nf-tile[data-active="true"],
+[aria-current="page"] .nf-tile,
+[aria-current="true"] .nf-tile {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tile, var(--color-amber-400)) 55%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 4px 16px -4px color-mix(in srgb, var(--tile, var(--color-amber-400)) 60%, transparent);
+}
+.group:hover .nf-tile { transform: translateY(-1px) scale(1.06); }
+
+/*
+ * Active marker: a glowing bar on the left edge of the current nav row or channel. Put it on the row
+ * (position: relative is added); the colour is --mark, default the accent.
+ */
+.nf-mark { position: relative; }
+.nf-mark::before {
+  content: "";
+  position: absolute;
+  left: -0.75rem;
+  top: 50%;
+  width: 4px;
+  height: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--mark, var(--color-amber-400));
+  box-shadow: 0 0 12px var(--mark, var(--color-amber-400));
+  transform: translateY(-50%);
+  transition: height 240ms var(--nf-ease-spring);
+}
+.nf-mark:hover::before { height: 0.75rem; }
+.nf-mark[aria-current]::before,
+.nf-mark[data-active="true"]::before { height: 1.5rem; }
+
+/* Avatar ring in the accent (or --ring), for the current user, speakers and featured people. */
+.nf-ring {
+  box-shadow: 0 0 0 2px var(--nf-panel), 0 0 0 3.5px var(--ring, var(--color-amber-400)), 0 0 16px -2px var(--ring, var(--color-amber-400));
+}
+
+/* Live / speaking: a ring that breathes outward. */
+.nf-speaking { position: relative; }
+.nf-speaking::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px #34d399, 0 0 18px rgba(52, 211, 153, 0.65);
+  animation: nf-breathe 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes nf-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+/* A divider that fades out at both ends. */
+.nf-rule {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--nf-line-strong) 20%, var(--nf-line-strong) 80%, transparent);
+}
+
+/* ---------------------------------------------------------------- Motion */
+
+/* Entrance: fade up. (globals.css owns nf-stagger, so there is no cascade helper here.) Fill is "backwards" so the finished
+   animation lets go of transform: hover lifts (nf-card-hover) still work afterwards. */
+@keyframes nf-polish-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nf-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nf-pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.nf-enter { animation: nf-polish-rise 420ms var(--nf-ease) backwards; }
+.nf-pop { animation: nf-pop 180ms var(--nf-ease) backwards; transform-origin: top center; }
+
+/* Loading placeholder with a moving sheen. */
+.nf-shimmer {
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 70%);
+  background-size: 300% 100%;
+  animation: nf-shimmer 1.4s linear infinite;
+}
+@keyframes nf-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* Slow drifting light for hero backgrounds (decorative; hidden with effects off). */
+.nf-aurora {
+  background:
+    radial-gradient(40% 60% at 15% 20%, color-mix(in srgb, var(--color-amber-400) 22%, transparent), transparent 70%),
+    radial-gradient(35% 55% at 85% 30%, rgba(168, 85, 247, 0.2), transparent 70%),
+    radial-gradient(45% 50% at 50% 110%, rgba(34, 211, 238, 0.14), transparent 70%);
+  background-size: 160% 160%;
+  animation: nf-drift 18s ease-in-out infinite alternate;
+}
+@keyframes nf-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 100%; }
+}
+
+/* ---------------------------------------------------------------- Respecting settings */
+
+[data-effects="off"] .nf-aurora,
+[data-effects="off"] .nf-btn-primary::after,
+[data-effects="off"] .nf-edge::before { display: none; }
+[data-effects="off"] .nf-halo,
+[data-effects="off"] .nf-ring { box-shadow: 0 0 0 2px var(--nf-panel), 0 0 0 3.5px var(--ring, var(--color-amber-400)); }
+[data-effects="off"] .nf-glass,
+[data-effects="off"] .nf-bar { backdrop-filter: none; }
+
+[data-animation="subtle"] .nf-aurora,
+[data-animation="subtle"] .nf-shimmer,
+[data-animation="subtle"] .nf-speaking::after,
+[data-no-flashing="on"] .nf-speaking::after,
+[data-no-flashing="on"] .nf-shimmer { animation: none !important; }
+
+html[data-motion="reduce"] .nf-enter,
+html[data-motion="reduce"] .nf-pop,
+html[data-motion="reduce"] .nf-card-hover:hover,
+html[data-motion="reduce"] .group:hover .nf-tile,
+html[data-motion="reduce"] .nf-btn-primary:hover:not(:disabled),
+[data-animation="off"] .nf-enter,
+[data-animation="off"] .nf-pop,
+[data-animation="off"] .nf-card-hover:hover,
+[data-animation="off"] .group:hover .nf-tile,
+[data-animation="off"] .nf-btn-primary:hover:not(:disabled) { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-enter,
+  .nf-pop,
+  .nf-aurora,
+  .nf-shimmer,
+  .nf-speaking::after { animation: none !important; }
+  .nf-card-hover:hover,
+  .group:hover .nf-tile,
+  .nf-btn-primary:hover:not(:disabled) { transform: none; }
+  .nf-btn-primary::after { display: none; }
+}
+
+/* High contrast: solid edges instead of glows and glass. */
+[data-theme="high-contrast"] .nf-glass,
+[data-theme="high-contrast"] .nf-raised,
+[data-theme="high-contrast"] .nf-bar {
+  backdrop-filter: none;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+[data-theme="high-contrast"] .nf-card-hover:hover { box-shadow: 0 0 0 2px #fff; }
+

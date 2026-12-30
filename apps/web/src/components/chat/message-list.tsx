@@ -46,6 +46,23 @@ function formatTime(date: string): string {
   return new Date(date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+/** Messages from the same author this close together show as one group: one picture and name, like other chat apps. */
+export const GROUP_WINDOW_MS = 7 * 60_000;
+
+/** True when `message` continues `previous`'s group (same person or bot, within the window, not a reply or poll). */
+export function continuesGroup(previous: Message | undefined, message: Message): boolean {
+  if (!previous || message.replyTo || message.poll || previous.poll || message.optimistic !== previous.optimistic) return false;
+  const automated = message.botId || message.webhookId || previous.botId || previous.webhookId;
+  if (automated) {
+    if ((message.botId ?? null) !== (previous.botId ?? null) || (message.webhookId ?? null) !== (previous.webhookId ?? null)) return false;
+    if ((message.botName ?? null) !== (previous.botName ?? null)) return false;
+  } else if (!message.authorId || message.authorId !== previous.authorId) {
+    return false;
+  }
+  const gap = new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime();
+  return gap >= 0 && gap < GROUP_WINDOW_MS;
+}
+
 function formatDay(date: string): string {
   const d = new Date(date);
   const today = new Date();
@@ -67,8 +84,7 @@ function initials(name: string) {
   );
 }
 
-const iconBtn =
-  "inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-700/70 bg-slate-950/90 text-slate-300 transition hover:border-amber-500/50 hover:text-amber-100 disabled:opacity-40";
+const iconBtn = "nf-icon-btn inline-flex h-7 w-7 items-center justify-center rounded-full border border-transparent text-slate-300 disabled:opacity-40";
 
 const CUSTOM_EMOJI = /^:[a-z0-9_]{2,30}:$/;
 
@@ -255,19 +271,23 @@ export const MessageList = memo(function MessageList({
           type="button"
           onClick={onLoadOlder}
           disabled={loadingOlder}
-          className="mx-auto mb-2 inline-flex items-center gap-2 rounded-full border border-slate-700/70 bg-slate-950/80 px-4 py-1.5 text-[11px] uppercase tracking-[0.16em] text-slate-300 transition hover:border-amber-500/50 hover:text-amber-100 disabled:opacity-50"
+          className="nf-btn-ghost mx-auto mb-2 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[11px] uppercase tracking-[0.16em] text-slate-300 disabled:opacity-50"
         >
           {loadingOlder ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
           Load older messages
         </button>
       ) : null}
 
-      {messages.map((message, index) => (
+      {messages.map((message, index) => {
+        const dayLabel = index === 0 || days[index] !== days[index - 1] ? days[index] : null;
+        const newLine = message.id === firstUnreadId;
+        return (
         <MessageRow
           key={message.id}
           message={message}
-          dayLabel={index === 0 || days[index] !== days[index - 1] ? days[index] : null}
-          newLine={message.id === firstUnreadId}
+          dayLabel={dayLabel}
+          newLine={newLine}
+          continued={!dayLabel && !newLine && continuesGroup(messages[index - 1], message)}
           selfId={selfId}
           canModerate={canModerate}
           member={message.authorId ? memberByUserId.get(message.authorId) : undefined}
@@ -286,7 +306,8 @@ export const MessageList = memo(function MessageList({
           canReport={Boolean(onReport)}
           actions={actions}
         />
-      ))}
+        );
+      })}
 
       {!messages.length ? <p className="text-sm text-slate-500">No messages yet. Say hello and start the conversation.</p> : null}
       <div ref={bottomRef} />
@@ -300,6 +321,8 @@ type MessageRowProps = {
   dayLabel: string | null;
   /** The "New" line goes above this message. */
   newLine: boolean;
+  /** Same author as the message above, moments later: no repeated picture and name. */
+  continued: boolean;
   selfId: string;
   canModerate: boolean;
   member: ForgeMemberEntry | undefined;
@@ -344,6 +367,7 @@ const MessageRow = memo(function MessageRow({
   message,
   dayLabel,
   newLine,
+  continued,
   selfId,
   canModerate,
   member,
@@ -363,6 +387,7 @@ const MessageRow = memo(function MessageRow({
   actions,
 }: MessageRowProps) {
   const meta = authorMeta(message, member, roles, ownerId);
+  const time = formatTime(message.createdAt);
   const isSelf = message.authorId === selfId;
   // Polls can't be edited: people may already have voted on the question.
   const canEdit = isSelf && !message.botId && !message.poll && !message.sticker;
@@ -419,24 +444,24 @@ const MessageRow = memo(function MessageRow({
   const toolbarId = `message-actions-${message.id}`;
 
   return (
-    <div>
+    <div className={continued ? "-mt-1.5" : undefined}>
       {newLine ? (
-        <div className="my-2 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-rose-400" role="separator" aria-label="New messages">
+        <div className="nf-chat-new my-2 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-rose-400" role="separator" aria-label="New messages">
           <span className="h-px flex-1 bg-rose-500/60" />
           New
         </div>
       ) : null}
       {dayLabel ? (
         <div className="my-3 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em]">
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-violet-500/40 to-violet-500/60" />
-          <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-2.5 py-0.5 text-violet-200">{dayLabel}</span>
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent via-cyan-500/40 to-cyan-500/60" />
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-amber-400/25 to-amber-400/60" />
+          <span className="nf-chat-day rounded-full border border-transparent px-2.5 py-0.5 text-amber-100">{dayLabel}</span>
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent via-amber-400/25 to-amber-400/60" />
         </div>
       ) : null}
 
       <article
         data-message-id={message.id}
-        className={`nf-message group group/message relative rounded-[14px] border px-3 py-2 transition ${showActions ? "pointer-coarse:pr-10" : ""} ${
+        className={`nf-message group group/message relative rounded-[14px] border px-3 transition ${continued ? "py-0.5" : "py-2"} ${showActions ? "pointer-coarse:pr-10" : ""} ${
           message.optimistic
             ? "border-dashed border-amber-600/60 bg-amber-950/20"
             : !isSelf && mentionsReader(message.content, mentionContext)
@@ -445,7 +470,7 @@ const MessageRow = memo(function MessageRow({
         }`}
       >
         {message.replyTo ? (
-          <div className="mb-1 flex items-center gap-1.5 truncate text-[11px] text-slate-400">
+          <div className="nf-chat-reply mb-1 flex items-center gap-1.5 truncate text-[11px] text-slate-400">
             <CornerUpLeft className="h-3 w-3 shrink-0 text-slate-500" />
             <span className="shrink-0 font-semibold text-slate-300">
               {message.replyTo.botName ?? message.replyTo.author?.username ?? "someone"}
@@ -455,21 +480,37 @@ const MessageRow = memo(function MessageRow({
         ) : null}
 
         <div className="flex gap-3">
+          {continued ? (
+            // Keeps the text lined up with the group; the time shows here on hover or focus.
+            <div className="nf-message-avatar shrink-0" aria-hidden="true">
+              <span className="flex h-5 w-9 items-center justify-center whitespace-nowrap text-[9px] tabular-nums text-slate-500 opacity-0 transition group-hover/message:opacity-100 group-focus-within/message:opacity-100">
+                {time}
+              </span>
+            </div>
+          ) : (
           <div className="nf-message-avatar mt-0.5 shrink-0">
             {message.botAvatar || message.author?.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={message.botAvatar ?? message.author?.avatar ?? ""} alt="" className="h-9 w-9 rounded-full border border-slate-700 object-cover" />
+              <img src={message.botAvatar ?? message.author?.avatar ?? ""} alt="" className="nf-chat-avatar h-9 w-9 rounded-full border border-slate-700 object-cover" />
             ) : (
               <span
-                className="flex h-9 w-9 items-center justify-center rounded-full text-[11px] font-bold text-slate-950 shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
+                className="nf-chat-avatar flex h-9 w-9 items-center justify-center rounded-full text-[11px] font-bold text-slate-950"
                 style={{ background: message.botId ? tileGradient(hueFor("bot")) : message.webhookId ? tileGradient(hueFor(message.webhookId)) : tileGradient(hueFor(message.authorId)) }}
               >
                 {initials(meta.name)}
               </span>
             )}
           </div>
+          )}
 
           <div className="min-w-0 flex-1">
+            {continued ? (
+              <>
+                {/* Screen readers still hear who wrote it and when. */}
+                <span className="sr-only">{`${meta.name}, ${time}`}</span>
+                {message.pinnedAt ? <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-300"><Pin className="h-3 w-3" /> Pinned</span> : null}
+              </>
+            ) : (
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-slate-400">
               {message.pinnedAt ? <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-300"><Pin className="h-3 w-3" /> Pinned</span> : null}
               <span className="relative">
@@ -477,7 +518,7 @@ const MessageRow = memo(function MessageRow({
                   type="button"
                   onClick={() => message.authorId && actions.toggleCard(message.id)}
                   aria-expanded={message.authorId ? cardOpen : undefined}
-                  className="text-sm font-semibold hover:underline"
+                  className="nf-chat-name text-sm font-semibold hover:underline"
                   style={{ color: meta.color }}
                 >
                   {meta.name}
@@ -494,9 +535,10 @@ const MessageRow = memo(function MessageRow({
                   Webhook
                 </span>
               ) : null}
-              <span className="text-[11px]">{formatTime(message.createdAt)}</span>
+              <span className="text-[11px]">{time}</span>
               {message.edited ? <span className="text-[10px] text-slate-500">(edited)</span> : null}
             </div>
+            )}
 
             {isEditing ? (
               <EditBox messageId={message.id} initial={plainText(message.content)} onSubmit={actions.submitEdit} onCancel={actions.cancelEdit} />
@@ -512,13 +554,14 @@ const MessageRow = memo(function MessageRow({
               <RichText content={message.content} context={mentionContext} />
             )}
 
+            {continued && message.edited && !isEditing ? <span className="text-[10px] text-slate-500">(edited)</span> : null}
             {message.attachments?.length ? <MessageAttachments urls={message.attachments} /> : null}
             {!message.optimistic && !isEditing && !message.poll && !message.attachments?.length && link ? <LinkPreviewCard url={link} /> : null}
             {message.startedThread ? (
               <button
                 type="button"
                 onClick={() => actions.openThread(message.startedThread!.id)}
-                className="mt-1.5 inline-flex max-w-full items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-500/10 px-2.5 py-1 text-xs text-violet-100 transition hover:border-violet-300/60"
+                className="nf-chat-thread mt-1.5 inline-flex max-w-full items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-500/10 px-2.5 py-1 text-xs text-violet-100 hover:border-violet-300/60"
               >
                 <MessagesSquare className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate font-semibold">{message.startedThread.title}</span>
@@ -538,7 +581,7 @@ const MessageRow = memo(function MessageRow({
                     onClick={() => actions.react(message.id, emoji)}
                     aria-pressed={entry.mine}
                     aria-label={reactionLabel(emoji, entry.count, entry.mine)}
-                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition ${
+                    className={`nf-chat-reaction inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
                       entry.mine
                         ? "border-amber-500/60 bg-amber-950/50 text-amber-100"
                         : "border-slate-700/70 bg-slate-900/80 text-slate-200 hover:border-amber-500/40"
@@ -572,7 +615,7 @@ const MessageRow = memo(function MessageRow({
               role="group"
               aria-label="Message actions"
               onKeyDown={onToolbarKey}
-              className={`absolute -top-3 right-3 flex items-center gap-1 rounded-full border border-slate-700/70 bg-slate-950/95 p-1 shadow-lg ${
+              className={`nf-chat-toolbar absolute -top-3 right-3 flex items-center gap-1 rounded-full border p-1 ${
                 toolbarVisible
                   ? "opacity-100"
                   : "pointer-events-none opacity-0 group-hover/message:pointer-events-auto group-hover/message:opacity-100 group-has-[:focus-visible]/message:pointer-events-auto group-has-[:focus-visible]/message:opacity-100"
@@ -630,7 +673,7 @@ const MessageRow = memo(function MessageRow({
                     <Trash2 className="h-3 w-3" /> Confirm
                   </button>
                 ) : (
-                  <button type="button" className={iconBtn} title="Delete" aria-label="Delete message" onClick={() => actions.askDelete(message.id)}>
+                  <button type="button" className={`${iconBtn} nf-chat-danger`} title="Delete" aria-label="Delete message" onClick={() => actions.askDelete(message.id)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 )
@@ -640,9 +683,9 @@ const MessageRow = memo(function MessageRow({
         ) : null}
 
         {pickerOpen ? (
-          <div ref={picker} role="group" aria-label="Pick a reaction" onKeyDown={onPickerKey} className="absolute right-3 top-6 z-20 flex items-center gap-1 rounded-full border border-slate-700/70 bg-slate-950/95 p-1 shadow-xl">
+          <div ref={picker} role="group" aria-label="Pick a reaction" onKeyDown={onPickerKey} className="nf-chat-popover nf-chat-pop absolute right-3 top-6 z-20 flex items-center gap-1 rounded-full border p-1">
             {quickReactions.map((emoji) => (
-              <button key={emoji} type="button" aria-label={`React with ${emoji}`} className="h-8 w-8 rounded-full text-lg transition hover:bg-slate-800" onClick={() => pick(emoji)}>
+              <button key={emoji} type="button" aria-label={`React with ${emoji}`} className="nf-chat-emoji h-8 w-8 rounded-full text-lg hover:bg-slate-800" onClick={() => pick(emoji)}>
                 {emoji}
               </button>
             ))}
@@ -652,7 +695,7 @@ const MessageRow = memo(function MessageRow({
                 type="button"
                 title={`:${name}:`}
                 aria-label={`React with :${name}:`}
-                className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-slate-800"
+                className="nf-chat-emoji flex h-8 w-8 items-center justify-center rounded-full hover:bg-slate-800"
                 onClick={() => pick(`:${name}:`)}
               >
                 <CustomEmoji name={name} emojis={emojis} size={20} />
@@ -695,7 +738,7 @@ function EditBox({ messageId, initial, onSubmit, onCancel }: { messageId: string
         autoFocus
         rows={2}
         aria-label="Edit message"
-        className="w-full rounded-[12px] border border-amber-500/40 bg-slate-950/80 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-400"
+        className="nf-input nf-chat-field w-full rounded-[12px] px-3 py-2 text-sm text-slate-100 outline-none"
       />
       <div className="flex items-center gap-2 text-[11px] text-slate-400">
         <button type="button" onClick={() => void submit()} disabled={saving || !draft.trim()} className={iconBtn} title="Save" aria-label="Save edit">

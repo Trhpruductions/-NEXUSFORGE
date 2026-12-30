@@ -632,7 +632,7 @@ export function AdminDashboard() {
         </div>
         {aiInsightsQuery.isError ? (
           <div className="rounded-xl border border-amber-500/35 bg-amber-950/20 p-4 text-sm text-amber-100">
-            The activity pressure card is part of a paid add-on. Unlock it from the <Link href="/pricing" className="font-semibold underline">pricing center</Link>.
+            The activity pressure card isn&apos;t available yet: it belongs to an add-on that isn&apos;t on sale during the beta.
           </div>
         ) : (
           <div className="grid gap-3 md:grid-cols-3">
@@ -946,7 +946,7 @@ export function AdminDashboard() {
                 </ul>
               ) : null}
               <div className="mt-3 grid gap-2">
-                <textarea
+                <textarea aria-label="Reviewer note (optional)"
                   value={ageGateReviewNotes[entry.id] ?? ""}
                   onChange={(event) =>
                     setAgeGateReviewNotes((previous) => ({

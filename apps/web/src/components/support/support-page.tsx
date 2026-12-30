@@ -17,10 +17,10 @@ import {
 } from "@/lib/api";
 import { useAuthStore, useQueryScope } from "@/store/auth-store";
 
-const panel = "vx-panel rounded-2xl";
-const inputClass = "w-full rounded-lg border border-white/10 bg-[#0a0d14] px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-600 focus:border-amber-400/60";
-const goldBtn = "inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 hover:bg-amber-300 disabled:opacity-50";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 hover:border-amber-400/50 disabled:opacity-50";
+const panel = "vx-panel rounded-2xl nf-set-panel";
+const inputClass = "w-full rounded-lg border border-white/10 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 outline-none nf-input nf-set-input";
+const goldBtn = "inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 disabled:opacity-50 nf-btn-primary";
+const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 hover:border-amber-400/50 disabled:opacity-50 nf-btn-ghost";
 
 const categories: Array<{ value: SupportCategory; label: string }> = [
   { value: "ACCOUNT", label: "Account & sign-in" },
@@ -77,7 +77,7 @@ function NewTicketForm({ onCreated }: { onCreated: (id: string) => void }) {
       }}
     >
       <div>
-        <h2 className="nf-heading text-sm font-bold uppercase tracking-[0.18em] text-white">Open a ticket</h2>
+        <h2 className="nf-heading nf-set-heading text-sm font-bold uppercase tracking-[0.18em] text-white">Open a ticket</h2>
         <p className="mt-1 text-xs text-slate-400">A real person on the Nexus Forge team reads every ticket. You&apos;ll get a notification and an email when we reply.</p>
       </div>
       <label className="block">
@@ -158,7 +158,7 @@ function TicketThread({ ticketId }: { ticketId: string }) {
 
       <ol className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-4">
         {ticket.messages.map((message) => (
-          <li key={message.id} className={`rounded-xl border px-3.5 py-2.5 ${message.fromStaff ? "border-amber-400/25 bg-amber-500/5" : "border-white/5 bg-[#11151e]"}`}>
+          <li key={message.id} className={`rounded-xl border px-3.5 py-2.5 ${message.fromStaff ? "border-amber-400/25 bg-amber-500/5" : "border-white/5 bg-[#11151e] nf-set-row"}`}>
             <p className="mb-1 flex items-center gap-2 text-[11px] text-slate-500">
               <span className="font-semibold text-slate-200">{message.fromStaff ? "Nexus Forge Support" : `@${message.author.username}`}</span>
               {message.fromStaff ? <span className="inline-flex items-center gap-1 text-amber-300"><ShieldCheck className="h-3 w-3" /> Staff{staff ? ` · @${message.author.username}` : ""}</span> : null}
@@ -181,7 +181,7 @@ function TicketThread({ ticketId }: { ticketId: string }) {
             }}
             className="space-y-2"
           >
-            <textarea value={reply} onChange={(event) => setReply(event.target.value)} rows={3} maxLength={5000} placeholder={staffView ? "Reply to the player..." : ticket.status === "RESOLVED" ? "Still need help? Reply to reopen this ticket." : "Add a reply..."} className={`${inputClass} resize-y`} />
+            <textarea aria-label="Your reply" value={reply} onChange={(event) => setReply(event.target.value)} rows={3} maxLength={5000} placeholder={staffView ? "Reply to the player..." : ticket.status === "RESOLVED" ? "Still need help? Reply to reopen this ticket." : "Add a reply..."} className={`${inputClass} resize-y`} />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-2">
                 {staff && ticket.status !== "RESOLVED" && !closed ? (
@@ -236,7 +236,7 @@ function SupportDesk() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="nf-heading inline-flex items-center gap-2 text-xl font-bold text-white"><LifeBuoy className="h-5 w-5 text-amber-300" /> Support</h1>
+          <h1 className="nf-heading nf-title-gradient inline-flex items-center gap-2 text-xl font-bold text-white"><LifeBuoy className="h-5 w-5 text-amber-300" /> Support</h1>
           <p className="text-xs text-slate-400">{staff ? "Answer player tickets and track your own." : "Get help from the Nexus Forge team. Replies arrive here and by email."}</p>
         </div>
         <button type="button" onClick={() => open(null)} className={goldBtn}><Plus className="h-3.5 w-3.5" /> New ticket</button>
@@ -247,7 +247,7 @@ function SupportDesk() {
           {staff ? (
             <div className="flex gap-1 border-b border-white/5 p-2" role="tablist" aria-label="Ticket list">
               {(["all", "mine"] as const).map((value) => (
-                <button key={value} type="button" role="tab" aria-selected={scope === value} onClick={() => setScope(value)} className={`flex-1 rounded-md px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${scope === value ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white"}`}>
+                <button key={value} type="button" role="tab" aria-selected={scope === value} onClick={() => setScope(value)} className={`flex-1 rounded-md px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${scope === value ? "nf-set-tabon" : "text-slate-400 hover:text-white"}`}>
                   {value === "all" ? "All tickets" : "My tickets"}
                 </button>
               ))}

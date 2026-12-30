@@ -1,0 +1,524 @@
+/*
+ * Polish for this area of the app. Paint and motion only: no layout changes. Uses the variables and classes in
+ * ../polish.css. This file is imported ahead of polish.css's own rules, so overriding one of those needs both classes.
+ */
+
+/* ---------------------------------------------------------------- Bars and side panels */
+
+/* No backdrop blur here: it would trap the Threads popup, which opens from inside the header. */
+.nf-chat-head {
+  background:
+    linear-gradient(90deg, var(--nf-accent-soft), transparent 34%, transparent 72%, color-mix(in srgb, var(--nf-second) 9%, transparent)),
+    linear-gradient(180deg, color-mix(in srgb, var(--nf-overlay) 92%, transparent), color-mix(in srgb, var(--nf-panel) 82%, transparent));
+  box-shadow: inset 0 1px 0 var(--nf-highlight), 0 12px 30px -24px rgba(0, 0, 0, 0.9);
+}
+.nf-chat-side {
+  background-image:
+    radial-gradient(130% 30% at 100% 0%, color-mix(in srgb, var(--color-amber-400) 9%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 30%);
+}
+
+/* ---------------------------------------------------------------- Welcome hero and empty states */
+
+.nf-chat-hero {
+  position: relative;
+  isolation: isolate;
+  border-bottom-color: var(--nf-accent-line);
+  border-image: linear-gradient(90deg, var(--nf-accent-line), var(--nf-line) 45%, transparent) 1;
+}
+.nf-chat-hero::before {
+  content: "";
+  position: absolute;
+  /* Reaches a little into the list's padding and fades out on every side, so the light has no hard edges. */
+  inset: -12px -16px 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(85% 120% at 22% 35%, #000 35%, transparent 78%);
+  mask-image: radial-gradient(85% 120% at 22% 35%, #000 35%, transparent 78%);
+  background:
+    radial-gradient(40% 90% at 4% 30%, color-mix(in srgb, var(--color-amber-400) 24%, transparent), transparent 70%),
+    radial-gradient(34% 80% at 38% 0%, rgba(168, 85, 247, 0.16), transparent 70%),
+    radial-gradient(40% 80% at 80% 90%, rgba(34, 211, 238, 0.1), transparent 70%);
+  background-size: 160% 160%;
+  animation: nf-chat-hero-drift 18s ease-in-out infinite alternate;
+}
+/* Moves the glow layer instead of its background, so the drift never repaints. */
+@keyframes nf-chat-hero-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(3%, 4%, 0) scale(1.05); }
+}
+.nf-tile.nf-chat-hero-icon {
+  box-shadow:
+    inset 0 0 0 1px var(--nf-accent-line),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 0 36px -6px var(--nf-accent-glow);
+}
+/* The heading font's text shadow would show through gradient text. */
+.nf-chat-title { text-shadow: none; }
+.nf-chat-empty-icon { filter: drop-shadow(0 0 14px var(--nf-accent-glow)); }
+
+/* ---------------------------------------------------------------- Messages */
+
+.nf-message:hover,
+.nf-chat-row-hover:hover {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-amber-400) 9%, transparent), rgba(255, 255, 255, 0.012) 55%, transparent);
+  box-shadow: inset 2px 0 0 var(--nf-accent-line);
+}
+.nf-chat-avatar {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.07), 0 6px 14px -6px rgba(0, 0, 0, 0.8);
+  transition: box-shadow 220ms var(--nf-ease), filter 220ms var(--nf-ease);
+}
+.group:hover .nf-chat-avatar {
+  box-shadow: 0 0 0 2px var(--nf-accent-line), 0 0 16px -3px var(--nf-accent-glow);
+  filter: brightness(1.06);
+}
+.nf-chat-name { text-shadow: 0 0 14px color-mix(in srgb, currentColor 30%, transparent); }
+
+/* Day divider and the "New" line. */
+.nf-chat-day {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015)), var(--nf-raised);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px var(--nf-accent-line), 0 4px 18px -6px var(--nf-accent-glow);
+}
+.nf-chat-new { text-shadow: 0 0 10px rgba(244, 63, 94, 0.8); }
+.nf-chat-new > span { background: linear-gradient(90deg, transparent, #f43f5e); box-shadow: 0 0 10px rgba(244, 63, 94, 0.6); }
+
+/* Reactions: glossy chips; yours glows and pops when you add it. */
+.nf-chat-reaction {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.01) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 3px 8px -4px rgba(0, 0, 0, 0.8);
+  transition: transform 180ms var(--nf-ease-spring), border-color 160ms var(--nf-ease), background-color 160ms var(--nf-ease), box-shadow 160ms var(--nf-ease);
+}
+.nf-chat-reaction:hover { transform: translateY(-1px); border-color: var(--nf-accent-line); }
+.nf-chat-reaction:active { transform: scale(0.94); }
+.nf-chat-reaction[aria-pressed="true"] {
+  background-color: color-mix(in srgb, var(--color-amber-400) 22%, var(--nf-raised));
+  border-color: color-mix(in srgb, var(--color-amber-400) 75%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 14px -3px var(--nf-accent-glow);
+  animation: nf-chat-bounce 320ms var(--nf-ease-spring) backwards;
+}
+@keyframes nf-chat-bounce {
+  from { transform: scale(0.82); }
+  to { transform: none; }
+}
+
+/* The floating actions over a message: a glass pill that rises into place. */
+.nf-chat-toolbar {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nf-overlay) 96%, white), var(--nf-panel));
+  border-color: var(--nf-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 30px -10px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.3);
+  translate: 0 4px;
+  transition: opacity 140ms var(--nf-ease), translate 220ms var(--nf-ease-spring);
+}
+.nf-message:hover .nf-chat-toolbar,
+.nf-chat-row-hover:hover .nf-chat-toolbar,
+.nf-chat-toolbar:focus-within,
+.nf-chat-toolbar.opacity-100 { translate: 0 0; }
+.nf-icon-btn.nf-chat-danger:hover:not(:disabled) {
+  color: #fecdd3;
+  background-color: rgba(244, 63, 94, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.45);
+}
+
+/* Reply preview, thread chip, cards and media under a message. */
+.nf-chat-reply { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.nf-chat-reply > svg { color: var(--nf-accent); }
+.nf-chat-thread {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 16px -10px rgba(0, 0, 0, 0.9);
+  transition: transform 200ms var(--nf-ease), border-color 200ms var(--nf-ease), box-shadow 200ms var(--nf-ease);
+}
+.nf-chat-thread:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 22px -10px rgba(139, 92, 246, 0.6); }
+.nf-chat-card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.004) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 30px -20px rgba(0, 0, 0, 0.95);
+  transition: transform 220ms var(--nf-ease), border-color 220ms var(--nf-ease), box-shadow 220ms var(--nf-ease);
+}
+a.nf-chat-card:hover { transform: translateY(-1px); border-color: var(--nf-line-strong); }
+.nf-chat-media {
+  box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.95);
+  transition: border-color 220ms var(--nf-ease), box-shadow 220ms var(--nf-ease), filter 220ms var(--nf-ease);
+}
+a:hover > .nf-chat-media { border-color: var(--nf-accent-line); box-shadow: 0 18px 40px -18px var(--nf-accent-glow); filter: brightness(1.05); }
+.nf-chat-poll-bar { background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1)); }
+.nf-chat-answer:hover:not(:disabled) { box-shadow: 0 6px 16px -10px rgba(139, 92, 246, 0.7); }
+.nf-chat-answer[aria-checked="true"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 14px -4px rgba(167, 139, 250, 0.7); }
+
+/* Message formatting. */
+.nf-chat-mention { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent); }
+.nf-chat-code { box-shadow: inset 0 0 0 1px var(--nf-line-strong); }
+.nf-chat-pre {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 40%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 3px 0 0 var(--nf-accent-line);
+}
+.nf-chat-quote { border-left-color: var(--nf-accent-line); background-image: linear-gradient(90deg, var(--nf-accent-soft), transparent 60%); }
+
+/* ---------------------------------------------------------------- Composer */
+
+.nf-chat-composer {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.005) 60%);
+  border-color: var(--nf-line-strong);
+  box-shadow: inset 0 1px 0 var(--nf-highlight), 0 14px 34px -22px rgba(0, 0, 0, 0.95);
+  transition: border-color 200ms var(--nf-ease), box-shadow 200ms var(--nf-ease);
+}
+.nf-chat-composer:hover { border-color: rgba(255, 255, 255, 0.22); }
+/* The field inside drops its own ring (globals.css), so the frame carries a solid 2px accent edge. */
+.nf-chat-composer:focus-within {
+  border-color: var(--color-amber-400);
+  box-shadow: inset 0 1px 0 var(--nf-highlight), 0 0 0 1px var(--color-amber-400), 0 0 0 4px var(--nf-accent-soft), 0 0 30px -8px var(--nf-accent-glow), 0 14px 34px -22px rgba(0, 0, 0, 0.95);
+}
+/* Composer icons: the hover pad is drawn outside the button, so nothing moves. */
+.nf-chat-tool {
+  position: relative;
+  isolation: isolate;
+  transition: color 160ms var(--nf-ease), transform 180ms var(--nf-ease-spring);
+}
+.nf-chat-tool::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  z-index: -1;
+  border-radius: 8px;
+  pointer-events: none;
+  transition: background-color 160ms var(--nf-ease), box-shadow 160ms var(--nf-ease);
+}
+.nf-chat-tool:hover { transform: translateY(-1px); }
+.nf-chat-tool:hover::before { background-color: rgba(255, 255, 255, 0.07); }
+.nf-chat-tool:active { transform: scale(0.9); }
+.nf-chat-tool[aria-expanded="true"] { color: var(--color-amber-200); }
+.nf-chat-tool[aria-expanded="true"]::before { background-color: var(--nf-accent-soft); box-shadow: inset 0 0 0 1px var(--nf-accent-line); }
+
+.nf-chat-replying { box-shadow: inset 3px 0 0 var(--nf-accent), 0 8px 20px -14px var(--nf-accent-glow); }
+
+/* ---------------------------------------------------------------- Popovers and dialogs */
+
+/* "backwards", not "both": a transform kept after the animation would trap fixed children. */
+.nf-chat-pop { animation: nf-pop 180ms var(--nf-ease) backwards; }
+.nf-chat-popover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 38%),
+    #0d1119;
+  border-color: var(--nf-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--nf-shadow-lg), 0 0 40px -18px var(--nf-accent-glow);
+}
+.nf-chat-dialog {
+  background:
+    radial-gradient(90% 140px at 50% 0%, color-mix(in srgb, var(--color-amber-400) 13%, transparent), transparent 75%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 30%),
+    #0d1119;
+  border-color: var(--nf-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), var(--nf-shadow-lg), 0 0 60px -26px var(--nf-accent-glow);
+}
+.nf-chat-option[aria-selected="true"] { box-shadow: inset 2px 0 0 var(--nf-accent); }
+.nf-chat-emoji { transition: transform 180ms var(--nf-ease-spring), background-color 140ms var(--nf-ease); }
+.nf-chat-emoji:hover { transform: scale(1.22); }
+.nf-chat-choice:has(input:checked) { box-shadow: 0 0 16px -6px currentColor; }
+.nf-chat-danger-btn:hover:not(:disabled) { box-shadow: 0 0 18px -5px rgba(244, 63, 94, 0.8); }
+
+/* Text fields: keep a solid keyboard ring over the soft focus glow. */
+.nf-input.nf-chat-field:focus-visible { border-color: var(--nf-accent); box-shadow: 0 0 0 2px var(--color-amber-400); }
+
+/* ---------------------------------------------------------------- Lists: members, conversations, posts */
+
+.nf-chat-member {
+  transition: background-color 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease);
+}
+.nf-chat-member:hover {
+  background-image: linear-gradient(90deg, var(--nf-accent-soft), transparent 80%);
+  box-shadow: inset 2px 0 0 var(--nf-accent);
+}
+.nf-chat-member:hover .nf-chat-avatar { box-shadow: 0 0 0 2px var(--nf-accent-line), 0 0 14px -3px var(--nf-accent-glow); }
+.nf-chat-role { text-shadow: 0 0 12px color-mix(in srgb, currentColor 40%, transparent); }
+.nf-chat-crown { filter: drop-shadow(0 0 5px rgba(252, 211, 77, 0.9)); }
+/* Drawn with a shadow spread, so the tag takes no more room than the word did. */
+.nf-chat-you {
+  border-radius: 4px;
+  background: var(--nf-accent-soft);
+  box-shadow: 0 0 0 2px var(--nf-accent-soft);
+  color: var(--color-amber-100);
+}
+.nf-chat-thread-row { transition: background-color 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease); }
+.nf-chat-thread-row:hover { box-shadow: inset 2px 0 0 var(--nf-accent-line); }
+.nf-chat-thread-row[aria-current="page"] {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-amber-400) 20%, transparent), transparent);
+  box-shadow: inset 3px 0 0 var(--nf-accent), 0 8px 20px -14px var(--nf-accent-glow);
+}
+.nf-chat-unread { box-shadow: 0 0 10px rgba(225, 29, 72, 0.8); }
+.nf-chat-post {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 50%);
+}
+
+/* ---------------------------------------------------------------- Voice room */
+
+.nf-voice-room {
+  background:
+    radial-gradient(55% 45% at 12% 0%, color-mix(in srgb, var(--color-amber-400) 13%, transparent), transparent 70%),
+    radial-gradient(45% 45% at 92% 8%, rgba(168, 85, 247, 0.12), transparent 70%),
+    radial-gradient(60% 40% at 50% 108%, rgba(34, 211, 238, 0.09), transparent 70%),
+    var(--nf-panel);
+  border-color: var(--nf-accent-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), var(--nf-shadow-lg);
+}
+
+.nf-voice-tile {
+  background:
+    radial-gradient(75% 85% at 50% 30%, color-mix(in srgb, var(--color-amber-400) 17%, transparent), transparent 70%),
+    linear-gradient(165deg, var(--nf-overlay), var(--nf-sunken));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 36px -24px rgba(0, 0, 0, 0.95);
+  transition: border-color 220ms var(--nf-ease), box-shadow 220ms var(--nf-ease);
+  animation: nf-polish-rise 420ms var(--nf-ease) backwards;
+}
+.nf-voice-tile:hover { border-color: var(--nf-accent-line); }
+.nf-voice-tile[data-speaking="true"] {
+  border-color: #34d399;
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.7), 0 0 30px -2px rgba(52, 211, 153, 0.45), 0 18px 36px -24px rgba(0, 0, 0, 0.95);
+}
+/* Inset, because the tile clips anything outside it. */
+.nf-voice-tile[data-speaking="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(52, 211, 153, 0.85), inset 0 0 26px rgba(52, 211, 153, 0.35);
+  animation: nf-voice-glow 1.6s ease-in-out infinite;
+}
+@keyframes nf-voice-glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.nf-voice-avatar {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-amber-400) 10%, transparent), 0 14px 30px -10px rgba(0, 0, 0, 0.9);
+  transition: box-shadow 220ms var(--nf-ease);
+}
+[data-speaking="true"] .nf-voice-avatar { animation: nf-voice-ripple 1.5s ease-out infinite; box-shadow: 0 0 0 5px rgba(52, 211, 153, 0.22), 0 0 26px rgba(52, 211, 153, 0.55); }
+@keyframes nf-voice-ripple {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65), 0 0 26px rgba(52, 211, 153, 0.55); }
+  100% { box-shadow: 0 0 0 16px rgba(52, 211, 153, 0), 0 0 26px rgba(52, 211, 153, 0.35); }
+}
+.nf-voice-name {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.nf-voice-level { background-image: linear-gradient(90deg, #10b981, #22d3ee); box-shadow: 0 0 10px rgba(52, 211, 153, 0.9); }
+.nf-voice-meter { background-image: linear-gradient(90deg, #10b981, #34d399 55%, #22d3ee); box-shadow: 0 0 12px rgba(52, 211, 153, 0.7); }
+.nf-voice-track { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--nf-line); }
+
+/* Small glass buttons over video. */
+.nf-voice-glass-btn {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: border-color 160ms var(--nf-ease), color 160ms var(--nf-ease), transform 160ms var(--nf-ease);
+}
+.nf-voice-glass-btn:active { transform: scale(0.94); }
+.nf-voice-screen { box-shadow: 0 0 0 1px var(--nf-accent-line), 0 0 44px -16px var(--nf-accent-glow), 0 24px 50px -30px rgba(0, 0, 0, 0.95); }
+.nf-voice-share { transition: transform 240ms var(--nf-ease), box-shadow 240ms var(--nf-ease), border-color 240ms var(--nf-ease); }
+.nf-voice-share:hover { transform: translateY(-2px); border-color: var(--nf-accent); }
+
+/* The control dock. */
+.nf-voice-dock {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012) 55%), color-mix(in srgb, var(--nf-sunken) 88%, transparent);
+  border-color: var(--nf-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 44px -24px rgba(0, 0, 0, 0.95), 0 0 34px -20px var(--nf-accent-glow);
+}
+.nf-voice-ctrl {
+  border-radius: 999px;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.012) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 18px -10px rgba(0, 0, 0, 0.95);
+  transition: transform 200ms var(--nf-ease-spring), border-color 180ms var(--nf-ease), background-color 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease);
+}
+.nf-voice-ctrl:hover:not(:disabled) { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 24px -10px var(--nf-accent-glow); }
+.nf-voice-ctrl:active:not(:disabled) { transform: scale(0.94); }
+.nf-voice-ctrl[data-on="danger"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 20px -5px rgba(244, 63, 94, 0.8); }
+.nf-voice-ctrl[data-on="sky"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 20px -5px rgba(56, 189, 248, 0.8); }
+.nf-voice-ctrl[data-on="accent"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 20px -5px var(--nf-accent-glow); }
+/* Leave and End stream: white on these reds is above 4.5:1. */
+.nf-voice-leave {
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(180deg, #e11d48, #be123c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 24px -10px rgba(225, 29, 72, 0.85);
+  transition: transform 200ms var(--nf-ease-spring), filter 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease);
+}
+.nf-voice-leave:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 14px 30px -10px rgba(225, 29, 72, 0.95); }
+.nf-voice-leave:active:not(:disabled) { transform: scale(0.95); }
+
+.nf-voice-seg { background: color-mix(in srgb, var(--nf-sunken) 85%, transparent); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45); }
+.nf-voice-seg > button { transition: background-color 180ms var(--nf-ease), color 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease); }
+.nf-voice-seg > button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--nf-accent-line), 0 0 14px -4px var(--nf-accent-glow); }
+.nf-voice-status { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 18px -6px currentColor; }
+.nf-voice-chip { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 14px -10px rgba(0, 0, 0, 0.9); }
+
+/* Panels in the call, in Voice & Video settings and on the Live page. */
+.nf-voice-panel {
+  background:
+    radial-gradient(90% 120px at 0% 0%, color-mix(in srgb, var(--color-amber-400) 11%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 45%),
+    var(--nf-panel);
+  box-shadow: inset 0 1px 0 var(--nf-highlight), var(--nf-shadow-md);
+}
+
+/* Before joining: a glowing orb with rings spreading out from it. */
+.nf-voice-orb {
+  position: relative;
+  background-image: radial-gradient(90% 90% at 30% 15%, color-mix(in srgb, var(--color-amber-300) 45%, transparent), transparent 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 7px color-mix(in srgb, var(--color-amber-400) 8%, transparent), 0 0 46px -6px var(--nf-accent-glow);
+}
+.nf-voice-orb::before,
+.nf-voice-orb::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--nf-accent-line);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  animation: nf-voice-ring 3s ease-out infinite;
+}
+.nf-voice-orb::after { animation-delay: 1.5s; }
+@keyframes nf-voice-ring {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.9); }
+}
+.nf-voice-pill { transition: border-color 180ms var(--nf-ease), background-color 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease), color 180ms var(--nf-ease); }
+.nf-voice-pill:hover:not(:disabled) { border-color: var(--nf-accent-line); background-color: var(--nf-accent-soft); }
+.nf-voice-pill[data-active="true"] { background-color: var(--nf-accent-soft); box-shadow: 0 0 16px -5px var(--nf-accent-glow); }
+
+/* ---------------------------------------------------------------- Live page */
+
+.nf-voice-livebadge {
+  background-image: linear-gradient(180deg, #e11d48, #be123c);
+  box-shadow: 0 0 8px -3px rgba(244, 63, 94, 0.7);
+}
+/* The pulse is a glow layer fading in and out (opacity only). Badges already placed absolutely keep their place. */
+.nf-voice-livebadge:not(.absolute) { position: relative; }
+.nf-voice-livebadge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 18px 0 rgba(244, 63, 94, 0.95);
+  opacity: 0;
+  animation: nf-voice-live 2.2s ease-in-out infinite;
+}
+.nf-voice-livecount { box-shadow: 0 0 20px -6px rgba(244, 63, 94, 0.8); }
+@keyframes nf-voice-live {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+.nf-voice-player { box-shadow: 0 0 46px -18px rgba(244, 63, 94, 0.6), var(--nf-shadow-lg); }
+.nf-voice-card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 50%);
+  box-shadow: inset 0 1px 0 var(--nf-highlight), var(--nf-shadow-sm);
+}
+.nf-voice-panel[data-live="true"] { box-shadow: inset 0 1px 0 var(--nf-highlight), 0 0 40px -16px rgba(244, 63, 94, 0.7); }
+
+/* ---------------------------------------------------------------- Profile card */
+
+.nf-chat-usercard {
+  border-color: var(--nf-accent-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--nf-shadow-lg), 0 0 44px -18px var(--nf-accent-glow);
+}
+.nf-chat-usercard-face { box-shadow: 0 0 0 1px var(--nf-accent-line), 0 0 22px -4px var(--nf-accent-glow); }
+.nf-chat-stat { transition: border-color 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease); }
+.nf-chat-stat:hover { border-color: var(--nf-accent-line); box-shadow: 0 8px 18px -12px var(--nf-accent-glow); }
+
+/* ---------------------------------------------------------------- Respecting settings */
+
+[data-effects="off"] .nf-chat-hero::before,
+[data-effects="off"] .nf-voice-orb::before,
+[data-effects="off"] .nf-voice-orb::after { display: none; }
+[data-effects="off"] .nf-chat-popover,
+[data-effects="off"] .nf-chat-dialog,
+[data-effects="off"] .nf-chat-usercard,
+[data-effects="off"] .nf-voice-dock,
+[data-effects="off"] .nf-voice-room { box-shadow: var(--nf-shadow-md); }
+[data-effects="off"] .nf-voice-orb,
+[data-effects="off"] .nf-voice-screen,
+[data-effects="off"] .nf-voice-player,
+[data-effects="off"] .nf-voice-livebadge,
+[data-effects="off"] .nf-voice-livecount,
+[data-effects="off"] .nf-voice-status,
+[data-effects="off"] .nf-voice-level,
+[data-effects="off"] .nf-voice-meter { box-shadow: none; }
+[data-effects="off"] .nf-voice-livebadge::after { display: none; }
+[data-effects="off"] .nf-chat-empty-icon,
+[data-effects="off"] .nf-chat-crown { filter: none; }
+[data-effects="off"] .nf-chat-name,
+[data-effects="off"] .nf-chat-role,
+[data-effects="off"] .nf-chat-new { text-shadow: none; }
+
+[data-animation="subtle"] .nf-chat-hero::before,
+[data-animation="subtle"] .nf-voice-orb::before,
+[data-animation="subtle"] .nf-voice-orb::after,
+[data-animation="subtle"] .nf-voice-tile[data-speaking="true"]::after,
+[data-animation="subtle"] [data-speaking="true"] .nf-voice-avatar,
+[data-animation="subtle"] .nf-voice-livebadge::after,
+[data-no-flashing="on"] .nf-voice-tile[data-speaking="true"]::after,
+[data-no-flashing="on"] [data-speaking="true"] .nf-voice-avatar,
+[data-no-flashing="on"] .nf-voice-orb::before,
+[data-no-flashing="on"] .nf-voice-orb::after,
+[data-no-flashing="on"] .nf-voice-livebadge::after { animation: none !important; }
+
+html[data-motion="reduce"] .nf-chat-hero::before,
+html[data-motion="reduce"] .nf-chat-pop,
+html[data-motion="reduce"] .nf-voice-tile,
+html[data-motion="reduce"] .nf-voice-orb::before,
+html[data-motion="reduce"] .nf-voice-orb::after,
+html[data-motion="reduce"] .nf-voice-tile[data-speaking="true"]::after,
+html[data-motion="reduce"] [data-speaking="true"] .nf-voice-avatar,
+html[data-motion="reduce"] .nf-voice-livebadge::after,
+[data-animation="off"] .nf-chat-pop,
+[data-animation="off"] .nf-voice-orb::before,
+[data-animation="off"] .nf-voice-orb::after,
+[data-animation="off"] .nf-voice-livebadge::after { animation: none !important; }
+html[data-motion="reduce"] .nf-chat-toolbar,
+[data-animation="off"] .nf-chat-toolbar { translate: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-chat-hero::before,
+  .nf-chat-pop,
+  .nf-chat-reaction[aria-pressed="true"],
+  .nf-voice-tile,
+  .nf-voice-tile[data-speaking="true"]::after,
+  [data-speaking="true"] .nf-voice-avatar,
+  .nf-voice-orb::before,
+  .nf-voice-orb::after,
+  .nf-voice-livebadge::after { animation: none !important; }
+  .nf-chat-toolbar { translate: none; transition: none; }
+  .nf-chat-reaction:hover,
+  .nf-chat-thread:hover,
+  a.nf-chat-card:hover,
+  .nf-chat-tool:hover,
+  .nf-chat-emoji:hover,
+  .nf-voice-share:hover,
+  .nf-voice-ctrl:hover:not(:disabled),
+  .nf-voice-leave:hover:not(:disabled) { transform: none; }
+}
+html[data-motion="reduce"] .nf-chat-reaction:hover,
+html[data-motion="reduce"] .nf-chat-thread:hover,
+html[data-motion="reduce"] a.nf-chat-card:hover,
+html[data-motion="reduce"] .nf-chat-tool:hover,
+html[data-motion="reduce"] .nf-chat-emoji:hover,
+html[data-motion="reduce"] .nf-voice-share:hover,
+html[data-motion="reduce"] .nf-voice-ctrl:hover:not(:disabled),
+html[data-motion="reduce"] .nf-voice-leave:hover:not(:disabled) { transform: none; }
+
+/* High contrast stays plain: no washes, no coloured glows. */
+[data-theme="high-contrast"] .nf-chat-head,
+[data-theme="high-contrast"] .nf-chat-side,
+[data-theme="high-contrast"] .nf-chat-popover,
+[data-theme="high-contrast"] .nf-chat-dialog,
+[data-theme="high-contrast"] .nf-voice-room,
+[data-theme="high-contrast"] .nf-voice-panel,
+[data-theme="high-contrast"] .nf-voice-dock { background-image: none; box-shadow: none; }
+[data-theme="high-contrast"] .nf-chat-popover,
+[data-theme="high-contrast"] .nf-chat-dialog,
+[data-theme="high-contrast"] .nf-chat-usercard { border-color: rgba(255, 255, 255, 0.45); }
+[data-theme="high-contrast"] .nf-chat-hero::before { display: none; }
+[data-theme="high-contrast"] .nf-chat-name,
+[data-theme="high-contrast"] .nf-chat-role,
+[data-theme="high-contrast"] .nf-chat-new { text-shadow: none; }
+[data-theme="high-contrast"] .nf-message:hover,
+[data-theme="high-contrast"] .nf-chat-row-hover:hover { background-image: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }

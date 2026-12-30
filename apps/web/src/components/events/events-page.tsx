@@ -26,11 +26,11 @@ import { useDialogFocus } from "@/lib/use-dialog-focus";
 
 type Scope = "upcoming" | "live" | "past";
 
-const panel = "vx-panel rounded-2xl p-4";
+const panel = "vx-panel nf-page-card rounded-2xl p-4";
 const sectionTitle = "nf-heading text-[13px] font-bold uppercase tracking-[0.18em] text-white";
-const inputClass = "h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60 [color-scheme:dark]";
-const goldBtn = "inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:cursor-not-allowed disabled:opacity-50";
+const inputClass = "nf-input h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60 [color-scheme:dark]";
+const goldBtn = "nf-btn-primary inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50";
+const ghostBtn = "nf-btn-ghost inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:cursor-not-allowed disabled:opacity-50";
 
 function errorText(error: unknown) {
   if (axios.isAxiosError(error)) return (error.response?.data as { error?: string } | undefined)?.error ?? error.message;
@@ -175,11 +175,11 @@ export function EventsPage() {
   const canManage = (event: VexoraEvent) => event.createdById === user?.id;
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="nf-page-enter grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="nf-heading text-xl font-bold text-white">Events &amp; Tournaments</h1>
+            <h1 className="nf-heading nf-title-gradient text-xl font-bold text-white">Events &amp; Tournaments</h1>
             <p className="text-xs text-slate-400">Compete. Win. Dominate. Every event and bracket across your forges.</p>
           </div>
           <button type="button" onClick={() => setCreateOpen(true)} className={goldBtn}>
@@ -190,25 +190,26 @@ export function EventsPage() {
         {notice ? (
           <div className="flex items-center justify-between rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-100">
             {notice}
-            <button type="button" onClick={() => setNotice(null)} title="Dismiss"><X className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => setNotice(null)} title="Dismiss" aria-label="Dismiss"><X className="h-3.5 w-3.5" /></button>
           </div>
         ) : null}
 
-        <div className="flex gap-1 rounded-xl border border-white/5 bg-[#0d1119] p-1">
+        <div className="nf-page-seg flex gap-1 rounded-xl border border-white/5 bg-[#0d1119] p-1">
           {(["upcoming", "live", "past"] as Scope[]).map((entry) => (
             <button
               key={entry}
               type="button"
+              data-active={scope === entry}
               onClick={() => {
                 setScope(entry);
                 setSelectedDay(null);
               }}
-              className={`flex-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
+              className={`nf-page-tab flex-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] ${
                 scope === entry ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white"
               }`}
             >
               {entry}
-              {entry === "live" && liveQuery.data?.events.length ? <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 text-[9px] text-white">{liveQuery.data.events.length}</span> : null}
+              {entry === "live" && liveQuery.data?.events.length ? <span className="nf-badge-count ml-1.5 rounded-full bg-rose-500 px-1.5 text-[9px] text-white">{liveQuery.data.events.length}</span> : null}
             </button>
           ))}
         </div>
@@ -217,9 +218,9 @@ export function EventsPage() {
           {/* Calendar */}
           <div className={panel}>
             <div className="mb-3 flex items-center justify-between">
-              <button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="rounded-md p-1 text-slate-400 hover:text-white" title="Previous month"><ChevronLeft className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="nf-icon-btn rounded-md p-1 text-slate-400 hover:text-white" title="Previous month" aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></button>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white">{month.toLocaleDateString([], { month: "long", year: "numeric" })}</p>
-              <button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="rounded-md p-1 text-slate-400 hover:text-white" title="Next month"><ChevronRight className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="nf-icon-btn rounded-md p-1 text-slate-400 hover:text-white" title="Next month" aria-label="Next month"><ChevronRight className="h-4 w-4" /></button>
             </div>
             <div className="grid grid-cols-7 gap-1 text-center text-[10px] uppercase text-slate-500">
               {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => <span key={day}>{day}</span>)}
@@ -235,7 +236,8 @@ export function EventsPage() {
                     key={day.toISOString()}
                     type="button"
                     onClick={() => setSelectedDay(selected ? null : day)}
-                    className={`relative flex h-8 items-center justify-center rounded-md text-xs transition ${
+                    data-selected={selected}
+                    className={`nf-page-day relative flex h-8 items-center justify-center rounded-md text-xs ${
                       selected ? "bg-amber-400 text-slate-950" : today ? "border border-amber-400/60 text-amber-200" : inMonth ? "text-slate-200 hover:bg-white/5" : "text-slate-600"
                     }`}
                   >
@@ -259,14 +261,14 @@ export function EventsPage() {
             {eventsQuery.isLoading ? (
               <LoadingNote label="Loading events..." onRetry={() => void eventsQuery.refetch()} />
             ) : visibleEvents.length ? (
-              <ul className="space-y-2">
+              <ul className="nf-page-stagger space-y-2">
                 {visibleEvents.map((event) => {
                   const mine = isMine(event);
                   const going = event.participants?.filter((entry) => entry.status !== "INTERESTED").length ?? 0;
                   return (
-                    <li key={event.id} className={`rounded-xl border p-3 transition ${activeEventId === event.id ? "border-amber-400/60 bg-amber-500/5" : "border-white/5 bg-[#11151e]"}`}>
+                    <li key={event.id} data-active={activeEventId === event.id} className={`nf-page-row rounded-xl border p-3 ${activeEventId === event.id ? "border-amber-400/60 bg-amber-500/5" : "border-white/5 bg-[#11151e]"}`}>
                       <div className="flex gap-3">
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-[radial-gradient(circle,rgba(46,164,255,0.3),transparent_70%)] text-amber-300">
+                        <div className="nf-tile flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 text-amber-300">
                           {event.type === "TOURNAMENT" ? <Trophy className="h-6 w-6" /> : <Calendar className="h-6 w-6" />}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -295,8 +297,8 @@ export function EventsPage() {
                           ) : null}
                           {canManage(event) && event.status === "SCHEDULED" ? (
                             <div className="flex gap-1">
-                              <button type="button" title="Start now" className="rounded-md border border-white/10 p-1.5 text-emerald-300 hover:border-emerald-400/50" disabled={startMutation.isPending} onClick={() => startMutation.mutate(event.id)}><Play className="h-3.5 w-3.5" /></button>
-                              <button type="button" title="Delete" className="rounded-md border border-white/10 p-1.5 text-rose-300 hover:border-rose-400/50" disabled={deleteMutation.isPending} onClick={() => window.confirm(`Delete "${event.title}"?`) && deleteMutation.mutate(event.id)}><Trash2 className="h-3.5 w-3.5" /></button>
+                              <button type="button" title="Start now" aria-label="Start now" className="rounded-md border border-white/10 p-1.5 text-emerald-300 hover:border-emerald-400/50" disabled={startMutation.isPending} onClick={() => startMutation.mutate(event.id)}><Play className="h-3.5 w-3.5" /></button>
+                              <button type="button" title="Delete" aria-label="Delete" className="rounded-md border border-white/10 p-1.5 text-rose-300 hover:border-rose-400/50" disabled={deleteMutation.isPending} onClick={() => window.confirm(`Delete "${event.title}"?`) && deleteMutation.mutate(event.id)}><Trash2 className="h-3.5 w-3.5" /></button>
                             </div>
                           ) : null}
                         </div>
@@ -313,8 +315,8 @@ export function EventsPage() {
       </div>
 
       {/* Right column */}
-      <aside className="space-y-4">
-        <div className={`${panel} relative overflow-hidden`}>
+      <aside className="nf-page-stagger space-y-4">
+        <div className={`${panel} nf-edge relative overflow-hidden`}>
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(46,164,255,0.25),transparent_50%)]" />
           <div className="relative">
             <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-rose-400">
@@ -325,18 +327,18 @@ export function EventsPage() {
                 <h3 className="nf-heading mt-2 text-lg font-bold text-white">{spotlight.title}</h3>
                 <p className="text-xs text-slate-400">{[spotlight.game, spotlight.forge?.name ?? "Global"].filter(Boolean).join(" · ")}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-center">
-                  <div className="rounded-lg border border-white/5 bg-[#11151e] p-2">
+                  <div className="nf-raised rounded-lg border border-white/5 bg-[#11151e] p-2">
                     <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">Bracket</p>
                     <p className="text-sm font-semibold text-white">{spotlight.participants?.length ?? 0} teams</p>
                   </div>
-                  <div className="rounded-lg border border-white/5 bg-[#11151e] p-2">
+                  <div className="nf-raised rounded-lg border border-white/5 bg-[#11151e] p-2">
                     <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">Prize</p>
                     <p className="text-sm font-semibold text-white">{spotlight.prizePool || "Glory"}</p>
                   </div>
                 </div>
                 {countdown && !countdown.past ? (
                   <div className="mt-4 text-center">
-                    <p className="nf-heading text-3xl font-bold text-amber-300">
+                    <p className="nf-heading nf-num nf-page-glow-text text-3xl font-bold text-amber-300">
                       {countdown.h}h {String(countdown.m).padStart(2, "0")}m {String(countdown.s).padStart(2, "0")}s
                     </p>
                     <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">until start</p>
@@ -472,7 +474,7 @@ function BracketView({
                 return (
                   <div
                     key={matchIndex}
-                    className={`rounded-lg border bg-[#11151e] text-xs ${full ? "p-2" : "p-1.5"} ${
+                    className={`nf-page-row rounded-lg border bg-[#11151e] text-xs ${full ? "p-2" : "p-1.5"} ${
                       bye ? "border-white/5" : "border-white/10"
                     }`}
                   >
@@ -528,8 +530,8 @@ function BracketModal({
 
   return createPortal(
     <div {...dialog} className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-6">
-      <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-md" onClick={onClose} />
-      <div className="relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-amber-500/25 bg-[#0d1119] shadow-[0_30px_90px_rgba(0,0,0,0.65)]">
+      <div className="nf-page-backdrop absolute inset-0 bg-slate-950/80 backdrop-blur-md" onClick={onClose} />
+      <div className="nf-page-modal relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-amber-500/25 bg-[#0d1119] shadow-[0_30px_90px_rgba(0,0,0,0.65)]">
         <header className="flex items-start justify-between gap-3 border-b border-white/5 px-5 py-4">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-300">Tournament bracket</p>
@@ -596,33 +598,33 @@ function CreateEventDialog({ defaultForgeId, onClose, onCreated }: { defaultForg
 
   return (
     <div {...dialog} className="fixed inset-0 z-[120] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-lg rounded-2xl border border-amber-500/25 bg-[#0d1119] p-5 shadow-[0_30px_80px_rgba(0,0,0,0.7)]">
+      <div className="nf-page-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="nf-page-modal relative w-full max-w-lg rounded-2xl border border-amber-500/25 bg-[#0d1119] p-5 shadow-[0_30px_80px_rgba(0,0,0,0.7)]">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="nf-heading text-base font-bold text-white">Create {type === "TOURNAMENT" ? "tournament" : "event"}</h2>
           <button type="button" onClick={onClose} className="rounded-md p-1 text-slate-400 hover:text-white" title="Close" aria-label="Close"><X className="h-4 w-4" /></button>
         </div>
-        <div className="mb-3 flex gap-1 rounded-lg border border-white/5 bg-[#11151e] p-1">
+        <div className="nf-page-seg mb-3 flex gap-1 rounded-lg border border-white/5 bg-[#11151e] p-1">
           {(["EVENT", "TOURNAMENT"] as const).map((entry) => (
-            <button key={entry} type="button" onClick={() => setType(entry)} className={`flex-1 rounded-md px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] ${type === entry ? "bg-amber-400 text-slate-950" : "text-slate-400"}`}>
+            <button key={entry} type="button" data-active={type === entry} onClick={() => setType(entry)} className={`nf-page-tab flex-1 rounded-md px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] ${type === entry ? "bg-amber-400 text-slate-950" : "text-slate-400"}`}>
               {entry === "EVENT" ? "Event" : "Tournament"}
             </button>
           ))}
         </div>
         <div className="space-y-3">
-          <input className={inputClass} placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
+          <input aria-label="Event title" className={inputClass} placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
           <div className="grid gap-3 sm:grid-cols-2">
-            <input className={inputClass} placeholder="Game (optional)" value={game} onChange={(e) => setGame(e.target.value)} maxLength={80} />
-            <input type="datetime-local" className={inputClass} value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
+            <input aria-label="Game (optional)" className={inputClass} placeholder="Game (optional)" value={game} onChange={(e) => setGame(e.target.value)} maxLength={80} />
+            <input aria-label="Start date and time" type="datetime-local" className={inputClass} value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
           </div>
-          <textarea className={`${inputClass} h-20 py-2`} placeholder="What should people expect?" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
+          <textarea aria-label="What should people expect?" className={`${inputClass} h-20 py-2`} placeholder="What should people expect?" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
           <div className="grid gap-3 sm:grid-cols-3">
-            <select className={inputClass} value={forgeId} onChange={(e) => setForgeId(e.target.value)}>
+            <select aria-label="Which forge the event is for" className={inputClass} value={forgeId} onChange={(e) => setForgeId(e.target.value)}>
               <option value="">Global (all forges)</option>
               {(forgesQuery.data?.forges ?? []).map((forge) => <option key={forge.id} value={forge.id}>{forge.name}</option>)}
             </select>
-            <input type="number" min={2} max={1024} className={inputClass} placeholder="Max players" value={maxParticipants} onChange={(e) => setMaxParticipants(e.target.value)} />
-            <input className={inputClass} placeholder="Prize pool" value={prizePool} onChange={(e) => setPrizePool(e.target.value)} maxLength={120} />
+            <input aria-label="Maximum players" type="number" min={2} max={1024} className={inputClass} placeholder="Max players" value={maxParticipants} onChange={(e) => setMaxParticipants(e.target.value)} />
+            <input aria-label="Prize pool" className={inputClass} placeholder="Prize pool" value={prizePool} onChange={(e) => setPrizePool(e.target.value)} maxLength={120} />
           </div>
           {error ? <p className="text-xs text-rose-300">{error}</p> : null}
           <div className="flex justify-end gap-2 pt-1">

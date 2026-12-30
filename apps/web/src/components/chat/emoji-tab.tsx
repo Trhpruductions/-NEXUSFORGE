@@ -65,7 +65,7 @@ export function EmojiTab({ forge, setNotice }: { forge: ForgeDetail; setNotice: 
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-white/[0.07] bg-[#0d1119]/85 p-3">
+      <div className="rounded-xl border border-white/[0.07] bg-[#0d1119]/85 p-3 nf-set-panel">
         <p className="text-xs text-slate-300">
           Upload images members can use in messages and reactions by typing <code className="rounded bg-black/40 px-1 text-amber-100">:name:</code>. PNG, GIF, WebP or JPEG, up to 256 KB. {emojis.length}/{max} used.
         </p>
@@ -75,16 +75,16 @@ export function EmojiTab({ forge, setNotice }: { forge: ForgeDetail; setNotice: 
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview} alt="" className="h-12 w-12 rounded-lg bg-black/30 object-contain p-1" />
           ) : (
-            <button type="button" onClick={() => fileInput.current?.click()} disabled={emojis.length >= max} className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-violet-400/40 text-violet-200 transition hover:bg-violet-500/10 disabled:opacity-40" title="Choose an image">
+            <button type="button" onClick={() => fileInput.current?.click()} disabled={emojis.length >= max} className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-violet-400/40 text-violet-200 transition hover:bg-violet-500/10 disabled:opacity-40 nf-set-lift" title="Choose an image">
               <ImagePlus className="h-5 w-5" />
             </button>
           )}
           {file ? (
             <>
               <label className="flex items-center gap-1 text-sm text-slate-300">
-                :<input value={name} onChange={(event) => setName(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 30))} className="h-9 w-40 rounded-lg border border-white/10 bg-[#11151e] px-2 text-sm text-slate-100 outline-none focus:border-violet-400/60" aria-label="Emoji name" />:
+                :<input value={name} onChange={(event) => setName(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 30))} className="h-9 w-40 rounded-lg border border-white/10 px-2 text-sm text-slate-100 outline-none nf-input nf-set-input" aria-label="Emoji name" />:
               </label>
-              <button type="button" disabled={!nameValid || add.isPending} onClick={() => add.mutate()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-3 text-xs font-bold text-slate-950 disabled:opacity-40">
+              <button type="button" disabled={!nameValid || add.isPending} onClick={() => add.mutate()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-3 text-xs font-bold text-slate-950 disabled:opacity-40 nf-set-sheen">
                 {add.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Add emoji
               </button>
               <button type="button" onClick={() => { setFile(null); setPreview(null); }} className="text-xs text-slate-400 hover:text-white">Cancel</button>
@@ -101,11 +101,11 @@ export function EmojiTab({ forge, setNotice }: { forge: ForgeDetail; setNotice: 
       ) : emojis.length ? (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {emojis.map((emoji) => (
-            <li key={emoji.id} className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#11151e] px-2 py-1.5">
+            <li key={emoji.id} className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#11151e] px-2 py-1.5 nf-set-row">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={emoji.imageUrl} alt="" className="h-7 w-7 object-contain" />
               <span className="min-w-0 flex-1 truncate text-sm text-slate-200">:{emoji.name}:</span>
-              <button type="button" title={`Delete :${emoji.name}:`} onClick={() => remove.mutate(emoji.id)} disabled={remove.isPending} className="rounded p-1 text-slate-500 hover:text-rose-300"><Trash2 className="h-3.5 w-3.5" /></button>
+              <button type="button" title={`Delete :${emoji.name}:`} aria-label={`Delete :${emoji.name}:`} onClick={() => remove.mutate(emoji.id)} disabled={remove.isPending} className="rounded p-1 text-slate-500 hover:text-rose-300"><Trash2 className="h-3.5 w-3.5" /></button>
             </li>
           ))}
         </ul>

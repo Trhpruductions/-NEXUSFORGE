@@ -83,7 +83,7 @@ function LevelBar({ levelKey, muted }: { levelKey: string; muted: boolean }) {
   const speaking = isSpeaking(level, muted);
   return (
     <span className="absolute inset-x-0 bottom-0 h-0.5 bg-transparent" aria-hidden="true">
-      <span className="block h-full bg-emerald-400 transition-[width] duration-100" style={{ width: `${speaking ? Math.min(100, level) : 0}%` }} />
+      <span className="nf-voice-level block h-full bg-emerald-400 transition-[width] duration-100" style={{ width: `${speaking ? Math.min(100, level) : 0}%` }} />
     </span>
   );
 }
@@ -121,7 +121,8 @@ const ParticipantTile = memo(function ParticipantTile({
     <div
       role="group"
       aria-label={status ? `${label}: ${status}` : label}
-      className={`relative overflow-hidden rounded-xl border bg-slate-900/80 transition ${compact ? "h-24 w-40 shrink-0" : "aspect-video w-full"} ${speaking ? "border-emerald-400 shadow-[0_0_0_1px_rgba(52,211,153,0.6),0_0_22px_rgba(52,211,153,0.25)]" : "border-white/10"}`}
+      data-speaking={speaking}
+      className={`nf-voice-tile relative overflow-hidden rounded-xl border ${compact ? "h-24 w-40 shrink-0" : "aspect-video w-full"} ${speaking ? "border-emerald-400" : "border-white/10"}`}
     >
       {participant.camera ? (
         <StreamVideo stream={participant.camera} mirror={participant.self} className="absolute inset-0 h-full w-full object-cover" />
@@ -129,9 +130,9 @@ const ParticipantTile = memo(function ParticipantTile({
         <div className="absolute inset-0 flex items-center justify-center">
           {participant.avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={participant.avatar} alt="" className={`${compact ? "h-10 w-10" : "h-16 w-16 sm:h-20 sm:w-20"} rounded-full border-2 object-cover ${speaking ? "border-emerald-400" : "border-amber-500/40"}`} />
+            <img src={participant.avatar} alt="" className={`nf-voice-avatar ${compact ? "h-10 w-10" : "h-16 w-16 sm:h-20 sm:w-20"} rounded-full border-2 object-cover ${speaking ? "border-emerald-400" : "border-amber-500/40"}`} />
           ) : (
-            <span className={`flex items-center justify-center rounded-full border-2 bg-slate-800 font-bold text-amber-100 ${compact ? "h-10 w-10 text-xs" : "h-16 w-16 text-lg sm:h-20 sm:w-20"} ${speaking ? "border-emerald-400" : "border-amber-500/40"}`}>
+            <span className={`nf-voice-avatar flex items-center justify-center rounded-full border-2 bg-slate-800 font-bold text-amber-100 ${compact ? "h-10 w-10 text-xs" : "h-16 w-16 text-lg sm:h-20 sm:w-20"} ${speaking ? "border-emerald-400" : "border-amber-500/40"}`}>
               {initials(participant.name)}
             </span>
           )}
@@ -152,7 +153,7 @@ const ParticipantTile = memo(function ParticipantTile({
       ) : null}
 
       <div className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-2">
-        <span className="inline-flex min-w-0 items-center gap-1.5 rounded-lg bg-black/65 px-2 py-1 text-xs font-semibold text-white backdrop-blur">
+        <span className="nf-voice-name inline-flex min-w-0 items-center gap-1.5 rounded-lg bg-black/65 px-2 py-1 text-xs font-semibold text-white backdrop-blur">
           {participant.deafened ? (
             <HeadphoneOff className="h-3.5 w-3.5 shrink-0 text-rose-300" aria-hidden="true" />
           ) : participant.muted ? (
@@ -172,7 +173,7 @@ const ParticipantTile = memo(function ParticipantTile({
               aria-expanded={volumeOpen}
               aria-label={`Volume for ${participant.name}`}
               title={`Volume for ${participant.name}`}
-              className="rounded-md border border-white/10 bg-black/60 p-1 text-slate-200 hover:border-amber-400/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
+              className="nf-voice-glass-btn rounded-md border border-white/10 bg-black/60 p-1 text-slate-200 hover:border-amber-400/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
             >
               {volume === 0 ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
             </button>
@@ -180,7 +181,7 @@ const ParticipantTile = memo(function ParticipantTile({
         </span>
       </div>
       {volumeOpen && onVolume ? (
-        <div className="absolute inset-x-2 bottom-11 rounded-lg border border-white/10 bg-slate-950/95 p-2 text-[11px] text-slate-200 shadow-lg">
+        <div className="nf-chat-popover nf-chat-pop absolute inset-x-2 bottom-11 z-[2] rounded-lg border p-2 text-[11px] text-slate-200">
           <label className="flex items-center gap-2">
             <span className="shrink-0">Volume</span>
             <input type="range" min={0} max={100} step={5} value={Math.round(volume * 100)} onChange={(event) => onVolume(participant.userId, Number(event.target.value) / 100)} className="w-full accent-amber-400" aria-label={`Volume for ${participant.name}`} />
@@ -214,7 +215,7 @@ function CallDevices({ desktopVersion }: { desktopVersion: string | null }) {
   const readiness = screenShareReadiness(desktopVersion);
   const note = (text: string) => <p className="mt-1 text-[11px] text-amber-200">{text}</p>;
   return (
-    <div className="space-y-2 rounded-xl border border-white/[0.06] bg-black/20 p-3">
+    <div className="nf-voice-panel nf-chat-pop space-y-2 rounded-xl border border-white/[0.06] bg-black/20 p-3">
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <div>
         <DevicePicker id="call-mic" label="Microphone" kind="audioinput" devices={devices} value={prefs.micDeviceId} onChange={(micDeviceId) => update({ micDeviceId })} />
@@ -275,7 +276,8 @@ function ControlButton({
       title={title ?? label}
       aria-label={label}
       aria-pressed={pressed}
-      className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 disabled:cursor-not-allowed disabled:opacity-45 ${pressed ? active : "border-white/10 text-slate-200 hover:border-amber-400/50 hover:bg-white/[0.04]"}`}
+      data-on={pressed ? tone === "default" ? "accent" : tone : undefined}
+      className={`nf-voice-ctrl inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-[11px] font-semibold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 disabled:cursor-not-allowed disabled:opacity-45 ${pressed ? active : "border-white/10 text-slate-200 hover:border-amber-400/50 hover:bg-white/[0.04]"}`}
     >
       {icon}
       {/* Narrow rooms (sidebars open, small windows, popouts) show icons only, so the bar stays on one line. */}
@@ -304,10 +306,10 @@ function FocusedShare({
 }) {
   const frame = useRef<HTMLDivElement | null>(null);
   const overlayButton =
-    "inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/70 px-2 py-1 text-[11px] font-semibold text-white hover:border-amber-400/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400";
+    "nf-voice-glass-btn inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/70 px-2 py-1 text-[11px] font-semibold text-white hover:border-amber-400/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400";
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
-      <div ref={frame} className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-amber-500/30 bg-black">
+      <div ref={frame} className="nf-voice-screen relative min-h-0 flex-1 overflow-hidden rounded-xl border border-amber-500/30 bg-black">
         {poppedOut ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
             <ExternalLink className="h-6 w-6 text-amber-300" aria-hidden="true" />
@@ -349,7 +351,7 @@ function FocusedShare({
               role="tab"
               aria-selected={entry.key === share.key}
               onClick={() => onSelect(entry.key)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs ${entry.key === share.key ? "border-amber-400/60 bg-amber-500/15 text-white" : "border-white/10 text-slate-300 hover:border-white/25"}`}
+              className={`nf-voice-pill inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs ${entry.key === share.key ? "border-amber-400/60 bg-amber-500/15 text-white" : "border-white/10 text-slate-300 hover:border-white/25"}`}
             >
               <MonitorUp className="h-3.5 w-3.5" /> {entry.self ? "Your screen" : `${entry.name}'s screen`}
             </button>
@@ -526,7 +528,7 @@ export function VoiceRoomPanel({ members = [], inPopout = false }: { members?: M
           title="Move to audience"
           aria-label={`Move ${participant.name} to the audience`}
           onClick={() => emitStage("stage:speaker", { userId: participant.userId, speaker: false })}
-          className="rounded-md border border-white/10 bg-black/60 p-1 text-slate-300 hover:border-rose-400/50 hover:text-rose-200"
+          className="nf-voice-glass-btn rounded-md border border-white/10 bg-black/60 p-1 text-slate-300 hover:border-rose-400/50 hover:text-rose-200"
         >
           <ArrowDownToLine className="h-3.5 w-3.5" />
         </button>
@@ -555,11 +557,11 @@ export function VoiceRoomPanel({ members = [], inPopout = false }: { members?: M
     <div className="flex h-full min-h-0 flex-col gap-3">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300">
+          <span className="nf-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/40">
             <Radio className="h-4.5 w-4.5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="nf-heading truncate text-base font-bold text-white">{session.channelName}</h2>
+            <h2 className="nf-heading nf-chat-title nf-title-gradient truncate text-base font-bold text-white">{session.channelName}</h2>
             <p className="text-[11px] uppercase tracking-[0.14em] text-slate-500">
               {stageMode ? "Stage" : "Voice channel"} · {peopleCount} {peopleCount === 1 ? "person" : "people"} · {session.mode === "mesh" ? "Peer to peer" : "LiveKit"}
             </p>
@@ -567,7 +569,7 @@ export function VoiceRoomPanel({ members = [], inPopout = false }: { members?: M
         </div>
         <div className="flex items-center gap-2">
           {shares.length > 0 ? (
-            <div className="inline-flex rounded-lg border border-white/10 p-0.5" role="group" aria-label="Layout">
+            <div className="nf-voice-seg inline-flex rounded-lg border border-white/10 p-0.5" role="group" aria-label="Layout">
               <button type="button" aria-pressed={view === "focus"} onClick={() => setView("focus")} className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${view === "focus" ? "bg-amber-500/20 text-amber-100" : "text-slate-300 hover:text-white"}`}>
                 Screen
               </button>
@@ -576,7 +578,7 @@ export function VoiceRoomPanel({ members = [], inPopout = false }: { members?: M
               </button>
             </div>
           ) : null}
-          <span role="status" className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${badge.tone}`}>
+          <span role="status" className={`nf-voice-status inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${badge.tone}`}>
             {badge.icon} {badge.text}
           </span>
           {canPopout && !inPopout ? (
@@ -584,7 +586,7 @@ export function VoiceRoomPanel({ members = [], inPopout = false }: { members?: M
               type="button"
               onClick={() => openPopout("voice", { channelId: session.channelId })}
               title="Open the voice room in its own window (the same call)"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:border-amber-400/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
+              className="nf-btn-ghost inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
             >
               <ExternalLink className="h-3.5 w-3.5" /> Pop out
             </button>
@@ -632,7 +634,7 @@ export function VoiceRoomPanel({ members = [], inPopout = false }: { members?: M
         ) : (
           <div ref={setGridArea} className="@container flex h-full flex-col overflow-y-auto">
             {stageMode && !onStage.length ? (
-              <p className="mx-auto mt-6 max-w-md rounded-xl border border-dashed border-white/10 px-3 py-4 text-center text-xs text-slate-500">Nobody is on stage yet. A moderator can invite people up.</p>
+              <p className="nf-sunken mx-auto mt-6 max-w-md rounded-xl px-3 py-4 text-center text-xs text-slate-500">Nobody is on stage yet. A moderator can invite people up.</p>
             ) : (
               <div
                 className={`mx-auto my-auto grid w-full gap-3 ${grid.tileWidth ? "justify-center" : gridFor(onStage.length + shares.length)}`}
@@ -647,7 +649,7 @@ export function VoiceRoomPanel({ members = [], inPopout = false }: { members?: M
                       setFocusedShare(entry.key);
                       setView("focus");
                     }}
-                    className="group relative aspect-video w-full overflow-hidden rounded-xl border border-amber-500/30 bg-black text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
+                    className="nf-voice-share group relative aspect-video w-full overflow-hidden rounded-xl border border-amber-500/30 bg-black text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
                     aria-label={entry.self ? "Your screen. Open it large." : `${entry.name}'s screen. Open it large.`}
                   >
                     <StreamVideo stream={entry.stream} className="h-full w-full object-contain" />
@@ -672,17 +674,17 @@ export function VoiceRoomPanel({ members = [], inPopout = false }: { members?: M
             <ul className="flex flex-wrap gap-2">
               {/* Raised hands first, so moderators see who wants to speak. */}
               {[...audience].sort((a, b) => Number(raisedIds.has(b.userId)) - Number(raisedIds.has(a.userId))).map((participant) => (
-                <li key={participant.userId} className={`inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-2 text-xs ${raisedIds.has(participant.userId) ? "border-amber-400/50 bg-amber-500/10 text-amber-100" : "border-white/10 bg-white/[0.03] text-slate-200"}`}>
+                <li key={participant.userId} className={`nf-voice-chip inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-2 text-xs ${raisedIds.has(participant.userId) ? "border-amber-400/50 bg-amber-500/10 text-amber-100" : "border-white/10 bg-white/[0.03] text-slate-200"}`}>
                   {participant.avatar ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={participant.avatar} alt="" className="h-6 w-6 rounded-full object-cover" />
+                    <img src={participant.avatar} alt="" className="nf-chat-avatar h-6 w-6 rounded-full object-cover" />
                   ) : (
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-[10px] font-bold text-amber-100">{initials(participant.name)}</span>
                   )}
                   <span className="max-w-[10rem] truncate font-semibold">{participant.name}{participant.self ? " (you)" : ""}</span>
                   {raisedIds.has(participant.userId) ? <Hand className="h-3.5 w-3.5 text-amber-300" aria-label="Hand raised" /> : null}
                   {selfModerator && !participant.self ? (
-                    <button type="button" onClick={() => emitStage("stage:speaker", { userId: participant.userId, speaker: true })} className="inline-flex items-center gap-1 rounded-full border border-violet-400/40 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-violet-200 hover:bg-violet-500/20">
+                    <button type="button" onClick={() => emitStage("stage:speaker", { userId: participant.userId, speaker: true })} className="nf-voice-glass-btn inline-flex items-center gap-1 rounded-full border border-violet-400/40 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-violet-200 hover:bg-violet-500/20">
                       <ArrowUpToLine className="h-3 w-3" /> Invite to speak
                     </button>
                   ) : null}
@@ -696,7 +698,7 @@ export function VoiceRoomPanel({ members = [], inPopout = false }: { members?: M
       ) : null}
       {pushToTalk.enabled && selfOnStage ? (
         <p className="text-center text-xs text-slate-400">
-          Push-to-talk is on: hold <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-slate-200">`</kbd> to talk.
+          Push-to-talk is on: hold <kbd className="nf-kbd rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-slate-200">`</kbd> to talk.
           {pushToTalk.talking ? <span className="ml-1.5 font-semibold text-emerald-300">Talking</span> : null}
         </p>
       ) : null}
@@ -704,7 +706,7 @@ export function VoiceRoomPanel({ members = [], inPopout = false }: { members?: M
 
       {showDevices && session.mode === "mesh" ? <CallDevices desktopVersion={desktopVersion} /> : null}
 
-      <div className="@container/controls flex flex-wrap items-center justify-center gap-2 rounded-xl border border-white/[0.06] bg-black/30 p-2" role="toolbar" aria-label="Call controls">
+      <div className="nf-voice-dock @container/controls flex flex-wrap items-center justify-center gap-2 rounded-xl border p-2" role="toolbar" aria-label="Call controls">
         {stageMode && !selfOnStage ? (
           <ControlButton label={raisedIds.has(selfId) ? "Lower hand" : "Raise hand"} pressed={raisedIds.has(selfId)} onClick={() => emitStage("stage:raise", { raised: !raisedIds.has(selfId) })} icon={<Hand className="h-4 w-4" />} />
         ) : null}
@@ -730,7 +732,7 @@ export function VoiceRoomPanel({ members = [], inPopout = false }: { members?: M
         <button
           type="button"
           onClick={leave}
-          className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-rose-500 px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-rose-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-300"
+          className="nf-voice-leave inline-flex h-10 items-center gap-1.5 px-4 text-[11px] font-bold uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-300"
         >
           <PhoneOff className="h-4 w-4" /> Leave
         </button>

@@ -5,6 +5,7 @@ import { RouteTransition } from "@/components/layout/route-transition";
 import { TitleBarFullscreen } from "@/components/desktop/title-bar-fullscreen";
 import "./globals.css";
 import "./themes.css";
+import "./polish.css";
 
 const exo = Exo_2({
   variable: "--font-exo",

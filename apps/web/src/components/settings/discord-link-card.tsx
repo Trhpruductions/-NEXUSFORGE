@@ -59,7 +59,7 @@ export function DiscordLinkCard() {
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-200">
           <Check className="h-4 w-4 text-emerald-300" />
           <span>Linked{status.data.linkedAt ? ` on ${new Date(status.data.linkedAt).toLocaleDateString()}` : ""}. The bot&apos;s /balance and /mining show your account.</span>
-          <button type="button" onClick={() => { if (window.confirm("Unlink your Discord account? The bot will stop recognising you.")) unlink.mutate(); }} disabled={unlink.isPending} className="ml-auto inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 hover:border-rose-400/50 hover:text-rose-200">
+          <button type="button" onClick={() => { if (window.confirm("Unlink your Discord account? The bot will stop recognising you.")) unlink.mutate(); }} disabled={unlink.isPending} className="ml-auto inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 hover:border-rose-400/50 hover:text-rose-200 nf-btn-ghost">
             <Unlink className="h-3.5 w-3.5" /> Unlink
           </button>
         </div>
@@ -71,7 +71,7 @@ export function DiscordLinkCard() {
             <button
               type="button"
               onClick={() => { void navigator.clipboard?.writeText(`/link ${code.code}`).then(() => setCopied(true)).catch(() => undefined); }}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1.5 text-xs text-slate-300 hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1.5 text-xs text-slate-300 hover:text-white nf-btn-ghost"
               aria-label="Copy the link command"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />} {copied ? "Copied" : "Copy"}
@@ -82,7 +82,7 @@ export function DiscordLinkCard() {
       ) : (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-300">
           <span>Use the Nexus Forge bot&apos;s /balance and /mining with your account.</span>
-          <button type="button" onClick={() => getCode.mutate()} disabled={getCode.isPending || !accessToken} className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-400 disabled:opacity-50">
+          <button type="button" onClick={() => getCode.mutate()} disabled={getCode.isPending || !accessToken} className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-400 disabled:opacity-50 nf-set-sheen">
             {getCode.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Link Discord
           </button>
         </div>

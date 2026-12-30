@@ -15,9 +15,9 @@ import {
 } from "@/lib/api";
 import { useAuthStore, useQueryScope } from "@/store/auth-store";
 
-const input = "w-full rounded-lg border border-white/10 bg-[#11151e] px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-violet-400/60";
-const btn = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-semibold text-slate-200 transition hover:border-violet-400/50 disabled:opacity-40";
-const primary = "inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-3 text-xs font-bold text-slate-950 transition hover:brightness-110 disabled:opacity-40";
+const input = "w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 outline-none nf-input nf-set-input";
+const btn = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-semibold text-slate-200 hover:border-violet-400/50 disabled:opacity-40 nf-btn-ghost";
+const primary = "inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-3 text-xs font-bold text-slate-950 transition hover:brightness-110 disabled:opacity-40 nf-set-sheen";
 
 type Notice = (notice: { tone: "ok" | "error"; text: string } | null) => void;
 type Permission = BotCommand["requiredPermission"];
@@ -153,7 +153,7 @@ export function BotsTab({ forge, setNotice, invalidate }: { forge: ForgeDetail; 
       {forge.botInstallations.length ? (
         <div className="space-y-3">
           {forge.botInstallations.map((installation) => (
-            <div key={installation.id} className="rounded-xl border border-white/10 bg-[#0d1119] p-3">
+            <div key={installation.id} className="rounded-xl border border-white/10 bg-[#0d1119] p-3 nf-set-panel">
               <div className="flex flex-wrap items-center gap-2">
                 <Bot className="h-4 w-4 text-violet-300" />
                 <p className="text-sm font-semibold text-white">{installation.bot.name}</p>
@@ -171,7 +171,7 @@ export function BotsTab({ forge, setNotice, invalidate }: { forge: ForgeDetail; 
 
               <ul className="mt-2 space-y-1.5">
                 {installation.commands.map((command) => (
-                  <li key={command.id} className="rounded-lg border border-white/5 bg-[#11151e] px-3 py-2">
+                  <li key={command.id} className="rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 nf-set-row">
                     <div className="flex flex-wrap items-center gap-2">
                       <code className={`text-sm ${command.enabled ? "text-amber-200" : "text-slate-500 line-through"}`}>/{command.name}</code>
                       <span className="text-xs text-slate-400">{command.description || "No description"}</span>
@@ -204,11 +204,11 @@ export function BotsTab({ forge, setNotice, invalidate }: { forge: ForgeDetail; 
           ))}
         </div>
       ) : (
-        <p className="rounded-xl border border-white/10 bg-[#0d1119] p-3 text-sm text-slate-400">No bots in {forge.name} yet.</p>
+        <p className="rounded-xl border border-white/10 bg-[#0d1119] p-3 text-sm text-slate-400 nf-set-panel">No bots in {forge.name} yet.</p>
       )}
 
       {/* Add */}
-      <div className="rounded-xl border border-white/10 bg-[#0d1119] p-3">
+      <div className="rounded-xl border border-white/10 bg-[#0d1119] p-3 nf-set-panel">
         <p className="mb-2 text-[10px] uppercase tracking-[0.18em] text-slate-400">Add a bot</p>
         <div className="flex gap-2">
           <input className={input} value={inviteCode} placeholder="Bot invite code" aria-label="Bot invite code" onChange={(event) => setInviteCode(event.target.value)} />
@@ -223,7 +223,7 @@ export function BotsTab({ forge, setNotice, invalidate }: { forge: ForgeDetail; 
         <ul className="mt-2 max-h-56 space-y-1.5 overflow-y-auto">
           {catalog.isLoading ? <li className="text-xs text-slate-500">Loading bots…</li> : null}
           {(catalog.data?.bots ?? []).map((bot) => (
-            <li key={bot.id} className="flex items-center gap-2 rounded-lg border border-white/5 bg-[#11151e] px-3 py-2">
+            <li key={bot.id} className="flex items-center gap-2 rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 nf-set-row">
               <Bot className="h-4 w-4 shrink-0 text-violet-300" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-slate-100">{bot.name}</span>

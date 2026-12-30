@@ -13,7 +13,7 @@ const kinds: Array<{ value: ProblemKind; label: string }> = [
   { value: "OTHER", label: "Something else" },
 ];
 
-const field = "w-full rounded-xl border border-white/10 bg-[#0b1220] px-3 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60";
+const field = "nf-input w-full rounded-xl border border-white/10 bg-[#0b1220] px-3 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60";
 
 /** "Report a problem" on the home page: works signed in or out. */
 export function ReportProblem() {
@@ -49,8 +49,8 @@ export function ReportProblem() {
 
   if (reference) {
     return (
-      <div className="rounded-[22px] border border-emerald-400/25 bg-emerald-500/[0.06] p-6 text-center" role="status">
-        <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-300" />
+      <div className="nf-pop rounded-[22px] border border-emerald-400/25 bg-emerald-500/[0.06] p-6 text-center" role="status">
+        <CheckCircle2 className="nf-page-glow mx-auto h-8 w-8 rounded-full text-emerald-300" />
         <p className="mt-3 text-lg font-semibold text-white">Thanks, we got it.</p>
         <p className="mt-1 text-sm text-slate-300">
           The team will look into it{user || email ? " and get back to you if we need more details" : ""}.
@@ -64,14 +64,15 @@ export function ReportProblem() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-[22px] border border-white/8 bg-slate-950/60 p-5 sm:p-6" noValidate>
+    <form onSubmit={submit} className="nf-page-card space-y-4 rounded-[22px] p-5 sm:p-6" noValidate>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-white">What&apos;s wrong?</legend>
         <div className="flex flex-wrap gap-2">
           {kinds.map((option) => (
             <label
               key={option.value}
-              className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition ${kind === option.value ? "border-amber-400/60 bg-amber-500/15 text-amber-100" : "border-white/10 text-slate-300 hover:border-white/25"}`}
+              data-active={kind === option.value}
+              className={`nf-page-choice cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold ${kind === option.value ? "border-amber-400/60 bg-amber-500/15 text-amber-100" : "border-white/10 text-slate-300 hover:border-white/25"}`}
             >
               <input type="radio" name="kind" value={option.value} checked={kind === option.value} onChange={() => setKind(option.value)} className="sr-only" />
               {option.label}
@@ -105,7 +106,7 @@ export function ReportProblem() {
         <button
           type="submit"
           disabled={busy || message.trim().length < 10}
-          className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#9fd8ff,#2ea4ff_55%,#0b6fe0)] px-6 py-3 text-sm font-bold uppercase tracking-[0.14em] text-slate-950 transition hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
+          className="nf-page-cta inline-flex items-center gap-2 rounded-full bg-[linear-gradient(120deg,#9fd8ff,#2ea4ff_55%,#0b6fe0)] px-6 py-3 text-sm font-bold uppercase tracking-[0.14em] text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send report
         </button>

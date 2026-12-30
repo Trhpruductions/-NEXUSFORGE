@@ -19,10 +19,10 @@ import {
 import { classifyMediaError, isMissingDeviceError, type MediaPrefs, type ServerVoiceSeed } from "@/lib/media/media-prefs";
 import { useMediaPrefsSync, useMediaStore } from "@/lib/media/media-store";
 
-const panel = "vx-panel rounded-2xl p-4";
+const panel = "vx-panel nf-voice-panel rounded-2xl p-4";
 const sectionTitle = "nf-heading text-[13px] font-bold uppercase tracking-[0.18em] text-white";
-const goldBtn = "inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
+const goldBtn = "nf-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] disabled:opacity-50";
+const ghostBtn = "nf-btn-ghost inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 disabled:opacity-50";
 const hint = "text-[11px] text-slate-500";
 
 /**
@@ -64,7 +64,7 @@ function Notice({ tone, children }: { tone: "error" | "warn" | "info"; children:
 function PermissionPill({ label, state }: { label: string; state: PermissionValue }) {
   const text = state === "granted" ? "Allowed" : state === "denied" ? "Blocked" : state === "prompt" ? "Not asked yet" : "Unknown";
   const tone = state === "granted" ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200" : state === "denied" ? "border-rose-400/40 bg-rose-500/10 text-rose-200" : "border-white/10 bg-white/[0.03] text-slate-300";
-  return <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${tone}`}>{label}: {text}</span>;
+  return <span className={`nf-voice-status inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${tone}`}>{label}: {text}</span>;
 }
 
 function Slider({ label, value, onChange, note }: { label: string; value: number; onChange: (value: number) => void; note?: string }) {
@@ -141,13 +141,13 @@ function MicPanel({
         <Slider label="Input volume" value={prefs.inputVolume} onChange={(inputVolume) => update({ inputVolume })} note="Gain on your mic. 100 is unchanged." />
         <Slider label="Input sensitivity" value={prefs.inputSensitivity} onChange={(inputSensitivity) => update({ inputSensitivity })} note="0 always sends. Higher values mute quiet sounds." />
       </div>
-      <div className="flex gap-1 rounded-lg border border-white/10 bg-[#11151e] p-1">
+      <div className="nf-voice-seg flex gap-1 rounded-lg border border-white/10 p-1">
         {(["voice", "ptt"] as const).map((mode) => (
           <button
             key={mode}
             type="button"
             onClick={() => update({ inputMode: mode })}
-            className={`flex-1 rounded-md px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${prefs.inputMode === mode ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white"}`}
+            className={`nf-voice-pill flex-1 rounded-md px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${prefs.inputMode === mode ? "nf-btn-primary" : "text-slate-400 hover:text-white"}`}
           >
             {mode === "voice" ? "Voice activity" : "Push to talk"}
           </button>
@@ -239,8 +239,8 @@ function MicTest({ prefs, onOpened }: { prefs: MediaPrefs; onOpened: () => void 
           {running ? "Stop test" : "Start mic test"}
         </button>
       </div>
-      <div className="relative h-2.5 overflow-hidden rounded-full bg-slate-800" aria-label="Input level" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={level}>
-        <div className="h-full rounded-full bg-emerald-400 transition-[width] duration-75" style={{ width: `${level}%` }} />
+      <div className="nf-voice-track relative h-2.5 overflow-hidden rounded-full bg-slate-800" aria-label="Input level" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={level}>
+        <div className="nf-voice-meter h-full rounded-full bg-emerald-400 transition-[width] duration-75" style={{ width: `${level}%` }} />
         {threshold > 0 ? <div className="absolute -top-0.5 h-3.5 w-0.5 bg-amber-300" style={{ left: `${threshold}%` }} title="Sensitivity" /> : null}
       </div>
       {error ? <Notice tone="error">{error}</Notice> : null}
@@ -356,7 +356,7 @@ function CameraPanel({ prefs, devices, permission, onDevicesChanged }: { prefs: 
       <PermissionPill label="Camera" state={permission} />
       <DevicePicker id="settings-camera" label="Camera" kind="videoinput" devices={devices} value={prefs.cameraDeviceId} onChange={(cameraDeviceId) => update({ cameraDeviceId })} />
       {previewing ? (
-        <div className="aspect-video overflow-hidden rounded-xl border border-white/10 bg-black">
+        <div className="nf-voice-screen aspect-video overflow-hidden rounded-xl border border-white/10 bg-black">
           <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" style={{ transform: "scaleX(-1)" }} />
         </div>
       ) : null}

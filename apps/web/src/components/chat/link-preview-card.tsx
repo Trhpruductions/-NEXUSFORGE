@@ -37,8 +37,8 @@ export function LinkPreviewCard({ url }: { url: string }) {
       href={preview.url}
       target="_blank"
       rel="noopener noreferrer nofollow"
-      className="mt-2 flex max-w-lg gap-3 overflow-hidden rounded-xl border border-white/[0.07] bg-[#11151e]/90 p-3 transition hover:border-white/15"
-      style={{ boxShadow: `inset 3px 0 0 ${accent}` }}
+      className="nf-chat-card mt-2 flex max-w-lg gap-3 overflow-hidden rounded-xl border border-white/[0.07] bg-[#11151e]/90 p-3 hover:border-white/15"
+      style={{ boxShadow: `inset 3px 0 0 ${accent}, 0 14px 30px -20px rgba(0, 0, 0, 0.95)` }}
     >
       <span className="min-w-0 flex-1">
         {preview.siteName ? <span className="block truncate text-[11px] text-slate-400">{preview.siteName}</span> : null}

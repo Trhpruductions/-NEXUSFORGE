@@ -11,6 +11,7 @@ import { UserSafetyActions } from "@/components/social/user-safety-actions";
 import { createDmThread, followUser, getApiErrorMessage, getProfileSummary, sendFriendRequest, unfollowUser, updateFriendStatus } from "@/lib/api";
 import { AvatarRenderer, defaultAvatarConfig } from "@/components/avatar/avatar-renderer";
 import { useAuthStore } from "@/store/auth-store";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 import { CoverArt } from "@/components/ui/cover-art";
 import { ProfileBadgeStrip } from "@/components/profile/profile-badge-strip";
 import { badgesFromKeys } from "@/lib/brand-badges";
@@ -35,11 +36,12 @@ export function UserCard({ userId, onClose, align = "left" }: { userId: string; 
   const router = useRouter();
   const queryClient = useQueryClient();
   const { accessToken, csrfToken } = useAuthStore();
-  const ref = useRef<HTMLDivElement | null>(null);
   // Covers the trigger's wrapper: where the card anchors, and which window it belongs to.
   const anchorRef = useRef<HTMLSpanElement | null>(null);
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+  // Focus moves into the card once it is in place, stays there, Escape closes it, then focus returns to the trigger.
+  const { ref, ...dialogProps } = useDialogFocus({ open: Boolean(position), onClose, label: "Profile" });
 
   // The member list can be popped out into its own window: the card goes into that window's page, not the main one.
   useLayoutEffect(() => {
@@ -67,7 +69,7 @@ export function UserCard({ userId, onClose, align = "left" }: { userId: string; 
       top = above >= EDGE ? above : Math.max(EDGE, viewHeight - height - EDGE);
     }
     setPosition((current) => (current && current.top === top && current.left === left ? current : { top, left }));
-  }, [align, onClose]);
+  }, [align, onClose, ref]);
 
   // Re-measure after every render (the card grows once the profile loads), and follow the trigger on scroll/resize.
   useLayoutEffect(() => {
@@ -98,18 +100,13 @@ export function UserCard({ userId, onClose, align = "left" }: { userId: string; 
       if (anchorRef.current?.parentElement?.contains(target)) return;
       onClose();
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    // The document the card is shown in: clicks and keys in a popout window never reach the main window's document.
+    // The document the card is shown in: clicks in a popout window never reach the main window's document.
     const doc = anchorRef.current?.ownerDocument ?? document;
     doc.addEventListener("mousedown", onDown);
-    doc.addEventListener("keydown", onKey);
     return () => {
       doc.removeEventListener("mousedown", onDown);
-      doc.removeEventListener("keydown", onKey);
     };
-  }, [onClose]);
+  }, [onClose, ref]);
 
   const query = useQuery({
     queryKey: ["profile-summary", userId, accessToken],
@@ -157,8 +154,9 @@ export function UserCard({ userId, onClose, align = "left" }: { userId: string; 
 
   const card = (
     <div
+      {...dialogProps}
       ref={ref}
-      className="fixed z-50 max-h-[calc(100dvh-16px)] w-72 overflow-y-auto overflow-x-hidden rounded-2xl border border-amber-500/25 bg-[#0d1119] shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
+      className="nf-chat-usercard nf-chat-pop fixed z-50 max-h-[calc(100dvh-16px)] w-72 overflow-y-auto overflow-x-hidden rounded-2xl border bg-[#0d1119]"
       // Measured off-screen first, then shown in place (all before the first paint).
       style={position ? { top: position.top, left: position.left } : { top: 0, left: 0, visibility: "hidden" }}
     >
@@ -169,11 +167,11 @@ export function UserCard({ userId, onClose, align = "left" }: { userId: string; 
         ) : person ? (
           <CoverArt seed={person.id} variant="rings" className="absolute inset-0 h-full w-full" />
         ) : null}
-        <button type="button" onClick={onClose} className="absolute right-2 top-2 rounded-md bg-black/40 p-1 text-slate-300 hover:text-white" title="Close"><X className="h-3.5 w-3.5" /></button>
+        <button type="button" onClick={onClose} className="nf-voice-glass-btn absolute right-2 top-2 rounded-md bg-black/40 p-1 text-slate-300 hover:text-white" title="Close" aria-label="Close"><X className="h-3.5 w-3.5" /></button>
       </div>
       <div className="relative px-4 pb-4">
         <div className="-mt-8 flex items-end gap-3">
-          <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-4 border-[#0d1119] bg-[#11151e]">
+          <span className="nf-chat-usercard-face relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-4 border-[#0d1119] bg-[#11151e]">
             {person?.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={person.avatar} alt="" className="h-full w-full object-cover" />
@@ -203,7 +201,7 @@ export function UserCard({ userId, onClose, align = "left" }: { userId: string; 
                 ["Points", person.points],
                 ["Medals", person._count.medals],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-lg border border-white/5 bg-[#11151e] py-1.5">
+                <div key={label} className="nf-raised nf-chat-stat rounded-lg py-1.5">
                   <p className="text-sm font-bold text-white">{Number(value).toLocaleString()}</p>
                   <p className="text-[9px] uppercase tracking-[0.14em] text-slate-500">{label}</p>
                 </div>
@@ -213,22 +211,22 @@ export function UserCard({ userId, onClose, align = "left" }: { userId: string; 
             {!profile?.isSelf ? (
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {profile?.friendship?.status === "ACCEPTED" ? (
-                  <button type="button" onClick={() => messageMutation.mutate()} disabled={messageMutation.isPending} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-950 hover:bg-amber-300 disabled:opacity-50">
+                  <button type="button" onClick={() => messageMutation.mutate()} disabled={messageMutation.isPending} className="nf-btn-primary inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] disabled:opacity-50">
                     {messageMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MessageSquare className="h-3.5 w-3.5" />} Message
                   </button>
                 ) : (
-                  <button type="button" onClick={() => friendMutation.mutate()} disabled={friendDisabled || friendMutation.isPending} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-950 hover:bg-amber-300 disabled:opacity-50">
+                  <button type="button" onClick={() => friendMutation.mutate()} disabled={friendDisabled || friendMutation.isPending} className="nf-btn-primary inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] disabled:opacity-50">
                     {friendMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : friendDisabled ? <Check className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />} {friendLabel}
                   </button>
                 )}
-                <button type="button" onClick={() => followMutation.mutate()} disabled={followMutation.isPending} className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] ${profile?.isFollowing ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200" : "border-white/10 text-slate-200 hover:border-amber-400/50"}`}>
+                <button type="button" onClick={() => followMutation.mutate()} disabled={followMutation.isPending} className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] ${profile?.isFollowing ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200" : "nf-btn-ghost text-slate-200"}`}>
                   {profile?.isFollowing ? <><Check className="h-3.5 w-3.5" /> Following</> : "Follow"}
                 </button>
               </div>
             ) : null}
             {profile && !profile.isSelf ? <UserNote userId={userId} /> : null}
             {profile && !profile.isSelf && person ? <UserSafetyActions userId={userId} username={person.username} blockedByMe={Boolean(profile.blockedByMe)} /> : null}
-            <Link href={profile?.isSelf ? "/app/profile" : `/app/profile?user=${userId}`} onClick={onClose} className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-200 hover:border-amber-400/50">
+            <Link href={profile?.isSelf ? "/app/profile" : `/app/profile?user=${userId}`} onClick={onClose} className="nf-btn-ghost mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-200">
               <UserRound className="h-3.5 w-3.5" /> View profile
             </Link>
           </>

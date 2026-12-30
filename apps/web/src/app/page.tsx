@@ -249,7 +249,7 @@ export default function Home() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-violet-200">Desktop app</p>
               <h2 className="nf-heading text-3xl font-bold tracking-tight text-white sm:text-4xl">Nexus Forge on your PC.</h2>
               <p className="max-w-xl text-slate-300">
-                Its own window, a taskbar icon, and updates that install themselves. Same account, same servers as the browser.
+                Its own window, a taskbar icon, and updates that download in the background and install when you restart or close the app. Same account, same servers as the browser.
               </p>
               <ul className="space-y-1.5 pt-1 text-sm text-slate-300">
                 {["Windows 10 and 11 (64-bit)", "About 100 MB", "Free, with automatic updates"].map((point) => (

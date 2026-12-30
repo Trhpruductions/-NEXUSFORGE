@@ -64,7 +64,7 @@ export function ClipEmbed({ url, className }: { url: string; className?: string 
 
   if (embed.kind === "link") {
     return (
-      <a href={url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100 hover:bg-amber-500/20 ${className ?? ""}`}>
+      <a href={url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 nf-page-cta rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100 hover:bg-amber-500/20 ${className ?? ""}`}>
         <Clapperboard className="h-4 w-4" /> Watch clip <ExternalLink className="h-3 w-3" />
       </a>
     );
@@ -76,12 +76,12 @@ export function ClipEmbed({ url, className }: { url: string; className?: string 
 
   // Click-to-load keeps feeds light and avoids autoplaying third-party players.
   return (
-    <div className={`overflow-hidden rounded-xl border border-white/10 bg-black ${className ?? ""}`}>
+    <div className={`overflow-hidden rounded-xl border border-white/10 bg-black shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] ${className ?? ""}`}>
       {open ? (
         <iframe src={embed.src} title={embed.label} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen className="aspect-video w-full" />
       ) : (
         <button type="button" onClick={() => setOpen(true)} className="group flex aspect-video w-full flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_50%_40%,rgba(46,164,255,0.18),transparent_60%),#0b0e15] text-slate-300 transition hover:text-white">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-amber-400/50 bg-amber-500/10 text-amber-300 transition group-hover:bg-amber-400 group-hover:text-slate-950"><Play className="h-6 w-6" /></span>
+          <span className="nf-page-glow flex h-14 w-14 items-center justify-center rounded-full border border-amber-400/50 bg-amber-500/10 text-amber-300 transition group-hover:bg-amber-400 group-hover:text-slate-950"><Play className="h-6 w-6" /></span>
           <span className="text-[11px] font-semibold uppercase tracking-[0.18em]">Play {embed.label}</span>
         </button>
       )}

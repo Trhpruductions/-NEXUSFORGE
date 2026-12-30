@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -46,21 +46,27 @@ function formatEventDate(iso: string) {
   return new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
-const panel = "relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0d1119]/85 p-4 backdrop-blur";
+/** The message as a one-line preview: formatting marks dropped, spoilers kept hidden. */
+function previewText(content: string) {
+  return plainText(content)
+    .replace(/\|\|[\s\S]+?\|\|/g, "(spoiler)")
+    .replace(/```([\s\S]*?)```/g, "$1")
+    .replace(/(\*\*|__|~~)([\s\S]+?)\1/g, "$2")
+    .replace(/`([^`\n]+)`/g, "$1");
+}
+
+const panel = "nf-page-card relative overflow-hidden rounded-2xl p-4";
 const sectionTitle = "nf-heading flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.18em] text-white";
 
 /** A card tinted with its own color: a soft glow in the corner and a colored top edge. */
 function tint(hue: Hue) {
-  return {
-    backgroundImage: `radial-gradient(circle at 0% 0%, ${alpha(hue.base, 0.16)}, transparent 55%)`,
-    boxShadow: `inset 0 2px 0 ${alpha(hue.base, 0.55)}`,
-  };
+  return { "--tint": hue.base } as CSSProperties;
 }
 
 /** The small colored icon tile next to a card title. */
 function TitleIcon({ hue, icon: Icon }: { hue: Hue; icon: typeof Users }) {
   return (
-    <span className="flex h-7 w-7 items-center justify-center rounded-lg" style={{ background: alpha(hue.base, 0.18), color: hue.light }}>
+    <span className="nf-tile flex h-7 w-7 items-center justify-center rounded-lg" style={{ "--tile": hue.light } as CSSProperties}>
       <Icon className="h-4 w-4" />
     </span>
   );
@@ -69,11 +75,11 @@ function TitleIcon({ hue, icon: Icon }: { hue: Hue; icon: typeof Users }) {
 function Avatar({ src, name, size = 36 }: { src?: string | null; name: string; size?: number }) {
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" style={{ width: size, height: size, borderColor: alpha(hueFor(name).base, 0.6) }} className="shrink-0 rounded-full border-2 object-cover" />
+    <img src={src} alt="" style={{ width: size, height: size, borderColor: alpha(hueFor(name).base, 0.6), "--ring": hueFor(name).base } as CSSProperties} className="nf-page-avatar shrink-0 rounded-full border-2 object-cover" />
   ) : (
     <span
-      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.32), background: tileGradient(hueFor(name)) }}
-      className="flex shrink-0 items-center justify-center rounded-full font-bold text-slate-950 shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
+      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.32), background: tileGradient(hueFor(name)), "--ring": hueFor(name).base } as CSSProperties}
+      className="nf-page-avatar flex shrink-0 items-center justify-center rounded-full font-bold text-slate-950"
     >
       {initials(name)}
     </span>
@@ -145,7 +151,7 @@ export function HomeDashboard() {
 
   const widgetNodes: Record<HomeWidgetId, ReactNode> = {
     hero: (
-        <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0d1119]">
+        <section className="nf-page-hero relative overflow-hidden rounded-2xl border border-white/10 bg-[#0d1119]">
           {forge?.banner ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={forge.banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />
@@ -157,12 +163,12 @@ export function HomeDashboard() {
             </>
           )}
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(46,164,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(46,164,255,0.06)_1px,transparent_1px)] bg-[size:36px_36px] opacity-40" />
-          <div className="relative flex min-h-[220px] flex-col items-center justify-center px-6 py-10 text-center">
-            <Image src="/brand/nexusforge-emblem-256.png" alt="" width={72} height={72} className="mb-3 h-[72px] w-[72px] rounded-2xl border border-amber-500/40 object-cover shadow-[0_0_30px_rgba(46,164,255,0.35)]" />
-            <h1 className="nf-heading bg-gradient-to-r from-amber-200 via-white to-cyan-200 bg-clip-text text-3xl font-black uppercase tracking-[0.2em] text-transparent sm:text-4xl">Nexus Forge Gaming</h1>
+          <div className="nf-home-stage relative flex min-h-[220px] flex-col items-center justify-center px-6 py-10 text-center">
+            <Image src="/brand/nexusforge-emblem-256.png" alt="" width={72} height={72} className="nf-page-emblem mb-3 h-[72px] w-[72px] rounded-2xl border border-amber-500/40 object-cover shadow-[0_0_30px_rgba(46,164,255,0.35)]" />
+            <h1 className="nf-heading nf-title-gradient text-3xl font-black uppercase tracking-[0.2em] sm:text-4xl">Nexus Forge Gaming</h1>
             <p className="mt-2 bg-gradient-to-r from-amber-300 via-pink-300 to-violet-300 bg-clip-text text-[11px] font-semibold uppercase tracking-[0.32em] text-transparent">Built for gamers. Connected by community.</p>
             {forge ? (
-              <span className="mt-4 inline-flex items-center gap-2 rounded-full border bg-[#0d1119]/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-200" style={{ borderColor: alpha(hueFor(forge.id).base, 0.5) }}>
+              <span className="nf-page-glow mt-4 inline-flex items-center gap-2 rounded-full border bg-[#0d1119]/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-200" style={{ borderColor: alpha(hueFor(forge.id).base, 0.5) }}>
                 <span className="h-1.5 w-1.5 rounded-full" style={{ background: hueFor(forge.id).base }} /> {forge.name}
               </span>
             ) : null}
@@ -170,14 +176,14 @@ export function HomeDashboard() {
         </section>
     ),
     stats: (
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <section className="nf-page-stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
           {stats.map((stat) => (
-            <div key={stat.label} className={`${panel} flex items-center gap-3`} style={tint(stat.hue)}>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border" style={{ borderColor: alpha(stat.hue.base, 0.45), background: alpha(stat.hue.base, 0.16), color: stat.hue.light, boxShadow: `0 0 18px ${alpha(stat.hue.base, 0.25)}` }}>
+            <div key={stat.label} className={`${panel} nf-card-hover nf-home-stat group flex items-center gap-3`} style={{ ...tint(stat.hue), "--page-accent": stat.hue.base } as CSSProperties}>
+              <span className="nf-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ "--tile": stat.hue.light } as CSSProperties}>
                 <stat.icon className="h-5 w-5" />
               </span>
               <span>
-                <span className="nf-heading block text-xl font-bold text-white">{summaryQuery.isLoading ? "…" : stat.value}</span>
+                <span className="nf-heading nf-num block text-xl font-bold text-white">{summaryQuery.isLoading ? "…" : stat.value}</span>
                 <span className="block text-[11px] text-slate-400">{stat.label}</span>
               </span>
             </div>
@@ -185,7 +191,7 @@ export function HomeDashboard() {
         </section>
     ),
     event: (
-        <section className="relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-[#0d1119]">
+        <section className="nf-page-hero relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-[#0d1119]">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_50%,rgba(52,211,153,0.22),transparent_45%),radial-gradient(circle_at_10%_0%,rgba(167,139,250,0.2),transparent_45%)]" />
           <div className="relative grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-center">
             <div>
@@ -201,7 +207,7 @@ export function HomeDashboard() {
                     <span className="inline-flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-violet-300" /> {data.featuredEvent._count.participants} going</span>
                     {data.featuredEvent.game ? <span className="inline-flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-cyan-300" /> {data.featuredEvent.game}</span> : null}
                   </p>
-                  <Link href="/app/events" className="mt-4 inline-flex items-center rounded-lg bg-gradient-to-r from-emerald-300 via-teal-300 to-cyan-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-950 shadow-[0_0_18px_rgba(45,212,191,0.35)] transition hover:brightness-110">
+                  <Link href="/app/events" className="nf-page-cta mt-4 inline-flex items-center rounded-lg bg-gradient-to-r from-emerald-300 via-teal-300 to-cyan-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-950 shadow-[0_0_18px_rgba(45,212,191,0.35)] transition hover:brightness-110">
                     View details
                   </Link>
                 </>
@@ -209,14 +215,14 @@ export function HomeDashboard() {
                 <>
                   <h2 className="nf-heading mt-2 text-2xl font-bold uppercase tracking-wide text-white">Community game night</h2>
                   <p className="mt-2 max-w-lg text-sm text-slate-300">No events are scheduled yet. Create the first one and it will be featured here for the whole forge.</p>
-                  <Link href="/app/events" className="mt-4 inline-flex items-center rounded-lg bg-gradient-to-r from-emerald-300 via-teal-300 to-cyan-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-950 shadow-[0_0_18px_rgba(45,212,191,0.35)] transition hover:brightness-110">
+                  <Link href="/app/events" className="nf-page-cta mt-4 inline-flex items-center rounded-lg bg-gradient-to-r from-emerald-300 via-teal-300 to-cyan-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-950 shadow-[0_0_18px_rgba(45,212,191,0.35)] transition hover:brightness-110">
                     Schedule an event
                   </Link>
                 </>
               )}
             </div>
-            <div className="hidden h-36 w-52 items-center justify-center rounded-2xl border border-emerald-400/30 bg-[radial-gradient(circle,rgba(52,211,153,0.3),rgba(167,139,250,0.15)_45%,transparent_72%)] md:flex">
-              <Image src="/brand/nexusforge-emblem-256.png" alt="" width={96} height={96} className="h-24 w-24 rounded-2xl object-cover opacity-90" />
+            <div className="nf-home-frame hidden h-36 w-52 items-center justify-center rounded-2xl border border-emerald-400/30 bg-[radial-gradient(circle,rgba(52,211,153,0.3),rgba(167,139,250,0.15)_45%,transparent_72%)] md:flex">
+              <Image src="/brand/nexusforge-emblem-256.png" alt="" width={96} height={96} className="nf-page-emblem h-24 w-24 rounded-2xl object-cover opacity-90" />
             </div>
           </div>
         </section>
@@ -225,11 +231,11 @@ export function HomeDashboard() {
           <div className={panel} style={tint(hues.sky)}>
             <div className="mb-3 flex items-center justify-between">
               <h3 className={sectionTitle}><TitleIcon hue={hues.sky} icon={MessageCircle} /> Recent Activity</h3>
-              <Link href={selectedForgeId ? `/app/chat?forge=${selectedForgeId}` : "/app/chat"} className="text-[11px] uppercase tracking-[0.16em] text-sky-300 hover:text-sky-200">Open chat</Link>
+              <Link href={selectedForgeId ? `/app/chat?forge=${selectedForgeId}` : "/app/chat"} className="nf-page-link text-[11px] uppercase tracking-[0.16em] text-sky-300 hover:text-sky-200">Open chat</Link>
             </div>
             <ul className="space-y-3">
               {(data?.recentActivity ?? []).map((item) => (
-                <li key={item.id} className="flex gap-3">
+                <li key={item.id} className="nf-page-wash flex gap-3">
                   <Avatar src={item.author?.avatar} name={item.author?.username ?? "?"} />
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-slate-400">
@@ -237,7 +243,7 @@ export function HomeDashboard() {
                       <span>{timeAgo(item.createdAt)}</span>
                     </p>
                     <p className="truncate text-sm text-slate-200">
-                      {plainText(item.content)} <Link href={`/app/chat?forge=${selectedForgeId}&channel=${item.channel.id}`} className="text-sky-300">#{item.channel.name}</Link>
+                      {previewText(item.content)} <Link href={`/app/chat?forge=${selectedForgeId}&channel=${item.channel.id}`} className="text-sky-300">#{item.channel.name}</Link>
                     </p>
                     <p className="mt-1 flex items-center gap-3 text-[11px] text-slate-500">
                       <span className="inline-flex items-center gap-1"><Heart className="h-3 w-3 text-rose-400" /> {item.reactions}</span>
@@ -256,7 +262,7 @@ export function HomeDashboard() {
             <ul className="space-y-2.5">
               {(data?.topCreators ?? []).map((creator, index) => (
                 <li key={creator.id}>
-                  <Link href={`/app/profile?user=${creator.id}`} className="flex items-center gap-3 rounded-lg px-1 py-1 transition hover:bg-white/[0.03]">
+                  <Link href={`/app/profile?user=${creator.id}`} className="nf-page-wash flex items-center gap-3 rounded-lg px-1 py-1">
                     <span className="w-4 text-[11px] font-black" style={{ color: [hues.amber.base, "#cbd5e1", hues.orange.base][index] ?? hues.fuchsia.light }}>{index + 1}</span>
                     <Avatar src={creator.avatar} name={creator.username} size={32} />
                     <span className="min-w-0 flex-1">
@@ -280,7 +286,7 @@ export function HomeDashboard() {
           {data?.liveNow.length ? (
             <ul className="space-y-3">
               {data.liveNow.map((live) => (
-                <li key={live.id} className="overflow-hidden rounded-xl border border-white/5 bg-[#11151e]">
+                <li key={live.id} className="nf-card-hover overflow-hidden rounded-xl border border-white/5 bg-[#11151e]">
                   <div className="relative h-24 bg-[radial-gradient(circle_at_30%_30%,rgba(251,111,132,0.35),transparent_60%),radial-gradient(circle_at_80%_70%,rgba(167,139,250,0.3),transparent_55%),linear-gradient(160deg,#141a26,#0b0e15)]">
                     <span className="absolute left-2 top-2 rounded bg-rose-500 px-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white">Live</span>
                     <span className="absolute right-2 top-2 rounded bg-black/60 px-1.5 text-[10px] text-white">{compact(live.liveViewerCount)} watching</span>
@@ -304,12 +310,12 @@ export function HomeDashboard() {
           <div className="space-y-2">
             {quickActions.map((action) =>
               action.href ? (
-                <Link key={action.label} href={action.href} className="group flex items-center gap-3 rounded-lg border border-white/5 bg-[#11151e]/80 px-3 py-2 text-sm text-slate-200 transition hover:-translate-y-px hover:text-white" style={{ boxShadow: `inset 3px 0 0 ${alpha(action.hue.base, 0.7)}` }}>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-md" style={{ background: alpha(action.hue.base, 0.18), color: action.hue.light }}><action.icon className="h-4 w-4" /></span> {action.label}
+                <Link key={action.label} href={action.href} className="nf-page-spine group flex items-center gap-3 rounded-lg border border-white/5 bg-[#11151e]/80 px-3 py-2 text-sm text-slate-200 hover:-translate-y-px hover:text-white" style={tint(action.hue)}>
+                  <span className="nf-tile flex h-7 w-7 items-center justify-center rounded-md" style={{ "--tile": action.hue.light } as CSSProperties}><action.icon className="h-4 w-4" /></span> {action.label}
                 </Link>
               ) : (
-                <button key={action.label} type="button" onClick={action.onClick} className="group flex w-full items-center gap-3 rounded-lg border border-white/5 bg-[#11151e]/80 px-3 py-2 text-left text-sm text-slate-200 transition hover:-translate-y-px hover:text-white" style={{ boxShadow: `inset 3px 0 0 ${alpha(action.hue.base, 0.7)}` }}>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-md" style={{ background: alpha(action.hue.base, 0.18), color: action.hue.light }}><action.icon className="h-4 w-4" /></span> {action.label}
+                <button key={action.label} type="button" onClick={action.onClick} className="nf-page-spine group flex w-full items-center gap-3 rounded-lg border border-white/5 bg-[#11151e]/80 px-3 py-2 text-left text-sm text-slate-200 hover:-translate-y-px hover:text-white" style={tint(action.hue)}>
+                  <span className="nf-tile flex h-7 w-7 items-center justify-center rounded-md" style={{ "--tile": action.hue.light } as CSSProperties}><action.icon className="h-4 w-4" /></span> {action.label}
                 </button>
               ),
             )}
@@ -353,7 +359,7 @@ export function HomeDashboard() {
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="col-span-full flex justify-end">
         {!editing ? (
-          <button type="button" onClick={startEditing} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300 hover:border-amber-400/50 hover:text-white">
+          <button type="button" onClick={startEditing} className="nf-btn-ghost inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300 hover:border-amber-400/50 hover:text-white">
             <SlidersHorizontal className="h-3.5 w-3.5" /> Customize
           </button>
         ) : null}
@@ -364,17 +370,17 @@ export function HomeDashboard() {
         </div>
       ) : null}
 
-      <div className="min-w-0 space-y-4">
+      <div className="nf-page-stagger min-w-0 space-y-4">
         {mainBlocks}
         {mainItems.length === 0 ? <p className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-500">Every main widget is hidden. Use Customize to bring some back.</p> : null}
       </div>
 
-      <aside className="space-y-4">
+      <aside className="nf-page-stagger space-y-4">
         {sideItems.map((item) => <Fragment key={item.id}>{widgetNodes[item.id]}</Fragment>)}
       </aside>
 
       {/* Brand strip from the design reference */}
-      <footer className="relative col-span-full mt-1 flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0d1119]/85 px-4 py-2.5">
+      <footer className="relative col-span-full mt-1 flex flex-wrap items-center justify-between gap-3 overflow-hidden nf-page-card rounded-2xl px-4 py-2.5">
         <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-violet-500/70 via-amber-400/80 to-cyan-400/70" />
         <div className="flex items-center gap-3">
           <Image src="/brand/nexusforge-emblem-256.png" alt="" width={28} height={28} className="h-7 w-7 rounded-lg object-cover" />

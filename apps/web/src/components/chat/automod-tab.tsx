@@ -6,9 +6,9 @@ import { AtSign, Bot, Check, Link2, Loader2, Plus, ShieldAlert, Trash2, Type, Us
 import { createAutoModRule, deleteAutoModRule, getApiErrorMessage, listAutoModRules, updateAutoModRule, type AutoModRule, type ForgeDetail } from "@/lib/api";
 import { useAuthStore, useQueryScope } from "@/store/auth-store";
 
-const input = "w-full rounded-lg border border-white/10 bg-[#11151e] px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-violet-400/60";
-const btn = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-semibold text-slate-200 transition hover:border-violet-400/50 disabled:opacity-40";
-const primary = "inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-3 text-xs font-bold text-slate-950 transition hover:brightness-110 disabled:opacity-40";
+const input = "w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 outline-none nf-input nf-set-input";
+const btn = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-semibold text-slate-200 hover:border-violet-400/50 disabled:opacity-40 nf-btn-ghost";
+const primary = "inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-3 text-xs font-bold text-slate-950 transition hover:brightness-110 disabled:opacity-40 nf-set-sheen";
 
 type Draft = Omit<AutoModRule, "id" | "forgeId" | "createdAt" | "updatedAt" | "position" | "createdById">;
 
@@ -81,12 +81,12 @@ function RuleEditor({ forge, initial, onSave, onCancel, saving }: { forge: Forge
         <legend className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">When it matches</legend>
         <label className="flex items-center gap-2 text-xs text-slate-200"><input type="checkbox" checked={draft.blockMessage} onChange={(event) => setDraft({ ...draft, blockMessage: event.target.checked })} /> Block the message</label>
         {draft.blockMessage ? (
-          <input className={`${input} text-xs`} maxLength={150} placeholder="Message shown to the sender (optional)" value={draft.customMessage ?? ""} onChange={(event) => setDraft({ ...draft, customMessage: event.target.value || null })} />
+          <input aria-label="Message shown to the sender (optional)" className={`${input} text-xs`} maxLength={150} placeholder="Message shown to the sender (optional)" value={draft.customMessage ?? ""} onChange={(event) => setDraft({ ...draft, customMessage: event.target.value || null })} />
         ) : null}
         <label className="flex items-center gap-2 text-xs text-slate-200"><input type="checkbox" checked={draft.alertModerators} onChange={(event) => setDraft({ ...draft, alertModerators: event.target.checked })} /> Alert moderators</label>
         <label className="flex flex-wrap items-center gap-2 text-xs text-slate-200">
           Time out the sender:
-          <select className="h-8 rounded-lg border border-white/10 bg-[#11151e] px-2 text-xs text-slate-100" value={draft.timeoutMinutes ?? 0} onChange={(event) => setDraft({ ...draft, timeoutMinutes: Number(event.target.value) ? (Number(event.target.value) as Draft["timeoutMinutes"]) : null })}>
+          <select className="h-8 rounded-lg border border-white/10 px-2 text-xs text-slate-100 outline-none nf-input nf-set-input" value={draft.timeoutMinutes ?? 0} onChange={(event) => setDraft({ ...draft, timeoutMinutes: Number(event.target.value) ? (Number(event.target.value) as Draft["timeoutMinutes"]) : null })}>
             <option value={0}>No</option>
             <option value={1}>60 seconds</option>
             <option value={5}>5 minutes</option>
@@ -163,7 +163,7 @@ export function AutoModTab({ forge, setNotice }: { forge: ForgeDetail; setNotice
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-[#0d1119]/85 p-3">
+      <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-[#0d1119]/85 p-3 nf-set-panel">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-200"><Bot className="h-5 w-5" /></span>
         <p className="text-xs text-slate-300">AutoMod checks every message (and edit) before it&apos;s posted. Matches can be blocked, sent to moderators, or get the sender timed out. Everything it does is in the Audit log.</p>
       </div>
@@ -177,7 +177,7 @@ export function AutoModTab({ forge, setNotice }: { forge: ForgeDetail; setNotice
             {presets.map((preset) => {
               const info = typeInfo[preset.draft.type];
               return (
-                <button key={preset.title} type="button" onClick={() => setEditing({ id: null, draft: preset.draft })} className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#11151e] px-3 py-2 text-left text-sm text-slate-200 transition hover:border-violet-400/40">
+                <button key={preset.title} type="button" onClick={() => setEditing({ id: null, draft: preset.draft })} className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#11151e] px-3 py-2 text-left text-sm text-slate-200 transition hover:border-violet-400/40 nf-set-row">
                   <info.icon className={`h-4 w-4 shrink-0 ${info.color}`} /> {preset.title}
                 </button>
               );
@@ -208,7 +208,7 @@ export function AutoModTab({ forge, setNotice }: { forge: ForgeDetail; setNotice
                 </div>
                 <label className="flex items-center gap-1.5 text-xs text-slate-300"><input type="checkbox" checked={rule.enabled} disabled={toggle.isPending} onChange={() => toggle.mutate(rule)} /> On</label>
                 <button type="button" className={btn} onClick={() => setEditing({ id: rule.id, draft: rule })}>Edit</button>
-                <button type="button" className={btn} title="Delete rule" disabled={remove.isPending} onClick={() => remove.mutate(rule)}><Trash2 className="h-3.5 w-3.5" /></button>
+                <button type="button" className={btn} title="Delete rule" aria-label="Delete rule" disabled={remove.isPending} onClick={() => remove.mutate(rule)}><Trash2 className="h-3.5 w-3.5" /></button>
               </li>
             );
           })}

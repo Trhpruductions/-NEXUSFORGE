@@ -52,7 +52,7 @@ export function PostComments({ postId, postAuthorId, onCountChange }: { postId: 
       {query.isLoading ? (
         <p className="flex items-center gap-2 text-xs text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading comments...</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="nf-page-stagger space-y-2">
           {(query.data ?? []).map((comment) => (
             <li key={comment.id} className="group flex items-start gap-2">
               <Link href={`/app/profile?user=${comment.author.id}`} className="shrink-0">
@@ -63,7 +63,7 @@ export function PostComments({ postId, postAuthorId, onCountChange }: { postId: 
                   <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-slate-800 text-[10px] font-bold text-amber-100">{comment.author.username.slice(0, 2).toUpperCase()}</span>
                 )}
               </Link>
-              <div className="min-w-0 flex-1 rounded-lg bg-[#11151e] px-2.5 py-1.5">
+              <div className="nf-page-bubble min-w-0 flex-1 rounded-lg bg-[#11151e] px-2.5 py-1.5">
                 <p className="text-[11px] text-slate-500">
                   <Link href={`/app/profile?user=${comment.author.id}`} className="font-semibold text-slate-200 hover:text-amber-200">{comment.author.displayName || comment.author.username}</Link>
                   {comment.author.isStaff ? <span className="ml-1.5 text-sky-300">Staff</span> : null}
@@ -94,9 +94,9 @@ export function PostComments({ postId, postAuthorId, onCountChange }: { postId: 
           maxLength={1000}
           placeholder="Write a comment..."
           aria-label="Write a comment"
-          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#0a0d14] px-3 py-1.5 text-sm text-white outline-none placeholder:text-slate-600 focus:border-amber-400/60"
+          className="nf-input min-w-0 flex-1 rounded-lg border border-white/10 bg-[#0a0d14] px-3 py-1.5 text-sm text-white outline-none placeholder:text-slate-600 focus:border-amber-400/60"
         />
-        <button type="submit" disabled={!draft.trim() || add.isPending} className="rounded-lg bg-amber-400 p-2 text-slate-950 hover:bg-amber-300 disabled:opacity-40" aria-label="Post comment">
+        <button type="submit" disabled={!draft.trim() || add.isPending} className="nf-btn-primary rounded-lg bg-amber-400 p-2 text-slate-950 hover:bg-amber-300 disabled:opacity-40" aria-label="Post comment">
           {add.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
         </button>
       </form>

@@ -49,19 +49,19 @@ export function GetStartedPanel({ inviteCode, hidden }: { inviteCode: string | n
 
   if (!open || hidden) return null;
 
-  const actionClass = "flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-left text-sm text-slate-100 transition hover:border-amber-400/50 hover:bg-white/[0.06]";
+  const actionClass = "nf-shell-action flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-left text-sm text-slate-100";
 
   return (
     <aside
       aria-label="Get started"
-      className="fixed bottom-4 right-4 z-40 hidden w-[min(340px,calc(100vw-2rem))] rounded-2xl border border-amber-400/25 bg-[#0d1119]/95 p-4 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:block"
+      className="nf-glass nf-shell-card nf-pop fixed bottom-4 right-4 z-40 hidden w-[min(340px,calc(100vw-2rem))] rounded-2xl p-4 sm:block"
     >
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-white">Make it yours</p>
           <p className="mt-0.5 text-[12px] text-slate-400">Bring your squad in. It only takes a minute.</p>
         </div>
-        <button type="button" onClick={() => close(false)} aria-label="Close" className="rounded-md p-1 text-slate-500 transition hover:bg-white/5 hover:text-slate-200">
+        <button type="button" onClick={() => close(false)} aria-label="Close" className="nf-icon-btn rounded-md p-1 text-slate-500">
           <X className="h-4 w-4" />
         </button>
       </div>

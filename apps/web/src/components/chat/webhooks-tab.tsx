@@ -6,8 +6,8 @@ import { Check, Copy, Loader2, Plus, RefreshCw, Trash2, Webhook } from "lucide-r
 import { createWebhook, deleteWebhook, getApiErrorMessage, listWebhooks, resetWebhook, updateWebhook, type ForgeDetail } from "@/lib/api";
 import { useAuthStore, useQueryScope } from "@/store/auth-store";
 
-const input = "h-9 rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none focus:border-violet-400/60";
-const btn = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-semibold text-slate-200 transition hover:border-violet-400/50 disabled:opacity-40";
+const input = "h-9 rounded-lg border border-white/10 px-3 text-sm text-slate-100 outline-none nf-input nf-set-input";
+const btn = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-semibold text-slate-200 hover:border-violet-400/50 disabled:opacity-40 nf-btn-ghost";
 
 /** Forge settings > Webhooks (manage channels): secret URLs that post into a channel. */
 export function WebhooksTab({ forge, setNotice }: { forge: ForgeDetail; setNotice: (notice: { tone: "ok" | "error"; text: string } | null) => void }) {
@@ -71,14 +71,14 @@ export function WebhooksTab({ forge, setNotice }: { forge: ForgeDetail; setNotic
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-[#0d1119]/85 p-3">
+      <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-[#0d1119]/85 p-3 nf-set-panel">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-200"><Webhook className="h-5 w-5" /></span>
         <p className="text-xs text-slate-300">
           A webhook is a secret URL that lets another app post into a channel: stream alerts, game-server logs, GitHub updates. Anyone with the URL can post, so keep it private. Webhook posts never ping anyone.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-end gap-2 rounded-xl border border-white/[0.07] bg-[#0d1119]/85 p-3">
+      <div className="flex flex-wrap items-end gap-2 rounded-xl border border-white/[0.07] bg-[#0d1119]/85 p-3 nf-set-panel">
         <label className="text-xs text-slate-400">Name<input className={`${input} mt-1 block w-48`} value={name} maxLength={80} onChange={(event) => setName(event.target.value)} placeholder="Stream alerts" /></label>
         <label className="text-xs text-slate-400">
           Posts in
@@ -86,7 +86,7 @@ export function WebhooksTab({ forge, setNotice }: { forge: ForgeDetail; setNotic
             {textChannels.map((channel) => <option key={channel.id} value={channel.id}>#{channel.name}</option>)}
           </select>
         </label>
-        <button type="button" disabled={!name.trim() || !channelId || create.isPending} onClick={() => create.mutate()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-sky-400 via-cyan-300 to-violet-300 px-3 text-xs font-bold text-slate-950 disabled:opacity-40">
+        <button type="button" disabled={!name.trim() || !channelId || create.isPending} onClick={() => create.mutate()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-sky-400 via-cyan-300 to-violet-300 px-3 text-xs font-bold text-slate-950 disabled:opacity-40 nf-set-sheen">
           {create.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />} Create webhook
         </button>
       </div>
@@ -108,7 +108,7 @@ export function WebhooksTab({ forge, setNotice }: { forge: ForgeDetail; setNotic
       ) : webhooks.length ? (
         <ul className="space-y-1.5">
           {webhooks.map((webhook) => (
-            <li key={webhook.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.07] bg-[#0d1119]/85 px-3 py-2">
+            <li key={webhook.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.07] bg-[#0d1119]/85 px-3 py-2 nf-set-panel">
               <Webhook className="h-4 w-4 shrink-0 text-sky-300" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-white">{webhook.name}</p>
@@ -116,14 +116,14 @@ export function WebhooksTab({ forge, setNotice }: { forge: ForgeDetail; setNotic
                   #{channelName(webhook.channelId)} · {webhook.lastUsedAt ? `last used ${new Date(webhook.lastUsedAt).toLocaleString()}` : "never used"}
                 </p>
               </div>
-              <select aria-label="Move to channel" className="h-8 rounded-lg border border-white/10 bg-[#11151e] px-2 text-xs text-slate-200" value={webhook.channelId} disabled={move.isPending} onChange={(event) => move.mutate({ id: webhook.id, channelId: event.target.value })}>
+              <select aria-label="Move to channel" className="h-8 rounded-lg border border-white/10 px-2 text-xs text-slate-200 outline-none nf-input nf-set-input" value={webhook.channelId} disabled={move.isPending} onChange={(event) => move.mutate({ id: webhook.id, channelId: event.target.value })}>
                 {textChannels.map((channel) => <option key={channel.id} value={channel.id}>#{channel.name}</option>)}
               </select>
               <button type="button" className={btn} title="Make a new secret URL" disabled={reset.isPending} onClick={() => reset.mutate(webhook.id)}><RefreshCw className="h-3.5 w-3.5" /> New URL</button>
               {confirmDelete === webhook.id ? (
                 <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-rose-500/50 bg-rose-950/40 px-3 text-xs font-semibold text-rose-100" disabled={remove.isPending} onClick={() => remove.mutate(webhook.id)}>Confirm delete</button>
               ) : (
-                <button type="button" className={btn} title="Delete webhook" onClick={() => setConfirmDelete(webhook.id)}><Trash2 className="h-3.5 w-3.5" /></button>
+                <button type="button" className={btn} title="Delete webhook" aria-label="Delete webhook" onClick={() => setConfirmDelete(webhook.id)}><Trash2 className="h-3.5 w-3.5" /></button>
               )}
             </li>
           ))}

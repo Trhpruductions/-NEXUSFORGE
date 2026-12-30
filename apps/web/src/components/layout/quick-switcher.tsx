@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { AtSign, Compass, Hash, LayoutGrid, Megaphone, Radio, Search, Volume2 } from "lucide-react";
 import { listDmThreads, type Channel, type Forge } from "@/lib/api";
-import { alpha, hues, hueFor } from "@/lib/colors";
+import { hues, hueFor } from "@/lib/colors";
 import { useAuthStore, useQueryScope } from "@/store/auth-store";
 import { useDialogFocus } from "@/lib/use-dialog-focus";
 
@@ -162,8 +162,8 @@ export function QuickSwitcher({
 
   return createPortal(
     <div className="fixed inset-0 z-[1150] flex items-start justify-center px-3 pt-[12vh]">
-      <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
-      <div {...dialog} className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-[#0d1119] shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
+      <div className="nf-shell-fade absolute inset-0 bg-slate-950/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
+      <div {...dialog} className="nf-glass nf-shell-dialog nf-pop relative w-full max-w-lg overflow-hidden rounded-2xl">
         <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-violet-500/70 via-amber-400/80 to-cyan-400/70" />
         <div className="flex items-center gap-2 border-b border-white/[0.06] px-4">
           <Search className="h-4 w-4 shrink-0 text-violet-300" />
@@ -191,18 +191,20 @@ export function QuickSwitcher({
             aria-expanded="true"
             className="h-14 w-full bg-transparent text-base text-white outline-none placeholder:text-slate-500"
           />
-          <kbd className="hidden rounded border border-white/10 px-1.5 text-[10px] text-slate-500 sm:block">Esc</kbd>
+          <kbd className="nf-kbd hidden rounded px-1.5 text-[10px] text-slate-500 sm:block">Esc</kbd>
         </div>
+        <p role="status" className="sr-only">{results.length ? `${results.length} ${results.length === 1 ? "result" : "results"}` : "No results"}</p>
         <ul id="quick-switcher-list" ref={listRef} role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
           {results.map((item, index) => (
             <li key={item.id} id={`qs-${item.id}`} role="option" aria-selected={index === active} data-index={index}>
               <button
                 type="button"
+                tabIndex={-1}
                 onMouseEnter={() => setActive(index)}
                 onClick={() => go(item)}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition ${index === active ? "bg-white/[0.07] text-white" : "text-slate-300"}`}
+                className={`nf-shell-result flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition ${index === active ? "text-white" : "text-slate-300"}`}
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md" style={{ background: alpha(item.color, 0.18), color: item.color }}>
+                <span className="nf-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-md" data-active={index === active ? "true" : undefined} style={{ "--tile": item.color } as CSSProperties}>
                   <item.icon className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>

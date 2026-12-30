@@ -8,6 +8,8 @@
  * Selectors use [data-theme] (lower specificity than html[data-accent]) so an accent picked in settings still wins
  * over the theme's own accent. The app draws from these variables (Tailwind slate and amber ramps, surfaces, borders,
  * moods), so each theme recolours every screen without per-component colours.
+ * slate-500 is the faintest grey used for text, so every theme keeps it at 4.5:1 or more on the dark panels
+ * (WCAG AA; tests/contrast.test.ts checks it).
  */
 
 [data-theme="midnight-neon"] {
@@ -24,7 +26,7 @@
   --mood-b: rgba(176, 102, 255, 0.18);
   --mood-c: rgba(61, 67, 214, 0.12);
   --color-slate-50: #f5f6ff; --color-slate-100: #eceefe; --color-slate-200: #d6daf5; --color-slate-300: #b4bae6;
-  --color-slate-400: #8b92c4; --color-slate-500: #666c9c; --color-slate-600: #4b507a; --color-slate-700: #34385a;
+  --color-slate-400: #8b92c4; --color-slate-500: #7a80b0; --color-slate-600: #4b507a; --color-slate-700: #34385a;
   --color-slate-800: #20223b; --color-slate-900: #121327; --color-slate-950: #08081a;
   --color-amber-50: #eef0ff; --color-amber-100: #dfe3ff; --color-amber-200: #c2c9ff; --color-amber-300: #9aa6ff;
   --color-amber-400: #6f7dff; --color-amber-500: #4f5bf5; --color-amber-600: #3d43d6; --color-amber-700: #3134aa;
@@ -62,7 +64,7 @@
   --mood-b: rgba(245, 158, 11, 0.14);
   --mood-c: rgba(147, 58, 11, 0.12);
   --color-slate-50: #fafaf9; --color-slate-100: #f5f5f4; --color-slate-200: #e7e5e4; --color-slate-300: #d6d3d1;
-  --color-slate-400: #a8a29e; --color-slate-500: #78716c; --color-slate-600: #57534e; --color-slate-700: #44403c;
+  --color-slate-400: #a8a29e; --color-slate-500: #8a837d; --color-slate-600: #57534e; --color-slate-700: #44403c;
   --color-slate-800: #292524; --color-slate-900: #1c1917; --color-slate-950: #0c0a09;
   --color-amber-50: #fff4ec; --color-amber-100: #ffe4d1; --color-amber-200: #ffc9a3; --color-amber-300: #ffa86b;
   --color-amber-400: #ff7a2f; --color-amber-500: #e8621a; --color-amber-600: #bf4c0f; --color-amber-700: #933a0b;
@@ -121,7 +123,7 @@
   --mood-b: transparent;
   --mood-c: transparent;
   --color-slate-50: #fafafa; --color-slate-100: #f4f4f5; --color-slate-200: #e4e4e7; --color-slate-300: #d4d4d8;
-  --color-slate-400: #a1a1aa; --color-slate-500: #71717a; --color-slate-600: #52525b; --color-slate-700: #3f3f46;
+  --color-slate-400: #a1a1aa; --color-slate-500: #85858e; --color-slate-600: #52525b; --color-slate-700: #3f3f46;
   --color-slate-800: #27272a; --color-slate-900: #18181b; --color-slate-950: #0b0b0d;
   --color-amber-50: #f3f6f9; --color-amber-100: #e5ebf1; --color-amber-200: #ccd6e0; --color-amber-300: #aab8c8;
   --color-amber-400: #8698ad; --color-amber-500: #6b7d93; --color-amber-600: #556477; --color-amber-700: #455162;

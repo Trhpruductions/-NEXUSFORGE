@@ -83,10 +83,10 @@ export function nextTabTarget(container: HTMLElement, tabbable: HTMLElement[], a
   return null;
 }
 
-function focus(element: HTMLElement | null | undefined) {
+function focus(element: HTMLElement | null | undefined, options?: FocusOptions) {
   if (!element || typeof element.focus !== "function") return;
   try {
-    element.focus();
+    element.focus(options);
   } catch {
     // An element in a window that just closed.
   }
@@ -182,7 +182,7 @@ export function activateDialog(container: HTMLElement, options: DialogFocusOptio
     const next = topmostIn(doc);
     const previous = entry.restoreTo;
     const canRestore = Boolean(previous && !isDocumentLevel(previous) && previous.isConnected && !container.contains(previous));
-    if (previous && canRestore && (!next || next.container.contains(previous))) focus(previous);
+    if (previous && canRestore && (!next || next.container.contains(previous))) focus(previous, { preventScroll: true });
     else if (next) focus(tabbableElements(next.container)[0] ?? next.container);
   };
 }

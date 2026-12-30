@@ -22,9 +22,9 @@ import { AvatarRenderer, defaultAvatarConfig } from "@/components/avatar/avatar-
 import { useAuthStore, useQueryScope } from "@/store/auth-store";
 import { useWorkspaceStore } from "@/store/workspace-store";
 
-const goldBtn = "inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
-const inputClass = "h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60";
+const goldBtn = "nf-btn-primary inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
+const ghostBtn = "nf-btn-ghost inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
+const inputClass = "nf-input h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60";
 
 const steps = ["Avatar", "Community", "Friends", "Done"] as const;
 
@@ -54,6 +54,11 @@ function randomConfig(): AvatarConfig {
     background: pick(["city", "forge", "void", "arena"] as const),
     outfit: "base",
   };
+}
+
+/** "1 member", "3 members". */
+function memberWord(count: number) {
+  return `${count} ${count === 1 ? "member" : "members"}`;
 }
 
 export function WelcomeWizard() {
@@ -139,7 +144,7 @@ export function WelcomeWizard() {
           <ol className="flex items-center gap-2">
             {steps.map((label, index) => (
               <li key={label} className="flex items-center gap-2">
-                <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold ${index < step ? "bg-emerald-400 text-slate-950" : index === step ? "bg-amber-400 text-slate-950" : "border border-white/15 text-slate-500"}`}>
+                <span data-state={index < step ? "done" : index === step ? "current" : "todo"} className={`nf-page-step flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold ${index < step ? "bg-emerald-400 text-slate-950" : index === step ? "bg-amber-400 text-slate-950" : "border border-white/15 text-slate-500"}`}>
                   {index < step ? <Check className="h-3 w-3" /> : index + 1}
                 </span>
                 <span className={`hidden text-[10px] font-semibold uppercase tracking-[0.16em] sm:inline ${index === step ? "text-white" : "text-slate-500"}`}>{label}</span>
@@ -148,26 +153,26 @@ export function WelcomeWizard() {
           </ol>
         </div>
 
-        <div className="flex-1 rounded-2xl border border-amber-500/20 bg-[#0d1119]/95 p-6 shadow-[0_30px_100px_rgba(0,0,0,0.6)] backdrop-blur sm:p-8">
+        <div className="nf-edge nf-page-wizard nf-page-enter my-auto rounded-2xl border border-amber-500/20 bg-[#0d1119]/95 p-6 backdrop-blur sm:p-8">
           {notice ? <p className="mb-4 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-100">{notice}</p> : null}
 
           {step === 0 ? (
             <div className="grid gap-6 md:grid-cols-[280px_minmax(0,1fr)]">
-              <div className="flex items-center justify-center rounded-2xl border border-white/5 bg-[#11151e] p-4">
+              <div className="nf-page-empty flex items-center justify-center rounded-2xl border border-white/5 bg-[#11151e] p-4">
                 <AvatarRenderer config={config} size={200} />
               </div>
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-300">Step 1</p>
-                <h1 className="nf-heading mt-2 text-2xl font-bold text-white">Welcome, {user?.displayName || user?.username}. Build your avatar.</h1>
+                <h1 className="nf-heading nf-title-gradient mt-2 text-2xl font-bold text-white">Welcome, {user?.displayName || user?.username}. Build your avatar.</h1>
                 <p className="mt-2 text-sm text-slate-400">This is you across every forge, voice room and leaderboard. Randomize until it clicks. You can fine-tune every detail later in the Avatar Studio.</p>
                 <div className="mt-4 space-y-3">
                   <div>
                     <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Skin</p>
-                    <div className="flex flex-wrap gap-2">{skinTones.map((skin) => <button key={skin} type="button" onClick={() => setConfig((current) => ({ ...current, skin }))} style={{ backgroundColor: skin }} className={`h-7 w-7 rounded-full border-2 ${config.skin === skin ? "border-amber-300" : "border-white/10"}`} />)}</div>
+                    <div className="flex flex-wrap gap-2">{skinTones.map((skin, index) => <button key={skin} type="button" aria-label={`Skin color ${index + 1}`} aria-pressed={config.skin === skin} onClick={() => setConfig((current) => ({ ...current, skin }))} style={{ backgroundColor: skin }} className={`nf-page-swatch h-7 w-7 rounded-full border-2 ${config.skin === skin ? "border-amber-300" : "border-white/10"}`} />)}</div>
                   </div>
                   <div>
                     <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Hair</p>
-                    <div className="flex flex-wrap gap-2">{hairColors.map((hairColor) => <button key={hairColor} type="button" onClick={() => setConfig((current) => ({ ...current, hairColor }))} style={{ backgroundColor: hairColor }} className={`h-7 w-7 rounded-full border-2 ${config.hairColor === hairColor ? "border-amber-300" : "border-white/10"}`} />)}</div>
+                    <div className="flex flex-wrap gap-2">{hairColors.map((hairColor, index) => <button key={hairColor} type="button" aria-label={`Hair color ${index + 1}`} aria-pressed={config.hairColor === hairColor} onClick={() => setConfig((current) => ({ ...current, hairColor }))} style={{ backgroundColor: hairColor }} className={`nf-page-swatch h-7 w-7 rounded-full border-2 ${config.hairColor === hairColor ? "border-amber-300" : "border-white/10"}`} />)}</div>
                   </div>
                 </div>
                 <div className="mt-6 flex flex-wrap gap-2">
@@ -183,13 +188,13 @@ export function WelcomeWizard() {
           {step === 1 ? (
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-300">Step 2</p>
-              <h1 className="nf-heading mt-2 text-2xl font-bold text-white">Find your people.</h1>
+              <h1 className="nf-heading nf-title-gradient mt-2 text-2xl font-bold text-white">Find your people.</h1>
               <p className="mt-2 text-sm text-slate-400">Join a public forge or start your own. Forges are where the channels, voice rooms and events live.</p>
               {discoverQuery.isLoading ? <p className="mt-4 text-sm text-slate-400"><Loader2 className="mr-2 inline h-4 w-4 animate-spin" /> Loading communities...</p> : null}
               {publicForges.length ? (
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="nf-page-stagger mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {publicForges.map((forge) => (
-                    <div key={forge.id} className="rounded-xl border border-white/5 bg-[#11151e] p-3">
+                    <div key={forge.id} className="nf-card-hover rounded-xl border border-white/5 bg-[#11151e] p-3">
                       <div className="flex items-center gap-2.5">
                         {forge.icon ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -199,11 +204,11 @@ export function WelcomeWizard() {
                         )}
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-white">{forge.name}</p>
-                          <p className="inline-flex items-center gap-1 text-[11px] text-slate-400"><Users className="h-3 w-3" /> {forge.memberCount + (joined === forge.id && !forge.joined ? 1 : 0)} members</p>
+                          <p className="inline-flex items-center gap-1 text-[11px] text-slate-400"><Users className="h-3 w-3" /> {memberWord(forge.memberCount + (joined === forge.id && !forge.joined ? 1 : 0))}</p>
                         </div>
                       </div>
                       {forge.description ? <p className="mt-2 line-clamp-2 text-xs text-slate-400">{forge.description}</p> : null}
-                      <button type="button" disabled={forge.joined || joined === forge.id || joinMutation.isPending} onClick={() => joinMutation.mutate(forge)} className={`${forge.joined || joined === forge.id ? "border border-emerald-400/40 bg-emerald-500/10 text-emerald-200" : "bg-amber-400 text-slate-950 hover:bg-amber-300"} mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-bold uppercase tracking-[0.16em] disabled:cursor-default`}>
+                      <button type="button" disabled={forge.joined || joined === forge.id || joinMutation.isPending} onClick={() => joinMutation.mutate(forge)} className={`${forge.joined || joined === forge.id ? "border border-emerald-400/40 bg-emerald-500/10 text-emerald-200" : "nf-btn-primary bg-amber-400 text-slate-950 hover:bg-amber-300"} mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-bold uppercase tracking-[0.16em] disabled:cursor-default`}>
                         {forge.joined || joined === forge.id ? <><Check className="h-3.5 w-3.5" /> Joined</> : "Join"}
                       </button>
                     </div>
@@ -215,7 +220,7 @@ export function WelcomeWizard() {
               <div className="mt-5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">Or start your own forge</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <input value={forgeName} onChange={(event) => setForgeName(event.target.value)} maxLength={60} placeholder="Forge name (e.g. Night Owls)" className={`${inputClass} sm:max-w-xs`} />
+                  <input aria-label="Forge name" value={forgeName} onChange={(event) => setForgeName(event.target.value)} maxLength={60} placeholder="Forge name (e.g. Night Owls)" className={`${inputClass} sm:max-w-xs`} />
                   <button type="button" onClick={() => createMutation.mutate()} disabled={forgeName.trim().length < 2 || createMutation.isPending} className={goldBtn}>
                     {createMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Create
                   </button>
@@ -231,7 +236,7 @@ export function WelcomeWizard() {
           {step === 2 ? (
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-300">Step 3</p>
-              <h1 className="nf-heading mt-2 text-2xl font-bold text-white">Add your squad.</h1>
+              <h1 className="nf-heading nf-title-gradient mt-2 text-2xl font-bold text-white">Add your squad.</h1>
               <p className="mt-2 text-sm text-slate-400">Search by username and send friend requests. Friends can DM you and see when you are online.</p>
               <form
                 onSubmit={(event) => {
@@ -241,12 +246,12 @@ export function WelcomeWizard() {
                 className="relative mt-4 max-w-md"
               >
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search usernames" className={`${inputClass} pl-9`} />
+                <input aria-label="Search usernames" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search usernames" className={`${inputClass} pl-9`} />
               </form>
               <div className="mt-4 space-y-2">
                 {usersQuery.isLoading ? <p className="text-sm text-slate-400"><Loader2 className="mr-2 inline h-4 w-4 animate-spin" /> Searching...</p> : null}
                 {usersQuery.data?.users.filter((entry) => entry.id !== user?.id).map((entry) => (
-                  <div key={entry.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] px-3 py-2">
+                  <div key={entry.id} className="nf-page-row flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] px-3 py-2">
                     {entry.avatar ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={entry.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />
@@ -273,9 +278,9 @@ export function WelcomeWizard() {
 
           {step === 3 ? (
             <div className="text-center">
-              <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-amber-400/50 bg-amber-500/10 text-amber-300"><ShieldCheck className="h-8 w-8" /></span>
+              <span className="nf-page-orb mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-amber-400/50 bg-amber-500/10 text-amber-300"><ShieldCheck className="h-8 w-8" /></span>
               <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-300">You are set</p>
-              <h1 className="nf-heading mt-2 text-2xl font-bold text-white">Built for gamers. Connected by community.</h1>
+              <h1 className="nf-heading nf-title-gradient mt-2 text-2xl font-bold text-white">Built for gamers. Connected by community.</h1>
               <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
                 One last thing once you are in: verify your email and turn on two-factor under Settings so nobody can take your account. The banner at the top of the app will walk you through it.
               </p>

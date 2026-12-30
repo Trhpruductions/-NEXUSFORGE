@@ -84,7 +84,7 @@ export function PollCard({ message, selfId, canModerate, nameOf }: { message: Me
   const canEnd = open && !pending && (message.authorId === selfId || canModerate);
 
   return (
-    <div className="mt-1.5 max-w-md rounded-xl border border-violet-400/25 bg-[linear-gradient(160deg,rgba(139,92,246,0.10),rgba(15,23,42,0.6))] p-3">
+    <div className="nf-chat-card mt-1.5 max-w-md rounded-xl border border-violet-400/25 bg-violet-500/[0.07] p-3">
       <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-violet-300">
         <BarChart3 className="h-3.5 w-3.5" /> Poll
       </p>
@@ -103,7 +103,7 @@ export function PollCard({ message, selfId, canModerate, nameOf }: { message: Me
                 title={who.length ? who.map(nameOf).join(", ") : "No votes yet"}
                 className={`relative overflow-hidden rounded-lg border px-3 py-2 text-sm ${mine.has(option.id) ? "border-violet-400/60" : winner ? "border-amber-400/50" : "border-white/10"}`}
               >
-                <span className={`absolute inset-y-0 left-0 transition-[width] duration-500 ${winner ? "bg-amber-400/20" : "bg-violet-500/20"}`} style={{ width: `${percent}%` }} aria-hidden />
+                <span className={`nf-chat-poll-bar absolute inset-y-0 left-0 transition-[width] duration-500 ${winner ? "bg-amber-400/20" : "bg-violet-500/20"}`} style={{ width: `${percent}%` }} aria-hidden />
                 <span className="relative flex items-center gap-2">
                   {mine.has(option.id) ? <Check className="h-3.5 w-3.5 shrink-0 text-violet-200" aria-label="Your vote" /> : winner ? <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-label="Most votes" /> : null}
                   <span className="min-w-0 flex-1 break-words text-slate-100">{option.text}</span>
@@ -122,7 +122,7 @@ export function PollCard({ message, selfId, canModerate, nameOf }: { message: Me
               aria-checked={selected}
               disabled={pending || vote.isPending}
               onClick={() => toggle(option.id)}
-              className={`flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition ${selected ? "border-violet-400/70 bg-violet-500/15 text-white" : "border-white/10 bg-white/[0.02] text-slate-200 hover:border-violet-400/40"}`}
+              className={`nf-chat-answer flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition ${selected ? "border-violet-400/70 bg-violet-500/15 text-white" : "border-white/10 bg-white/[0.02] text-slate-200 hover:border-violet-400/40"}`}
             >
               <span className={`flex h-4 w-4 shrink-0 items-center justify-center border ${poll.allowMultiple ? "rounded" : "rounded-full"} ${selected ? "border-violet-300 bg-violet-400 text-slate-950" : "border-slate-500"}`}>
                 {selected ? <Check className="h-3 w-3" /> : null}
@@ -144,7 +144,7 @@ export function PollCard({ message, selfId, canModerate, nameOf }: { message: Me
         {open && !results ? (
           <>
             <button type="button" onClick={() => setShowResults(true)} className="rounded-md px-2 py-1 text-slate-300 hover:bg-white/5">Show results</button>
-            <button type="button" disabled={!picked.size || vote.isPending || pending} onClick={() => vote.mutate([...picked])} className="inline-flex items-center gap-1 rounded-md bg-violet-500 px-3 py-1 font-semibold text-white hover:bg-violet-400 disabled:opacity-40">
+            <button type="button" disabled={!picked.size || vote.isPending || pending} onClick={() => vote.mutate([...picked])} className="nf-btn-primary inline-flex items-center gap-1 rounded-md px-3 py-1 font-semibold disabled:opacity-40">
               {vote.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : null} Vote
             </button>
           </>

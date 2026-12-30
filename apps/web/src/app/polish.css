@@ -1,0 +1,21 @@
+/*
+ * Visual polish layer (December 2026 uplift). Loaded after globals.css and themes.css.
+ *
+ * Shared looks for every screen: surfaces, glows, buttons, icon tiles, active markers, entrance motion. Colours come
+ * from the theme variables (the "amber" ramp is the accent, which themes and Settings -> Appearance recolour; slate is
+ * the neutral ramp), so every theme and accent still applies. Layout is never changed here: no sizes, margins,
+ * positions or display values, only paint and motion.
+ *
+ * Motion and decoration follow the user's settings: data-effects="off" drops glows and sheens, data-animation and
+ * data-motion and prefers-reduced-motion stop movement (see the end of this file and themes.css).
+ *
+ * Unlayered on purpose: these rules beat Tailwind's layered utilities when both set the same property.
+ */
+
+/* The shared base first, then each screen area (one file per area, so the work stays apart). Later files win ties,
+   so an area can restyle a shared class without raising specificity. @import has to come before any other rule. */
+@import "./polish/base.css";
+@import "./polish/shell.css";
+@import "./polish/chat-voice.css";
+@import "./polish/pages.css";
+@import "./polish/settings-shop.css";

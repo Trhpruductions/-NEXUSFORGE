@@ -19,7 +19,7 @@ export function Input({ label, error, className, ...props }: InputProps) {
           aria-invalid="true"
           aria-describedby={describedBy}
           className={cn(
-            "nexus-form-input placeholder:text-slate-500",
+            "nexus-form-input nf-set-field placeholder:text-slate-500",
             className,
           )}
           {...props}
@@ -29,7 +29,7 @@ export function Input({ label, error, className, ...props }: InputProps) {
           aria-invalid="false"
           aria-describedby={describedBy}
           className={cn(
-            "nexus-form-input placeholder:text-slate-500",
+            "nexus-form-input nf-set-field placeholder:text-slate-500",
             className,
           )}
           {...props}

@@ -187,7 +187,7 @@ export function AgeReviewQueue() {
                     <span className="flex-1" />
                     {rejecting?.id === item.id ? (
                       <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-                        <input className={`${inputClass} sm:w-72`} placeholder="Reason shown to the user (optional)" value={rejecting.reason} onChange={(event) => setRejecting({ id: item.id, reason: event.target.value })} />
+                        <input aria-label="Reason shown to the user (optional)" className={`${inputClass} sm:w-72`} placeholder="Reason shown to the user (optional)" value={rejecting.reason} onChange={(event) => setRejecting({ id: item.id, reason: event.target.value })} />
                         <button type="button" className={`${ghostBtn} text-rose-200`} disabled={reject.isPending} onClick={() => reject.mutate({ id: item.id, reason: rejecting.reason })}>Confirm reject</button>
                         <button type="button" className={ghostBtn} onClick={() => setRejecting(null)}>Cancel</button>
                       </div>

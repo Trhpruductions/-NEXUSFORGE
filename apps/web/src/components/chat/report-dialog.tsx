@@ -47,7 +47,7 @@ export function ReportDialog({ target, onClose }: { target: ReportTarget | null;
   return createPortal(
     <div className="fixed inset-0 z-[1100] flex items-center justify-center p-3">
       <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" onClick={onClose} />
-      <div {...dialog} className="relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0d1119] text-slate-100 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
+      <div {...dialog} className="nf-chat-dialog nf-chat-pop relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border text-slate-100">
         <header className="flex items-start justify-between gap-3 border-b border-white/5 px-4 py-3">
           <div>
             <h2 id="report-title" className="flex items-center gap-2 text-sm font-semibold"><Flag className="h-4 w-4 text-rose-300" /> Report message</h2>
@@ -55,7 +55,7 @@ export function ReportDialog({ target, onClose }: { target: ReportTarget | null;
               {target.kind === "CHANNEL" ? "This server's moderators will review it." : "Nexus Forge staff will review it."} The person you report won&apos;t see who reported them.
             </p>
           </div>
-          <button type="button" onClick={onClose} title="Close" aria-label="Close" className="rounded-lg p-1 text-slate-400 hover:text-white"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={onClose} title="Close" aria-label="Close" className="nf-icon-btn rounded-lg p-1 text-slate-400 hover:text-white"><X className="h-4 w-4" /></button>
         </header>
 
         {done ? (
@@ -63,17 +63,17 @@ export function ReportDialog({ target, onClose }: { target: ReportTarget | null;
             <Check className="mx-auto h-8 w-8 text-emerald-300" />
             <p className="text-sm font-semibold">Thanks for letting us know.</p>
             <p className="text-xs text-slate-400">You can also block {target.authorName} from their profile so they can&apos;t message you.</p>
-            <button type="button" onClick={onClose} className="rounded-lg border border-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-200 hover:border-amber-400/50">Done</button>
+            <button type="button" onClick={onClose} className="nf-btn-ghost rounded-lg border px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-200">Done</button>
           </div>
         ) : (
           <div className="space-y-3 overflow-y-auto px-4 py-3">
-            <blockquote className="max-h-24 overflow-hidden rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 text-xs text-slate-300">
+            <blockquote className="nf-sunken max-h-24 overflow-hidden rounded-lg px-3 py-2 text-xs text-slate-300">
               <span className="font-semibold text-slate-100">{target.authorName}</span>: {plainText(target.content).slice(0, 280)}
             </blockquote>
             <fieldset className="space-y-1.5">
               <legend className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">What&apos;s wrong with it?</legend>
               {reasons.map((option) => (
-                <label key={option.value} className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-xs transition ${reason === option.value ? "border-rose-400/60 bg-rose-950/30" : "border-white/5 hover:border-white/15"}`}>
+                <label key={option.value} className={`nf-chat-choice flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-xs transition ${reason === option.value ? "border-rose-400/60 bg-rose-950/30" : "border-white/5 hover:border-white/15"}`}>
                   <input type="radio" name="report-reason" className="mt-0.5" checked={reason === option.value} onChange={() => setReason(option.value)} />
                   <span>
                     <span className="block font-semibold text-slate-100">{option.label}</span>
@@ -89,12 +89,12 @@ export function ReportDialog({ target, onClose }: { target: ReportTarget | null;
             ) : null}
             <label className="block text-xs text-slate-300">
               <span className="mb-1 block text-[10px] uppercase tracking-[0.18em] text-slate-500">More details (optional)</span>
-              <textarea value={details} onChange={(event) => setDetails(event.target.value)} maxLength={1000} rows={3} className="w-full rounded-lg border border-white/10 bg-[#11151e] px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-400/60" />
+              <textarea value={details} onChange={(event) => setDetails(event.target.value)} maxLength={1000} rows={3} className="nf-input nf-chat-field w-full rounded-lg px-3 py-2 text-sm text-slate-100 outline-none" />
             </label>
             {mutation.isError ? <p className="text-xs text-rose-300" role="alert">{getApiErrorMessage(mutation.error)}</p> : null}
             <div className="flex justify-end gap-2 pb-1">
-              <button type="button" onClick={onClose} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">Cancel</button>
-              <button type="button" disabled={!reason || mutation.isPending} onClick={() => mutation.mutate()} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/60 bg-rose-950/50 px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-rose-100 hover:bg-rose-900/50 disabled:opacity-50">
+              <button type="button" onClick={onClose} className="nf-btn-ghost rounded-lg border px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">Cancel</button>
+              <button type="button" disabled={!reason || mutation.isPending} onClick={() => mutation.mutate()} className="nf-chat-danger-btn inline-flex items-center gap-1.5 rounded-lg border border-rose-500/60 bg-rose-950/50 px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-rose-100 hover:bg-rose-900/50 disabled:opacity-50">
                 {mutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Flag className="h-3.5 w-3.5" />} Send report
               </button>
             </div>

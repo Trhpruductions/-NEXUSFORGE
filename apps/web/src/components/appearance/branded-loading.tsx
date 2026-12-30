@@ -43,7 +43,7 @@ export function BrandedLoading() {
             <img src="/brand/nexusforge-emblem.png" alt="" width={84} height={84} draggable={false} />
           </div>
         )}
-        <p className="nf-loading-title">Nexus Forge Gaming</p>
+        <p className="nf-loading-title nf-title-gradient">Nexus Forge Gaming</p>
         <p className="nf-loading-status">Loading Nexus Forge Gaming</p>
         <div className="nf-loading-bar" aria-hidden="true">
           <span />

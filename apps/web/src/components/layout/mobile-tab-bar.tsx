@@ -23,7 +23,7 @@ export function MobileTabBar({ pathname, onMore }: { pathname: string; onMore: (
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b0e17]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      className="nf-shell-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b0e17]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
     >
       <ul className="grid grid-cols-5">
         {TABS.map((tab) => {
@@ -35,11 +35,11 @@ export function MobileTabBar({ pathname, onMore }: { pathname: string; onMore: (
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition",
+                  "nf-shell-tab flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition",
                   active ? "text-amber-200" : "text-slate-400 hover:text-white",
                 )}
               >
-                <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition", active && "bg-amber-400/15 ring-1 ring-amber-400/40")}>
+                <span className={cn("nf-shell-tab-icon flex h-7 w-12 items-center justify-center rounded-full", active && "bg-amber-400/15 ring-1 ring-amber-400/40")}>
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 {tab.label}
@@ -51,9 +51,9 @@ export function MobileTabBar({ pathname, onMore }: { pathname: string; onMore: (
           <button
             type="button"
             onClick={onMore}
-            className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-400 transition hover:text-white"
+            className="nf-shell-tab flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-400 transition hover:text-white"
           >
-            <span className="flex h-7 w-12 items-center justify-center rounded-full">
+            <span className="nf-shell-tab-icon flex h-7 w-12 items-center justify-center rounded-full">
               <Layers className="h-5 w-5" aria-hidden="true" />
             </span>
             More

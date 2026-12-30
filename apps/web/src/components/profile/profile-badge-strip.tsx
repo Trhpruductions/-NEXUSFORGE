@@ -59,7 +59,7 @@ export function ProfileBadgeStrip({
           key={badge.key}
           title={`${badge.label} (${badge.rarity.toUpperCase()}) - ${badge.description}`}
           className={cx(
-            "overflow-hidden rounded-[12px] border bg-amber-400",
+            "nf-page-badge overflow-hidden rounded-[12px] border bg-amber-400",
             rarityClass(badge.rarity),
             itemClassName,
           )}

@@ -1,0 +1,406 @@
+/*
+ * Polish for the app frame: server rail, sidebar, top bar, banners, menus, toasts and the loading screen.
+ * Paint and motion only: no layout changes. Uses the variables and classes in ../polish.css.
+ *
+ * This file is imported before polish.css's own rules, so overriding a shared nf-* class needs a compound selector.
+ */
+
+/* ---------------------------------------------------------------- Backdrop */
+
+/* Faint forge grid and a light falling from the top. Lives inside an nf-decor wrapper, so effects off hides it. */
+.nf-shell-backdrop {
+  background:
+    radial-gradient(70% 45% at 50% -10%, color-mix(in srgb, var(--color-amber-400) 12%, transparent), transparent 70%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 85%);
+}
+
+/* ---------------------------------------------------------------- Server rail */
+
+.nf-shell-rail {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-amber-400) 9%, transparent), transparent 30%, rgba(168, 85, 247, 0.07));
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.03), 12px 0 30px -24px rgba(0, 0, 0, 0.9);
+}
+/*
+ * The scroll box spans the rail so the active pill and tile rings are not clipped. The 5px margin and padding cancel
+ * out: nothing moves, the first tile's ring just has room to paint.
+ */
+.nf-shell-rail-scroll {
+  align-self: stretch;
+  margin-top: -5px;
+  padding-top: 5px;
+}
+.nf-shell-logo {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-amber-400) 10%, transparent), 0 0 22px -2px var(--nf-accent-glow);
+  transition: box-shadow 260ms var(--nf-ease), transform 260ms var(--nf-ease-spring);
+}
+.nf-shell-logo:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-amber-400) 22%, transparent), 0 0 30px -2px var(--nf-accent-glow);
+}
+
+.nf-shell-tile {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 6px rgba(0, 0, 0, 0.22);
+  transition: border-radius 260ms var(--nf-ease), box-shadow 260ms var(--nf-ease), opacity 180ms var(--nf-ease), transform 260ms var(--nf-ease-spring);
+}
+.nf-shell-tile img { transition: border-radius 260ms var(--nf-ease); }
+.nf-shell-tile:hover img { border-radius: 14px; }
+.nf-shell-tile:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 20px -6px var(--hue);
+}
+.nf-shell-tile:active { transform: scale(0.95); }
+.nf-shell-tile[aria-current] {
+  box-shadow: 0 0 0 2px #080b12, 0 0 0 4px var(--hue), 0 0 20px color-mix(in srgb, var(--hue) 60%, transparent);
+}
+.nf-shell-tile.nf-mark::before,
+.nf-shell-rail-link.nf-mark::before { left: -0.625rem; }
+.nf-shell-tile.nf-mark:hover::before { height: 1.1rem; }
+.nf-shell-tile.nf-mark[aria-current]::before { height: 1.75rem; }
+
+.nf-shell-unread { box-shadow: 0 0 8px rgba(255, 255, 255, 0.85); }
+
+.nf-shell-create {
+  transition: border-radius 260ms var(--nf-ease), background-color 200ms var(--nf-ease), box-shadow 260ms var(--nf-ease), border-color 200ms var(--nf-ease);
+}
+.nf-shell-create svg { transition: transform 300ms var(--nf-ease-spring); }
+.nf-shell-create:hover,
+.nf-shell-create[aria-current] {
+  border-color: #34d399;
+  background-color: rgba(16, 185, 129, 0.16);
+  box-shadow: 0 0 18px -4px rgba(52, 211, 153, 0.7);
+}
+.nf-shell-create:hover svg { transform: rotate(90deg); }
+
+.nf-shell-rail-link:hover {
+  transform: translateY(-1px) scale(1.06);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile) 55%, transparent), 0 6px 18px -6px var(--tile);
+}
+.nf-shell-rail-link[data-active="true"] { border-color: color-mix(in srgb, var(--tile) 50%, transparent); }
+
+.nf-shell-rail-btn svg { transition: transform 300ms var(--nf-ease-spring); }
+.nf-shell-cog:hover svg { transform: rotate(60deg); }
+.nf-shell-cog[aria-current] { color: var(--color-amber-200); background: var(--nf-accent-soft); }
+
+/* ---------------------------------------------------------------- Sidebar */
+
+.nf-shell-sidebar {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-amber-400) 7%, transparent), transparent 26%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.025);
+}
+
+.nf-shell-switcher {
+  border-color: color-mix(in srgb, var(--hue) 38%, transparent);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--hue) 22%, transparent), rgba(17, 21, 30, 0.92) 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 24px -18px var(--hue);
+  transition: border-color 200ms var(--nf-ease), box-shadow 200ms var(--nf-ease), filter 200ms var(--nf-ease);
+}
+.nf-shell-switcher:hover,
+.nf-shell-switcher[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--hue) 65%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 28px -14px var(--hue);
+  filter: brightness(1.08);
+}
+
+/* Section labels: a small accent tick inside the label's own left padding. */
+.nf-shell-label { position: relative; }
+.nf-shell-label::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0.6rem;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--color-amber-400);
+  box-shadow: 0 0 6px var(--color-amber-400);
+}
+
+.nf-shell-nav { transition: background-color 180ms var(--nf-ease), border-color 180ms var(--nf-ease), color 180ms var(--nf-ease); }
+.nf-shell-nav:hover:not([aria-current]) {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 12%, transparent), rgba(255, 255, 255, 0.02));
+}
+.nf-shell-nav[aria-current] {
+  border-color: color-mix(in srgb, var(--mark) 42%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 24%, transparent), color-mix(in srgb, var(--mark) 3%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 20px -4px color-mix(in srgb, var(--mark) 30%, transparent);
+}
+
+.nf-shell-channel:hover {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 12%, transparent), rgba(255, 255, 255, 0.025));
+}
+.nf-shell-channel[aria-current],
+.nf-shell-channel[data-active="true"] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 24%, transparent), color-mix(in srgb, var(--mark) 4%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.nf-shell-channel.nf-mark[data-unread="true"]::before { height: 0.5rem; }
+.nf-shell-channel.nf-mark[data-unread="true"][aria-current]::before { height: 1.5rem; }
+.nf-shell-live { box-shadow: 0 0 8px #34d399; }
+.nf-shell-members { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+
+.nf-shell-voicebar {
+  background-image: linear-gradient(180deg, rgba(52, 211, 153, 0.14), transparent);
+  box-shadow: inset 0 1px 0 rgba(52, 211, 153, 0.22);
+}
+.nf-shell-leave:active { transform: scale(0.92); }
+
+.nf-shell-user {
+  box-shadow: inset 0 1px 0 var(--nf-highlight), 0 -14px 28px -22px rgba(0, 0, 0, 0.95);
+}
+.nf-shell-avatar { --ring: color-mix(in srgb, var(--color-amber-400) 70%, transparent); }
+.nf-icon-btn.nf-shell-mute[aria-pressed="true"] {
+  color: var(--color-rose-300);
+  background-color: rgba(244, 63, 94, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.45);
+}
+.nf-icon-btn.nf-shell-signout:hover {
+  color: var(--color-rose-300);
+  background-color: rgba(244, 63, 94, 0.14);
+}
+
+/* ---------------------------------------------------------------- Menus and pop-ups */
+
+/* Nearly solid: these sit over busy lists, and inside the sidebar a backdrop blur can't see the page. */
+.nf-glass.nf-shell-menu,
+.nf-glass.nf-shell-dialog,
+.nf-glass.nf-shell-card {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-amber-400) 9%, transparent), transparent 45%),
+    color-mix(in srgb, var(--nf-panel) 97%, transparent);
+  border-color: var(--nf-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), var(--nf-shadow-lg);
+}
+.nf-glass.nf-shell-card { border-color: var(--nf-accent-line); }
+.nf-pop.nf-shell-menu-up { transform-origin: bottom left; }
+.nf-pop.nf-shell-card { transform-origin: bottom right; }
+
+.nf-shell-item { transition: background-color 140ms var(--nf-ease), box-shadow 140ms var(--nf-ease), color 140ms var(--nf-ease); }
+.nf-shell-item:hover:not(:disabled),
+.nf-shell-item:focus-visible,
+.nf-shell-item[role="menuitem"]:focus {
+  background: linear-gradient(90deg, var(--nf-accent-soft), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 2px 0 0 var(--color-amber-400);
+}
+.nf-shell-item.nf-shell-item-danger:hover,
+.nf-shell-item.nf-shell-item-danger:focus {
+  background: linear-gradient(90deg, rgba(244, 63, 94, 0.18), rgba(244, 63, 94, 0.04));
+  box-shadow: inset 2px 0 0 #fb7185;
+}
+
+[aria-selected="true"] > .nf-shell-result {
+  background: linear-gradient(90deg, var(--nf-accent-soft), rgba(255, 255, 255, 0.035));
+  box-shadow: inset 2px 0 0 var(--color-amber-400), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.nf-shell-action {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 180ms var(--nf-ease), background-color 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease), transform 180ms var(--nf-ease);
+}
+.nf-shell-action:hover {
+  border-color: var(--nf-accent-line);
+  background-color: var(--nf-accent-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -16px var(--nf-accent-glow);
+  transform: translateY(-1px);
+}
+.nf-shell-action svg { filter: drop-shadow(0 0 6px currentColor); }
+
+.nf-shell-toast {
+  --toast: var(--color-slate-300);
+  border-color: var(--nf-line-strong);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--toast) 16%, transparent), transparent 55%),
+    color-mix(in srgb, var(--nf-panel) 94%, transparent);
+  box-shadow: inset 3px 0 0 var(--toast), var(--nf-shadow-lg);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+.nf-shell-toast.nf-shell-toast-accent { --toast: var(--color-amber-400); border-color: var(--nf-accent-line); }
+.nf-shell-toast.nf-shell-toast-error { --toast: #fb7185; border-color: rgba(251, 113, 133, 0.45); }
+
+/* ---------------------------------------------------------------- Top bar and banners */
+
+/* Keep the key caps at their old height: nf-kbd's thicker bottom edge would add a pixel. */
+.nf-bar .nf-kbd,
+.nf-shell-dialog .nf-kbd { border-bottom-width: 1px; }
+
+.nf-shell-headline { box-shadow: 0 0 14px color-mix(in srgb, var(--color-amber-400) 45%, transparent); }
+.nf-icon-btn.nf-shell-top-btn[aria-current] {
+  color: var(--color-amber-200);
+  background-color: var(--nf-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--nf-accent-line);
+}
+.nf-shell-dot { box-shadow: 0 0 0 2px var(--nf-panel), 0 0 10px currentColor; }
+.nf-shell-profile {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: border-color 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease), background-color 180ms var(--nf-ease);
+}
+.nf-shell-profile:hover,
+.nf-shell-profile[aria-current] {
+  border-color: var(--nf-accent-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 18px -4px var(--nf-accent-glow);
+}
+
+.nf-shell-banner { position: relative; }
+/* A lit edge at the start of the strip, inside its left padding. */
+.nf-shell-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--color-amber-400);
+  box-shadow: 0 0 12px var(--color-amber-400);
+  pointer-events: none;
+}
+.nf-shell-banner.nf-shell-banner-danger::before { background: #fb7185; box-shadow: 0 0 12px #fb7185; }
+.nf-shell-banner-secure {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-amber-400) 20%, transparent), rgba(168, 85, 247, 0.1) 55%, transparent);
+}
+.nf-shell-banner-danger { background-image: linear-gradient(90deg, rgba(244, 63, 94, 0.22), transparent 70%); }
+/* Wider screens have room in the padding for a shield. */
+@media (min-width: 768px) {
+  .nf-shell-banner.nf-shell-banner-secure::before {
+    inset: 50% auto auto 6px;
+    width: 14px;
+    height: 14px;
+    box-shadow: none;
+    transform: translateY(-50%);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 4 5v6c0 5.2 3.4 9.4 8 11 4.6-1.6 8-5.8 8-11V5z'/></svg>") center / contain no-repeat;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 4 5v6c0 5.2 3.4 9.4 8 11 4.6-1.6 8-5.8 8-11V5z'/></svg>") center / contain no-repeat;
+  }
+}
+/* Call-to-action pill: the spread shadow draws the padding, so the line's layout does not change. */
+.nf-shell-cta {
+  border-radius: 999px;
+  background: var(--color-amber-300);
+  box-shadow: 0 0 0 3px var(--color-amber-300), 0 4px 14px 2px var(--nf-accent-glow);
+  color: #04101f;
+  margin-inline-start: 0;
+  transition: filter 160ms var(--nf-ease);
+}
+a:hover > .nf-shell-cta { filter: brightness(1.1); }
+
+/* ---------------------------------------------------------------- Drawer, resize handle, phone tab bar */
+
+.nf-shell-fade { animation: nf-fade 180ms var(--nf-ease) both; }
+.nf-shell-drawer { animation: nf-shell-slide 260ms var(--nf-ease) both; box-shadow: var(--nf-shadow-lg); }
+@keyframes nf-shell-slide {
+  from { opacity: 0.4; transform: translateX(-24px); }
+  to { opacity: 1; transform: none; }
+}
+
+.nf-shell-resize:hover::before,
+.nf-shell-resize:focus-visible::before { box-shadow: 0 0 12px var(--color-amber-400); }
+
+.nf-shell-tabbar {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-amber-400) 9%, transparent), transparent 60%);
+  box-shadow: inset 0 1px 0 var(--nf-highlight), 0 -14px 30px -20px rgba(0, 0, 0, 0.95);
+}
+.nf-shell-tab-icon { transition: transform 220ms var(--nf-ease-spring), background-color 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease); }
+.nf-shell-tab:active .nf-shell-tab-icon { transform: scale(0.9); }
+.nf-shell-tab[aria-current] .nf-shell-tab-icon { box-shadow: inset 0 0 0 1px var(--nf-accent-line), 0 0 16px -2px var(--nf-accent-glow); }
+
+/* ---------------------------------------------------------------- Public and admin frame */
+
+.nf-shell-hero,
+.nf-shell-metric {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 45%);
+  box-shadow: inset 0 1px 0 var(--nf-highlight), var(--nf-shadow-md);
+}
+
+/* ---------------------------------------------------------------- Loading screen (base styles: themes.css) */
+
+.nf-loading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(60% 60% at 50% 50%, #000, transparent);
+  mask-image: radial-gradient(60% 60% at 50% 50%, #000, transparent);
+}
+.nf-loading .nf-loading-card { animation: nf-polish-rise 460ms var(--nf-ease) both; }
+.nf-loading:not(.nf-loading-minimal) .nf-loading-card {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-amber-400) 10%, transparent), transparent 50%),
+    var(--surface-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 60px -20px var(--nf-accent-glow), var(--nf-shadow-lg);
+}
+.nf-loading .nf-loading-bar { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+.nf-loading .nf-loading-bar span { box-shadow: 0 0 12px var(--color-amber-400); }
+.nf-loading-forge .nf-loading-mark::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--color-amber-300);
+  border-left-color: color-mix(in srgb, var(--nf-second) 60%, transparent);
+  animation: nf-loading-spin 2.4s linear infinite reverse;
+}
+
+/* ---------------------------------------------------------------- Respecting settings */
+
+[data-effects="off"] .nf-loading::before { display: none; }
+[data-effects="off"] .nf-shell-logo,
+[data-effects="off"] .nf-shell-headline,
+[data-effects="off"] .nf-shell-unread,
+[data-effects="off"] .nf-shell-dot,
+[data-effects="off"] .nf-shell-live,
+[data-effects="off"] .nf-shell-profile,
+[data-effects="off"] .nf-shell-nav[aria-current],
+[data-effects="off"] .nf-shell-tab[aria-current] .nf-shell-tab-icon,
+[data-effects="off"] .nf-shell-label::before,
+[data-effects="off"] .nf-shell-banner::before,
+[data-effects="off"] .nf-shell-resize::before,
+[data-effects="off"] .nf-loading .nf-loading-bar span { box-shadow: none; }
+[data-effects="off"] .nf-shell-tile:not([aria-current]):hover,
+[data-effects="off"] .nf-shell-rail-link:hover { box-shadow: none; }
+[data-effects="off"] .nf-shell-tile[aria-current] { box-shadow: 0 0 0 2px #080b12, 0 0 0 4px var(--hue); }
+[data-effects="off"] .nf-shell-action svg { filter: none; }
+[data-effects="off"] .nf-shell-toast { backdrop-filter: none; }
+
+/* The still loading screen is handled by themes.css for its children; this covers the pseudo-element ring. */
+.nf-loading-still .nf-loading-mark::after,
+[data-animation="subtle"] .nf-loading-mark::after { animation: none !important; }
+
+html[data-motion="reduce"] .nf-shell-fade,
+html[data-motion="reduce"] .nf-shell-drawer,
+[data-animation="off"] .nf-shell-fade,
+[data-animation="off"] .nf-shell-drawer { animation: none !important; }
+html[data-motion="reduce"] :is(.nf-shell-logo, .nf-shell-tile, .nf-shell-rail-link, .nf-shell-action):is(:hover, :active) { transform: none; }
+html[data-motion="reduce"] .nf-shell-create:hover svg,
+html[data-motion="reduce"] .nf-shell-cog:hover svg { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-shell-fade,
+  .nf-shell-drawer,
+  .nf-loading .nf-loading-card,
+  .nf-loading-mark::after { animation: none !important; }
+  :is(.nf-shell-logo, .nf-shell-tile, .nf-shell-rail-link, .nf-shell-action):is(:hover, :active),
+  .nf-shell-create:hover svg,
+  .nf-shell-cog:hover svg { transform: none; }
+}
+
+/* High contrast: plain solid surfaces, no washes or glows. Current rows keep a solid outline. */
+[data-theme="high-contrast"] .nf-shell-backdrop,
+[data-theme="high-contrast"] .nf-loading::before { display: none; }
+[data-theme="high-contrast"] :is(.nf-shell-rail, .nf-shell-sidebar, .nf-shell-user, .nf-shell-voicebar, .nf-shell-banner, .nf-shell-tabbar, .nf-shell-hero, .nf-shell-metric) {
+  background-image: none;
+}
+[data-theme="high-contrast"] :is(.nf-shell-menu, .nf-shell-dialog, .nf-shell-card).nf-glass,
+[data-theme="high-contrast"] .nf-shell-toast {
+  background: #000;
+  border-color: rgba(255, 255, 255, 0.6);
+  backdrop-filter: none;
+}
+[data-theme="high-contrast"] :is(.nf-shell-nav, .nf-shell-channel)[aria-current],
+[data-theme="high-contrast"] .nf-shell-channel[data-active="true"],
+[data-theme="high-contrast"] [aria-selected="true"] > .nf-shell-result {
+  background: #262626;
+  box-shadow: inset 0 0 0 1px var(--color-amber-400);
+}

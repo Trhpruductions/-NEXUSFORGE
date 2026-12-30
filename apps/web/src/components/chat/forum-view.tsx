@@ -61,15 +61,15 @@ export function ForumView({ channel, emojis, onOpenPost }: { channel: Channel; e
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <div>
-          <h2 className="nf-heading flex items-center gap-2 text-lg font-bold text-white"><MessagesSquare className="h-5 w-5 text-violet-300" /> {channel.name}</h2>
+          <h2 className="nf-heading flex items-center gap-2 text-lg font-bold text-white [text-shadow:0_0_20px_var(--nf-accent-glow)]"><MessagesSquare className="h-5 w-5 text-violet-300" /> {channel.name}</h2>
           {channel.topic ? <p className="text-xs text-slate-400">{channel.topic}</p> : null}
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <select aria-label="Sort posts" value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} className="h-9 rounded-lg border border-white/10 bg-[#11151e] px-2 text-xs text-slate-200">
+          <select aria-label="Sort posts" value={sort} onChange={(event) => setSort(event.target.value as typeof sort)} className="nf-input nf-chat-field h-9 rounded-lg px-2 text-xs text-slate-200">
             <option value="active">Recently active</option>
             <option value="new">Newest posts</option>
           </select>
-          <button type="button" onClick={() => setComposing(true)} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-3 text-xs font-bold text-slate-950 transition hover:brightness-110">
+          <button type="button" onClick={() => setComposing(true)} className="nf-btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-bold">
             <PenSquare className="h-3.5 w-3.5" /> New post
           </button>
         </div>
@@ -89,7 +89,7 @@ export function ForumView({ channel, emojis, onOpenPost }: { channel: Channel; e
 
       {composing ? (
         <form
-          className="space-y-2 rounded-2xl border border-violet-400/30 bg-violet-950/15 p-3"
+          className="nf-chat-card nf-chat-pop space-y-2 rounded-2xl border border-violet-400/30 bg-violet-950/15 p-3"
           onSubmit={(event) => {
             event.preventDefault();
             if (title.trim() && body.trim()) create.mutate();
@@ -97,10 +97,10 @@ export function ForumView({ channel, emojis, onOpenPost }: { channel: Channel; e
         >
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-white">New post in #{channel.name}</p>
-            <button type="button" onClick={() => setComposing(false)} className="rounded p-1 text-slate-400 hover:text-white" title="Cancel"><X className="h-4 w-4" /></button>
+            <button type="button" onClick={() => setComposing(false)} className="nf-icon-btn rounded p-1 text-slate-400 hover:text-white" title="Cancel" aria-label="Cancel"><X className="h-4 w-4" /></button>
           </div>
-          <input autoFocus value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} placeholder="Title" aria-label="Post title" className="h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm font-semibold text-white outline-none focus:border-violet-400/60" />
-          <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={4000} rows={5} placeholder="What do you want to share or ask?" aria-label="Post" className="w-full rounded-lg border border-white/10 bg-[#11151e] px-3 py-2 text-sm text-slate-100 outline-none focus:border-violet-400/60" />
+          <input autoFocus value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} placeholder="Title" aria-label="Post title" className="nf-input nf-chat-field h-10 w-full rounded-lg px-3 text-sm font-semibold text-white outline-none" />
+          <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={4000} rows={5} placeholder="What do you want to share or ask?" aria-label="Post" className="nf-input nf-chat-field w-full rounded-lg px-3 py-2 text-sm text-slate-100 outline-none" />
           {forumTags.length ? (
             <div className="flex flex-wrap gap-1.5">
               {forumTags.map((tag) => {
@@ -114,7 +114,7 @@ export function ForumView({ channel, emojis, onOpenPost }: { channel: Channel; e
             </div>
           ) : null}
           {error ? <p role="alert" className="text-xs text-rose-300">{error}</p> : null}
-          <button type="submit" disabled={!title.trim() || !body.trim() || create.isPending} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-4 text-xs font-bold text-slate-950 disabled:opacity-40">
+          <button type="submit" disabled={!title.trim() || !body.trim() || create.isPending} className="nf-btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-bold disabled:opacity-40">
             {create.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Post
           </button>
         </form>
@@ -128,11 +128,11 @@ export function ForumView({ channel, emojis, onOpenPost }: { channel: Channel; e
             const author = post.starterMessage?.author;
             return (
               <li key={post.id}>
-                <button type="button" onClick={() => onOpenPost(post.id)} className={`w-full rounded-2xl border border-white/[0.07] bg-[#0d1119]/85 p-3 text-left transition hover:border-violet-400/40 ${post.archived ? "opacity-60" : ""}`}>
+                <button type="button" onClick={() => onOpenPost(post.id)} className={`nf-chat-post nf-card-hover group w-full rounded-2xl border border-white/[0.07] bg-[#0d1119]/85 p-3 text-left ${post.archived ? "opacity-60" : ""}`}>
                   <div className="flex items-start gap-3">
                     {author?.avatar ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={author.avatar} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
+                      <img src={author.avatar} alt="" className="nf-chat-avatar h-8 w-8 shrink-0 rounded-full object-cover" />
                     ) : (
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-slate-950" style={{ background: tileGradient(hueFor(author?.id ?? post.id)) }}>{(author?.username ?? "?").slice(0, 2).toUpperCase()}</span>
                     )}
@@ -163,8 +163,8 @@ export function ForumView({ channel, emojis, onOpenPost }: { channel: Channel; e
           })}
         </ul>
       ) : (
-        <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center">
-          <MessagesSquare className="mx-auto mb-2 h-8 w-8 text-violet-300/60" />
+        <div className="nf-sunken rounded-2xl p-8 text-center">
+          <MessagesSquare className="nf-chat-empty-icon mx-auto mb-2 h-8 w-8 text-violet-300/60" />
           <p className="text-sm text-slate-300">{filter ? `No posts tagged "${filter}" yet.` : "No posts yet. Start the first one."}</p>
         </div>
       )}

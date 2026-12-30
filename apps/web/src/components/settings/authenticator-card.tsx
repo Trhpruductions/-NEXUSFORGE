@@ -7,9 +7,9 @@ import { Check, Copy, Download, KeyRound, Loader2, ShieldCheck } from "lucide-re
 import { disableTotp, enableTotp, getApiErrorMessage, regenerateRecoveryCodes, startTotpSetup, type ProtectionStatus } from "@/lib/api";
 import { useAuthStore } from "@/store/auth-store";
 
-const inputClass = "h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-violet-400/60";
-const primaryBtn = "inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:brightness-110 disabled:opacity-50";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-violet-400/50 disabled:opacity-50";
+const inputClass = "h-10 w-full rounded-lg border border-white/10 px-3 text-sm text-slate-100 placeholder:text-slate-500 outline-none nf-input nf-set-input";
+const primaryBtn = "inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:brightness-110 disabled:opacity-50 nf-set-sheen";
+const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 hover:border-violet-400/50 disabled:opacity-50 nf-btn-ghost";
 
 type Step = "idle" | "password" | "scan" | "codes";
 
@@ -102,7 +102,7 @@ export function AuthenticatorCard({ protection }: { protection: ProtectionStatus
   const enabled = Boolean(protection.totpEnabled);
 
   return (
-    <div className="rounded-xl border border-white/5 bg-[#11151e] p-3">
+    <div className="rounded-xl border border-white/5 bg-[#11151e] p-3 nf-set-row">
       <div className="mb-2 flex items-center justify-between">
         <p className="inline-flex items-center gap-2 text-sm font-semibold text-white"><KeyRound className="h-4 w-4 text-violet-300" /> Authenticator app</p>
         <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${enabled ? "bg-emerald-500/15 text-emerald-200" : "bg-white/5 text-slate-400"}`}>{enabled ? "On" : "Off"}</span>
@@ -130,7 +130,7 @@ export function AuthenticatorCard({ protection }: { protection: ProtectionStatus
           {(protection.recoveryCodesLeft ?? 0) <= 3 ? <p className="text-xs text-amber-200">You&apos;re running low on recovery codes. Make a new set.</p> : null}
           {manageMode ? (
             <div className="space-y-2">
-              <input className={inputClass} value={manageCode} onChange={(event) => setManageCode(event.target.value)} placeholder="Code from your app (or a recovery code)" autoComplete="one-time-code" />
+              <input aria-label="Code from your app or a recovery code" className={inputClass} value={manageCode} onChange={(event) => setManageCode(event.target.value)} placeholder="Code from your app (or a recovery code)" autoComplete="one-time-code" />
               <div className="flex flex-wrap gap-2">
                 {manageMode === "off" ? (
                   <button type="button" className={`${ghostBtn} text-rose-200`} disabled={manageCode.trim().length < 6 || turnOff.isPending} onClick={() => turnOff.mutate()}>Confirm turn off</button>
@@ -155,7 +155,7 @@ export function AuthenticatorCard({ protection }: { protection: ProtectionStatus
       ) : step === "password" ? (
         <div className="space-y-2">
           <p className="text-xs text-slate-400">Confirm your password to start.</p>
-          <input type="password" autoComplete="current-password" className={inputClass} value={password} onChange={(event) => setPassword(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && password) start.mutate(); }} />
+          <input aria-label="Your password" type="password" autoComplete="current-password" className={inputClass} value={password} onChange={(event) => setPassword(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && password) start.mutate(); }} />
           <div className="flex gap-2">
             <button type="button" className={primaryBtn} disabled={!password || start.isPending} onClick={() => start.mutate()}>{start.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Continue</button>
             <button type="button" className={ghostBtn} onClick={() => { setStep("idle"); setPassword(""); setError(null); }}>Cancel</button>
@@ -177,7 +177,7 @@ export function AuthenticatorCard({ protection }: { protection: ProtectionStatus
             <div className="min-w-0 flex-1 space-y-2">
               <p className="text-[11px] text-slate-400">Can&apos;t scan? Enter this key in the app instead:</p>
               <p className="break-all rounded-lg border border-white/10 bg-[#0a0d14] px-2 py-1.5 font-mono text-xs text-slate-100">{setup.secret.replace(/(.{4})/g, "$1 ").trim()}</p>
-              <input
+              <input aria-label="Six digit code from your authenticator app"
                 className={inputClass}
                 inputMode="numeric"
                 autoComplete="one-time-code"

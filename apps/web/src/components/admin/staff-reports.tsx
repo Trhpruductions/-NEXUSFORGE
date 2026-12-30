@@ -104,7 +104,7 @@ export function StaffReports() {
                   {report.resolutionNote ? ` · ${report.resolutionNote}` : ""}
                 </p>
               ) : (
-                <input
+                <input aria-label="Internal note (optional)"
                   value={notes[report.id] ?? ""}
                   onChange={(event) => setNotes((current) => ({ ...current, [report.id]: event.target.value }))}
                   maxLength={500}

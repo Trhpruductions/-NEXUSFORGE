@@ -26,7 +26,7 @@ export default function AgeGatePage() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-300">18+ only</p>
             <h1 className="nf-heading mt-2 text-2xl font-bold text-white sm:text-3xl">Confirm your age to enter</h1>
             <p className="mt-2 text-sm leading-6 text-slate-300">
-              Nexus Forge Gaming has real-money prize tournaments, a store, and creator streams. By law and by our terms you must be 18 or older to use it.
+              Nexus Forge Gaming has a store, creator streams, and tournaments where organizers can set prizes. Our terms require you to be 18 or older to use it.
             </p>
 
             <div className="mt-6">

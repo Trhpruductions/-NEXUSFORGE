@@ -5,6 +5,7 @@ import { ChevronDown, ChevronRight, Crown } from "lucide-react";
 import type { ForgeMemberEntry, ForgeRole } from "@/lib/api";
 import { hueFor, tileGradient } from "@/lib/colors";
 import { UserCard } from "@/components/social/user-card";
+import { StatusDot, presenceLabel } from "@/components/ui/status-dot";
 
 type MemberListProps = {
   members: ForgeMemberEntry[];
@@ -19,13 +20,6 @@ type Group = {
   label: string;
   color: string | null;
   members: ForgeMemberEntry[];
-};
-
-const statusDot: Record<ForgeMemberEntry["user"]["status"], string> = {
-  ONLINE: "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]",
-  IDLE: "bg-yellow-300",
-  DND: "bg-rose-400",
-  OFFLINE: "bg-slate-600",
 };
 
 function initials(name: string) {
@@ -98,7 +92,7 @@ export const MemberList = memo(function MemberList({ members, roles, ownerId, se
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Members</p>
-        <span className="rounded-[14px] border border-slate-700/70 bg-slate-900/75 px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-slate-300">
+        <span className="nf-chip nf-num rounded-[14px] px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-slate-300">
           {onlineCount}/{members.length} online
         </span>
       </div>
@@ -110,11 +104,12 @@ export const MemberList = memo(function MemberList({ members, roles, ownerId, se
             <button
               type="button"
               onClick={() => setCollapsed((current) => ({ ...current, [group.key]: !isCollapsed }))}
+              aria-expanded={!isCollapsed}
               className="flex w-full items-center gap-1.5 py-1 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 transition hover:text-slate-200"
             >
               {isCollapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-              <span style={group.color ? { color: group.color } : undefined}>{group.label}</span>
-              <span className="text-slate-600">— {group.members.length}</span>
+              <span className="nf-chat-role" style={group.color ? { color: group.color } : undefined}>{group.label}</span>
+              <span className="text-slate-400">— {group.members.length}</span>
             </button>
             {!isCollapsed ? (
               <ul className="space-y-0.5">
@@ -129,28 +124,31 @@ export const MemberList = memo(function MemberList({ members, roles, ownerId, se
                           if (onSelectMember) onSelectMember(member);
                           else setCardFor((current) => (current === member.userId ? null : member.userId));
                         }}
-                        className={`flex w-full items-center gap-2 rounded-[12px] px-2 py-1.5 text-left transition hover:bg-slate-800/70 ${isOffline ? "opacity-50" : ""}`}
+                        className="nf-chat-member flex w-full items-center gap-2 rounded-[12px] px-2 py-1.5 text-left hover:bg-slate-800/70"
                       >
-                        <span className="relative shrink-0">
+                        {/* Offline members are dimmed through the picture only: fading the whole row took the names below 3:1. */}
+                        <span className={`relative shrink-0 ${isOffline ? "opacity-50" : ""}`}>
                           {member.user.avatar ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={member.user.avatar} alt="" className="h-7 w-7 rounded-full border border-slate-700 object-cover" />
+                            <img src={member.user.avatar} alt="" className="nf-chat-avatar h-7 w-7 rounded-full border border-slate-700 object-cover" />
                           ) : (
-                            <span className="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold text-slate-950" style={{ background: tileGradient(hueFor(member.userId)) }}>
+                            <span className="nf-chat-avatar flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold text-slate-950" style={{ background: tileGradient(hueFor(member.userId)) }}>
                               {initials(member.user.username)}
                             </span>
                           )}
-                          <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-slate-950 ${statusDot[member.user.status]}`} />
+                          <StatusDot status={member.user.status} cutout="bg-slate-950" className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 border-2 border-slate-950 ${member.user.status === "ONLINE" ? "shadow-[0_0_8px_rgba(52,211,153,0.8)]" : ""}`} />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-1.5">
-                            <span className="truncate text-sm" style={{ color: top?.color ?? hueFor(member.userId).light }}>
+                            <span className={`truncate text-sm ${isOffline ? "text-slate-400" : ""}`} style={isOffline ? undefined : { color: top?.color ?? hueFor(member.userId).light }}>
                               {member.nickname || member.user.username}
+                              {/* The dot's colour and shape, in words. */}
+                              <span className="sr-only">, {presenceLabel[member.user.status] ?? "Offline"}</span>
                             </span>
-                            {member.userId === ownerId ? <Crown className="h-3 w-3 shrink-0 text-amber-300" /> : null}
-                            {member.userId === selfId ? <span className="text-[9px] uppercase tracking-[0.14em] text-slate-500">you</span> : null}
+                            {member.userId === ownerId ? <Crown className="nf-chat-crown h-3 w-3 shrink-0 text-amber-300" aria-label="Server owner" /> : null}
+                            {member.userId === selfId ? <span className="nf-chat-you text-[9px] uppercase tracking-[0.14em]">you</span> : null}
                           </span>
-                          {member.nickname ? <span className="block truncate text-[10px] text-slate-500">@{member.user.username}</span> : null}
+                          {member.nickname ? <span className="block truncate text-[10px] text-slate-400">@{member.user.username}</span> : null}
                         </span>
                       </button>
                       {cardFor === member.userId ? <UserCard userId={member.userId} onClose={() => setCardFor(null)} align="right" /> : null}

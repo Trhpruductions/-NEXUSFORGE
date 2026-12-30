@@ -51,7 +51,7 @@ export default function DesktopOnlyPage() {
         <section aria-labelledby="windows-heading" className={panel}>
           <h2 id="windows-heading" className={sectionTitle}>Use the Windows app</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-300">
-            The Windows app opens Nexus Forge Gaming in its own window, with a taskbar icon and updates that install themselves.
+            The Windows app opens Nexus Forge Gaming in its own window, with a taskbar icon and updates that download in the background and install when you restart or close the app.
           </p>
           <Link href="/download" className={`${primaryLink} mt-5 w-full sm:w-auto`}>
             <Download className="h-4 w-4" aria-hidden="true" /> Download for Windows

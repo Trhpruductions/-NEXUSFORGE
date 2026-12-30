@@ -10,7 +10,7 @@ import { useAuthStore, useQueryScope } from "@/store/auth-store";
 import { useWorkspaceStore } from "@/store/workspace-store";
 import { plainText } from "@/lib/plain-text";
 
-const panel = "vx-panel rounded-2xl p-4";
+const panel = "vx-panel nf-page-card rounded-2xl p-4";
 const sectionTitle = "nf-heading inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.18em] text-white";
 
 function initials(name: string) {
@@ -84,9 +84,9 @@ function SearchInner() {
   const total = (messagesQuery.data?.messages.length ?? 0) + (usersQuery.data?.users.length ?? 0) + (forgesQuery.data?.forges.length ?? 0);
 
   return (
-    <div className="space-y-4">
+    <div className="nf-page-enter space-y-4">
       <div>
-        <h1 className="nf-heading text-xl font-bold text-white">Search</h1>
+        <h1 className="nf-heading nf-title-gradient text-xl font-bold text-white">Search</h1>
         <p className="text-xs text-slate-400">Messages, people and forges.</p>
       </div>
 
@@ -99,16 +99,16 @@ function SearchInner() {
       >
         <div className="relative min-w-[240px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <input ref={inputRef} autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Search for anything..." className="h-11 w-full rounded-full border border-white/10 bg-[#11151e] pl-10 pr-4 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
+          <input aria-label="Search messages, people and forges" ref={inputRef} autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Search for anything..." className="nf-input h-11 w-full rounded-full border border-white/10 bg-[#11151e] pl-10 pr-4 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
         </div>
-        <div className="flex gap-1 rounded-xl border border-white/5 bg-[#0d1119] p-1">
+        <div className="nf-page-seg flex gap-1 rounded-xl border border-white/5 bg-[#0d1119] p-1">
           {(["forge", "all"] as const).map((entry) => (
-            <button key={entry} type="button" onClick={() => setScope(entry)} className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] ${scope === entry ? "bg-amber-400 text-slate-950" : "text-slate-400"}`}>
+            <button key={entry} type="button" data-active={scope === entry} onClick={() => setScope(entry)} className={`nf-page-tab rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] ${scope === entry ? "bg-amber-400 text-slate-950" : "text-slate-400"}`}>
               {entry === "forge" ? "This forge" : "All forges"}
             </button>
           ))}
         </div>
-        <button type="submit" className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 hover:bg-amber-300">Search</button>
+        <button type="submit" className="nf-btn-primary inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 hover:bg-amber-300">Search</button>
       </form>
 
       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -129,7 +129,7 @@ function SearchInner() {
       </div>
 
       {!term ? (
-        <p className={`${panel} text-sm text-slate-500`}>Type at least two characters and press Enter.</p>
+        <p className={`${panel} nf-page-empty text-sm text-slate-500`}>Type at least two characters and press Enter.</p>
       ) : loading ? (
         <p className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Searching for &ldquo;{term}&rdquo;...</p>
       ) : (
@@ -150,7 +150,7 @@ function SearchInner() {
                       <Link
                         href={`/app/chat?forge=${message.channel.forgeId}&channel=${message.channel.id}`}
                         onClick={() => setSelectedForgeId(message.channel.forgeId)}
-                        className="block rounded-xl border border-white/5 bg-[#11151e] p-3 transition hover:border-amber-400/40"
+                        className="nf-page-row block rounded-xl border border-white/5 bg-[#11151e] p-3"
                       >
                         <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-slate-400">
                           <span className="text-sm font-semibold text-white">{message.author?.username ?? message.botName ?? "Unknown"}</span>
@@ -174,12 +174,12 @@ function SearchInner() {
                   <ul className="space-y-1.5">
                     {usersQuery.data.users.map((person) => (
                       <li key={person.id}>
-                        <Link href={`/app/profile?user=${person.id}`} className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-2.5 transition hover:border-amber-400/40">
+                        <Link href={`/app/profile?user=${person.id}`} className="nf-page-row flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-2.5">
                           {person.avatar ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={person.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />
+                            <img src={person.avatar} alt="" className="nf-page-avatar h-9 w-9 rounded-full object-cover" />
                           ) : (
-                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-amber-100">{initials(person.username)}</span>
+                            <span className="nf-page-avatar flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-amber-100">{initials(person.username)}</span>
                           )}
                           <span className="min-w-0">
                             <span className="block truncate text-sm font-semibold text-white">{highlight(person.username, term)}</span>
@@ -200,7 +200,7 @@ function SearchInner() {
                   <ul className="space-y-1.5">
                     {forgesQuery.data.forges.map((forge) => (
                       <li key={forge.id}>
-                        <button type="button" onClick={() => { setSelectedForgeId(forge.id); router.push("/app"); }} className="flex w-full items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-2.5 text-left transition hover:border-amber-400/40">
+                        <button type="button" onClick={() => { setSelectedForgeId(forge.id); router.push("/app"); }} className="nf-page-row flex w-full items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-2.5 text-left">
                           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-amber-700 text-xs font-bold text-slate-950">{initials(forge.name)}</span>
                           <span className="min-w-0">
                             <span className="block truncate text-sm font-semibold text-white">{highlight(forge.name, term)}</span>

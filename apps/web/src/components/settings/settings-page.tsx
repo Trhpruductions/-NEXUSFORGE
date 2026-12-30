@@ -89,11 +89,11 @@ const notificationRows: Array<{ key: NotificationToggleKey; label: string; hint:
   { key: "push", label: "Push notifications", hint: "Deliver to this device even when Nexus Forge is closed." },
 ];
 
-const panel = "vx-panel rounded-2xl p-4";
-const sectionTitle = "nf-heading text-[13px] font-bold uppercase tracking-[0.18em] text-white";
-const inputClass = "h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60";
-const goldBtn = "inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
+const panel = "vx-panel rounded-2xl p-4 nf-set-panel";
+const sectionTitle = "nf-heading nf-set-heading text-[13px] font-bold uppercase tracking-[0.18em] text-white";
+const inputClass = "h-10 w-full rounded-lg border border-white/10 px-3 text-sm text-slate-100 placeholder:text-slate-500 outline-none nf-input nf-set-input";
+const goldBtn = "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 disabled:opacity-50 nf-btn-primary";
+const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 hover:border-amber-400/50 disabled:opacity-50 nf-btn-ghost";
 
 const privacyRows: Array<{ key: keyof Omit<PrivacySettings, "contentFilter">; label: string; hint: string }> = [
   { key: "showOnlineStatus", label: "Show online status", hint: "Let others see when you are online." },
@@ -314,11 +314,11 @@ function SettingsInner() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="nf-heading text-xl font-bold text-white">Settings</h1>
+          <h1 className="nf-heading text-xl font-bold text-white nf-title-gradient">Settings</h1>
           <p className="text-xs text-slate-400">Manage your account, privacy, and community settings.</p>
         </div>
         {account ? (
-          <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#0d1119] px-3 py-2">
+          <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#0d1119] px-3 py-2 nf-set-panel">
             {account.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={account.avatar} alt="" className="h-9 w-9 rounded-full border border-amber-500/40 object-cover" />
@@ -337,13 +337,13 @@ function SettingsInner() {
       {notice ? (
         <div className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${notice.tone === "ok" ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-100" : "border-rose-400/30 bg-rose-500/10 text-rose-100"}`}>
           {notice.text}
-          <button type="button" onClick={() => setNotice(null)} title="Dismiss"><X className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={() => setNotice(null)} title="Dismiss" aria-label="Dismiss"><X className="h-3.5 w-3.5" /></button>
         </div>
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-[212px_minmax(0,1fr)]">
         {/* Category column from the design reference */}
-        <nav className="rounded-2xl border border-amber-500/15 bg-[#0d1119] p-2 lg:sticky lg:top-4 lg:self-start">
+        <nav aria-label="Settings sections" className="rounded-2xl border border-amber-500/15 bg-[#0d1119] p-2 lg:sticky lg:top-4 lg:self-start nf-set-panel">
           <ul className="flex gap-1 overflow-x-auto no-scrollbar lg:flex-col lg:overflow-visible">
             {categories.map((entry) => {
               const active = entry.key === category;
@@ -352,7 +352,8 @@ function SettingsInner() {
                   <button
                     type="button"
                     onClick={() => setCategory(entry.key)}
-                    className={`flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg border px-2.5 py-2 text-left text-[12px] transition ${
+                    aria-current={active ? "page" : undefined}
+                    className={`nf-set-navbtn flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg border px-2.5 py-2 text-left text-[12px] transition ${
                       active ? "border-amber-400/60 bg-amber-500/10 text-amber-100" : "border-transparent text-slate-300 hover:bg-white/[0.03] hover:text-white"
                     }`}
                   >
@@ -369,13 +370,13 @@ function SettingsInner() {
           {category === "account" ? (
             <>
       {settingsQuery.data?.twoFactor.enabled || sensitiveSent ? (
-        <div className="rounded-2xl border border-amber-500/25 bg-[#0d1119] p-4">
+        <div className="rounded-2xl border border-amber-500/25 bg-[#0d1119] p-4 nf-set-panel">
           <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300">Confirmation code for sensitive changes</p>
           <p className="mb-2 text-xs text-slate-400">Two-factor is on, so changing your email or password needs a fresh code.</p>
           {sensitiveSent?.devCode ? <p className="mb-2 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">Development mode: the code is <span className="font-mono font-bold">{sensitiveSent.devCode}</span>.</p> : null}
           <div className="flex flex-wrap gap-2">
             <button type="button" className={ghostBtn} disabled={sensitiveMutation.isPending} onClick={() => sensitiveMutation.mutate()}>{sensitiveSent ? "Resend code" : "Send code"}</button>
-            <input className={`${inputClass} max-w-[200px]`} inputMode="numeric" maxLength={6} placeholder="6-digit code" value={sensitiveCode} onChange={(event) => setSensitiveCode(event.target.value.replace(/\D/g, "").slice(0, 6))} />
+            <input aria-label="6-digit code" className={`${inputClass} max-w-[200px]`} inputMode="numeric" maxLength={6} placeholder="6-digit code" value={sensitiveCode} onChange={(event) => setSensitiveCode(event.target.value.replace(/\D/g, "").slice(0, 6))} />
           </div>
         </div>
       ) : null}
@@ -503,7 +504,7 @@ function SettingsInner() {
             <div className="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
               <section className={panel}>
                 <h2 className={`${sectionTitle} mb-3`}>Your avatar</h2>
-                <div className="flex justify-center rounded-xl border border-white/5 bg-[#11151e] p-3">
+                <div className="flex justify-center rounded-xl border border-white/5 bg-[#11151e] p-3 nf-set-row">
                   <AvatarRenderer config={avatarQuery.data?.config ?? defaultAvatarConfig} size={220} equipped={equippedGear} />
                 </div>
                 <p className="mt-3 text-xs text-slate-400">
@@ -597,7 +598,7 @@ function SettingsInner() {
               <PushDeviceCard />
               <ul className="grid gap-3 md:grid-cols-2">
                 {notificationRows.map((row) => (
-                  <li key={row.key} className="flex items-start justify-between gap-3 rounded-lg border border-white/5 bg-[#11151e] px-3 py-2.5">
+                  <li key={row.key} className="flex items-start justify-between gap-3 rounded-lg border border-white/5 bg-[#11151e] px-3 py-2.5 nf-set-row">
                     <div>
                       <p className="text-sm text-slate-100">{row.label}</p>
                       <p className="text-[11px] text-slate-500">{row.hint}</p>
@@ -664,7 +665,7 @@ function SettingsInner() {
               {botsQuery.data?.bots.length ? (
                 <ul className="space-y-2">
                   {botsQuery.data.bots.map((bot) => (
-                    <li key={bot.id} className="flex items-center gap-3 rounded-lg border border-white/5 bg-[#11151e] px-3 py-2">
+                    <li key={bot.id} className="flex items-center gap-3 rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 nf-set-row">
                       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-[10px] font-bold text-amber-200">{bot.name.slice(0, 2).toUpperCase()}</span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm text-white">{bot.name}</p>
@@ -675,7 +676,7 @@ function SettingsInner() {
                   ))}
                 </ul>
               ) : botsQuery.data ? (
-                <p className="rounded-lg border border-white/5 bg-[#11151e] px-3 py-3 text-sm text-slate-500">You have not created any bots or apps yet.</p>
+                <p className="rounded-lg border border-white/5 bg-[#11151e] px-3 py-3 text-sm text-slate-500 nf-set-row">You have not created any bots or apps yet.</p>
               ) : null}
             </section>
           ) : null}
@@ -692,7 +693,7 @@ function SettingsInner() {
                 {forge.roles.map((role) => {
                   const holders = forge.members.filter((member) => member.roleLinks.some((link) => link.roleId === role.id)).length;
                   return (
-                    <li key={role.id} className="flex items-center gap-3 rounded-lg border border-white/5 bg-[#11151e] px-3 py-2">
+                    <li key={role.id} className="flex items-center gap-3 rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 nf-set-row">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: role.color }} />
                       <span className="flex-1 text-sm" style={{ color: role.color }}>{role.name}</span>
                       <span className="inline-flex items-center gap-1 text-[11px] text-slate-500"><Users className="h-3 w-3" /> {holders}</span>
@@ -712,9 +713,9 @@ function SettingsInner() {
               <div className={panel}>
                 <h2 className={`${sectionTitle} mb-3`}>Your permissions</h2>
                 <ul className="space-y-2 text-sm text-slate-300">
-                  <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2"><span>Forge</span><span className="text-slate-400">{forge?.name ?? "None selected"}</span></li>
-                  <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2"><span>Your role</span><span className="text-[11px] uppercase tracking-[0.14em] text-amber-200">{isOwner ? "Owner" : "Member"}</span></li>
-                  <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2"><span>Roles held</span><span className="text-slate-400">{forge?.members.find((member) => member.user.id === user?.id)?.roleLinks.length ?? 0}</span></li>
+                  <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 nf-set-row"><span>Forge</span><span className="text-slate-400">{forge?.name ?? "None selected"}</span></li>
+                  <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 nf-set-row"><span>Your role</span><span className="text-[11px] uppercase tracking-[0.14em] text-amber-200">{isOwner ? "Owner" : "Member"}</span></li>
+                  <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 nf-set-row"><span>Roles held</span><span className="text-slate-400">{forge?.members.find((member) => member.user.id === user?.id)?.roleLinks.length ?? 0}</span></li>
                 </ul>
                 <p className="mt-2 text-[11px] text-slate-500">Role permissions (manage channels, kick, ban, mention everyone) are edited in the forge&apos;s Manage panel.</p>
               </div>
@@ -734,14 +735,14 @@ function SettingsInner() {
                   bansQuery.data.bans.length ? (
                     <ul className="space-y-2">
                       {bansQuery.data.bans.map((ban) => (
-                        <li key={ban.id} className="rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 text-sm">
+                        <li key={ban.id} className="rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 text-sm nf-set-row">
                           <p className="text-white">@{ban.user.username}</p>
                           <p className="text-[11px] text-slate-500">{ban.reason || "No reason given"} · by @{ban.bannedBy.username} · {new Date(ban.createdAt).toLocaleDateString()}</p>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="rounded-lg border border-white/5 bg-[#11151e] px-3 py-3 text-sm text-slate-500">No banned members.</p>
+                    <p className="rounded-lg border border-white/5 bg-[#11151e] px-3 py-3 text-sm text-slate-500 nf-set-row">No banned members.</p>
                   )
                 ) : null}
                 <Link href={selectedForgeId ? `/app/chat?forge=${selectedForgeId}&manage=reports` : "/app/chat"} className={`${goldBtn} mt-3`}><Gavel className="h-3.5 w-3.5" /> Open moderation tools</Link>
@@ -750,15 +751,15 @@ function SettingsInner() {
           <div className={panel}>
             <h2 className={`${sectionTitle} mb-3`}>Server Settings</h2>
             <ul className="space-y-2 text-sm text-slate-300">
-              <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2">
+              <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 nf-set-row">
                 <span>Your role</span>
                 <span className="text-[11px] uppercase tracking-[0.14em] text-amber-200">{isOwner ? "Owner" : "Member"}</span>
               </li>
-              <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2">
+              <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 nf-set-row">
                 <span>Members</span>
                 <span className="text-slate-400">{forge?.members.length ?? 0}</span>
               </li>
-              <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2">
+              <li className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 nf-set-row">
                 <span>Channels</span>
                 <span className="text-slate-400">{forge?.channels.length ?? 0}</span>
               </li>
@@ -774,7 +775,7 @@ function SettingsInner() {
                 { label: "Server boost", href: "/core-plus", icon: Zap },
                 { label: "Apps & integrations", href: "/developer", icon: Puzzle },
               ].map((action) => (
-                <Link key={action.label} href={action.href} className="flex items-center gap-3 rounded-lg border border-white/5 bg-[#11151e] px-3 py-2.5 text-sm text-slate-200 transition hover:border-amber-400/50 hover:text-white">
+                <Link key={action.label} href={action.href} className="flex items-center gap-3 rounded-lg border border-white/5 bg-[#11151e] px-3 py-2.5 text-sm text-slate-200 transition hover:border-amber-400/50 hover:text-white nf-set-row">
                   <action.icon className="h-4 w-4 text-amber-300" /> {action.label}
                 </Link>
               ))}
@@ -788,7 +789,7 @@ function SettingsInner() {
             <div className="grid gap-4 xl:grid-cols-2">
               <section className={`${panel} space-y-3`}>
                 <h2 className={sectionTitle}>Subscription</h2>
-                <div className="rounded-xl border border-amber-500/25 bg-[#11151e] p-4">
+                <div className="rounded-xl border border-amber-500/25 bg-[#11151e] p-4 nf-set-row">
                   <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">Current plan</p>
                   <p className="nf-heading mt-1 text-2xl font-bold text-amber-300">{account?.premiumTier && account.premiumTier !== "NONE" ? `Core+ ${account.premiumTier}` : "Free"}</p>
                   {billingQuery.data?.premium.subscription ? (
@@ -822,7 +823,7 @@ function SettingsInner() {
                   billingQuery.data.entitlements.length ? (
                     <ul className="space-y-2">
                       {billingQuery.data.entitlements.map((entry) => (
-                        <li key={entry.featureCode} className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 text-sm">
+                        <li key={entry.featureCode} className="flex items-center justify-between rounded-lg border border-white/5 bg-[#11151e] px-3 py-2 text-sm nf-set-row">
                           <span className="text-slate-200">{entry.featureCode.replace(/_/g, " ").toLowerCase()}</span>
                           <span className="text-slate-400">{entry.quantity}</span>
                         </li>

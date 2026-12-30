@@ -273,7 +273,7 @@ export default function DeveloperOAuthPage() {
   -d "grant_type=client_credentials&client_id=${selectedClientId || "YOUR_CLIENT_ID"}&client_secret=YOUR_CLIENT_SECRET"`}
                 </pre>
                 <p className="mt-3 text-xs text-slate-500">
-                  Use this request from a secure server environment. The client secret is never stored by Nexus Forge Gaming after creation.
+                  Use this request from a secure server environment. We keep only a scrambled (hashed) copy of the client secret, so it is shown once. Store it safely.
                 </p>
               </div>
 

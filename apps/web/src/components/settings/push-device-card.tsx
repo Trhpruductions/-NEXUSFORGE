@@ -117,7 +117,7 @@ export function PushDeviceCard() {
         {state === "off" ? (
           <>
             <span>Get notified even when Nexus Forge is closed.</span>
-            <button type="button" onClick={() => void turnOn()} disabled={busy} className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-400 disabled:opacity-50">
+            <button type="button" onClick={() => void turnOn()} disabled={busy} className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-400 disabled:opacity-50 nf-set-sheen">
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BellRing className="h-3.5 w-3.5" />} Turn on push
             </button>
           </>
@@ -126,8 +126,8 @@ export function PushDeviceCard() {
           <>
             <span className="flex items-center gap-1.5"><BellRing className="h-4 w-4 text-emerald-300" /> Push is on for this device.</span>
             <div className="ml-auto flex gap-2">
-              <button type="button" onClick={() => void test()} disabled={busy} className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-200 hover:border-sky-400/50"><Send className="h-3.5 w-3.5" /> Send a test</button>
-              <button type="button" onClick={() => void turnOff()} disabled={busy} className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 hover:border-rose-400/50 hover:text-rose-200"><BellOff className="h-3.5 w-3.5" /> Turn off</button>
+              <button type="button" onClick={() => void test()} disabled={busy} className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-200 hover:border-sky-400/50 nf-btn-ghost"><Send className="h-3.5 w-3.5" /> Send a test</button>
+              <button type="button" onClick={() => void turnOff()} disabled={busy} className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 hover:border-rose-400/50 hover:text-rose-200 nf-btn-ghost"><BellOff className="h-3.5 w-3.5" /> Turn off</button>
             </div>
           </>
         ) : null}

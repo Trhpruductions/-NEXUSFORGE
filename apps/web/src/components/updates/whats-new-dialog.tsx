@@ -59,10 +59,10 @@ export function WhatsNewDialog() {
 
   return createPortal(
     <div className="fixed inset-0 z-[1150] flex items-center justify-center p-3">
-      <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" onClick={close} />
-      <div {...dialog} className="relative flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-violet-400/30 bg-[#0d1119] text-slate-100 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
+      <div className="nf-page-backdrop absolute inset-0 bg-slate-950/70 backdrop-blur-sm" onClick={close} />
+      <div {...dialog} className="nf-page-modal relative flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-violet-400/30 bg-[#0d1119] text-slate-100 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
         <header className="border-b border-white/5 bg-[radial-gradient(circle_at_20%_0%,rgba(139,92,246,0.25),transparent_60%)] px-5 pb-4 pt-5">
-          <button type="button" onClick={close} className="absolute right-3 top-3 rounded p-1 text-slate-400 hover:text-white" aria-label="Close"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={close} className="nf-icon-btn absolute right-3 top-3 rounded p-1 text-slate-400 hover:text-white" aria-label="Close"><X className="h-4 w-4" /></button>
           <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-300"><Megaphone className="h-3.5 w-3.5" /> What&apos;s new{newest.version ? ` · ${newest.version}` : ""}</p>
           <h2 id="whats-new-title" className="mt-1 text-xl font-bold text-white">{newest.title}</h2>
           <p className="text-xs text-slate-500">{when(newest.publishedAt)}</p>
@@ -76,8 +76,8 @@ export function WhatsNewDialog() {
           ) : null}
         </div>
         <footer className="flex gap-2 border-t border-white/5 px-5 py-3">
-          <button type="button" onClick={close} className="flex-1 rounded-lg bg-violet-500 px-3 py-2 text-xs font-bold text-white hover:bg-violet-400">Got it</button>
-          <Link href="/app/updates" onClick={close} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:border-white/25">All updates</Link>
+          <button type="button" onClick={close} className="nf-page-cta flex-1 rounded-lg bg-violet-500 px-3 py-2 text-xs font-bold text-white hover:bg-violet-400">Got it</button>
+          <Link href="/app/updates" onClick={close} className="nf-btn-ghost rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:border-white/25">All updates</Link>
         </footer>
       </div>
     </div>,

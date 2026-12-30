@@ -6,8 +6,18 @@ import { useGlobalNotifications } from "@/context/global-notifications";
 import { Button } from "@/components/ui/button";
 
 export function GlobalNotificationCenter() {
-  const { updateState, notifications, removeNotification } = useGlobalNotifications();
+  const { updateState, notifications, removeNotification, pauseAutoDismiss } = useGlobalNotifications();
   const [desktopUpdateBannerActive, setDesktopUpdateBannerActive] = useState(false);
+  // Toasts wait while the pointer is over them or focus is inside them (see pauseAutoDismiss).
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  useEffect(() => {
+    pauseAutoDismiss(hovered || focused);
+  }, [hovered, focused, pauseAutoDismiss]);
+  // The toast under the pointer can be dismissed, and then no mouseleave ever comes.
+  useEffect(() => {
+    if (!notifications.length) setHovered(false);
+  }, [notifications.length]);
 
   useEffect(() => {
     const bridge = (window as { nexusforgeDesktop?: { runtime?: string } }).nexusforgeDesktop;
@@ -17,29 +27,30 @@ export function GlobalNotificationCenter() {
   const getIcon = (type: string) => {
     switch (type) {
       case "error":
-        return <AlertCircle size={18} className="text-rose-400" />;
+        return <AlertCircle size={18} className="text-rose-300" aria-hidden="true" />;
       case "success":
-        return <CheckCircle size={18} className="text-amber-400" />;
+        return <CheckCircle size={18} className="text-amber-400" aria-hidden="true" />;
       case "update":
-        return <AlertCircle size={18} className="text-amber-400" />;
+        return <AlertCircle size={18} className="text-amber-400" aria-hidden="true" />;
       default:
-        return <Info size={18} className="text-slate-400" />;
+        return <Info size={18} className="text-amber-300" aria-hidden="true" />;
     }
   };
 
   const getColors = (type: string) => {
     switch (type) {
       case "error":
-        return "border-rose-200 bg-rose-50 text-rose-700";
+        return "nf-shell-toast-error text-rose-100";
       case "success":
-        return "border-amber-400/40 bg-amber-500/10 text-amber-200";
+        return "nf-shell-toast-accent text-amber-100";
       case "update":
-        return "border-amber-400/40 bg-amber-500/10 text-amber-200";
+        return "nf-shell-toast-accent text-amber-100";
       default:
-        return "border-white/10 bg-amber-400 text-slate-300";
+        return "text-slate-100";
     }
   };
 
+  // The close button has to stand out from each toast's own background.
   const updateStatusMessage = (): string | null => {
     if (!updateState) return null;
     const hasActionableUpdate =
@@ -72,13 +83,22 @@ export function GlobalNotificationCenter() {
   const updateMessage = updateStatusMessage();
 
   return (
-    <div className="pointer-events-none fixed right-4 top-24 z-[120] flex max-h-screen w-[min(90vw,420px)] flex-col gap-2 overflow-y-auto">
+    // A named region, so screen reader users can find the toasts; each toast is its own live region (below).
+    <div
+      role="region"
+      aria-label="Notifications"
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      }}
+      className="pointer-events-none fixed right-4 top-24 z-[120] flex max-h-screen w-[min(90vw,420px)] flex-col gap-2 overflow-y-auto"
+    >
       {updateMessage && !desktopUpdateBannerActive && (
-        <div className={`pointer-events-auto rounded-[20px] border p-3 shadow-[0_16px_36px_rgba(2,6,23,0.18)] backdrop-blur ${getColors("update")}`}>
+        <div role="status" className={`nf-shell-toast nf-pop pointer-events-auto rounded-[20px] border p-3 ${getColors("update")}`}>
           <div className="flex items-start gap-3">
             <AlertCircle size={18} className="mt-0.5 flex-shrink-0 text-amber-500" />
             <div className="flex-1">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">Desktop Update Center</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-400">Desktop Update Center</p>
               <p className="mt-1 text-sm font-medium">{updateMessage}</p>
             </div>
             <button
@@ -97,7 +117,11 @@ export function GlobalNotificationCenter() {
       {notifications.map((notification) => (
         <div
           key={notification.id}
-          className={`pointer-events-auto rounded-[20px] border p-3 shadow-[0_16px_36px_rgba(2,6,23,0.18)] backdrop-blur ${getColors(notification.type)}`}
+          // Errors interrupt; everything else waits for the screen reader to finish what it is saying.
+          role={notification.type === "error" ? "alert" : "status"}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          className={`nf-shell-toast nf-pop pointer-events-auto rounded-[20px] border p-3 ${getColors(notification.type)}`}
         >
           <div className="flex items-start gap-3">
             {getIcon(notification.type)}
@@ -118,9 +142,10 @@ export function GlobalNotificationCenter() {
             </div>
             {notification.dismissible !== false && (
               <button
+                type="button"
                 onClick={() => removeNotification(notification.id)}
                 aria-label="Dismiss notification"
-                className="flex-shrink-0 text-slate-400 hover:text-slate-300"
+                className="flex-shrink-0 text-slate-300 hover:text-white"
               >
                 <X size={16} />
               </button>

@@ -14,8 +14,8 @@ type SavePayload = { appearance: Partial<AppearancePreferences>; sounds: Partial
 
 const label = "mb-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500";
 const group = "space-y-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4";
-const selectClass = "h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none focus:border-amber-400/60";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-amber-400/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400";
+const selectClass = "h-10 w-full rounded-lg border border-white/10 px-3 text-sm text-slate-100 outline-none nf-input nf-set-input";
+const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:border-amber-400/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 nf-btn-ghost";
 
 function Switch({ checked, onChange, label: text, hint }: { checked: boolean; onChange: (value: boolean) => void; label: string; hint?: string }) {
   return (
@@ -30,7 +30,7 @@ function Switch({ checked, onChange, label: text, hint }: { checked: boolean; on
         aria-checked={checked}
         aria-label={text}
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-11 shrink-0 rounded-full border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 ${checked ? "border-amber-400/60 bg-amber-500/40" : "border-white/15 bg-white/10"}`}
+        className={`nf-set-switch relative h-6 w-11 shrink-0 rounded-full border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 ${checked ? "border-amber-400/60 bg-amber-500/40" : "border-white/15 bg-white/10"}`}
       >
         <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${checked ? "left-6" : "left-1"}`} />
       </button>
@@ -246,7 +246,7 @@ export function AppearanceSoundsSettings({
                   aria-label={row.label}
                   disabled={!sounds.enabled}
                   onClick={() => setSound(row.key, !sounds[row.key] as never)}
-                  className={`relative h-6 w-11 shrink-0 rounded-full border transition disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 ${sounds[row.key] ? "border-amber-400/60 bg-amber-500/40" : "border-white/15 bg-white/10"}`}
+                  className={`nf-set-switch relative h-6 w-11 shrink-0 rounded-full border transition disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 ${sounds[row.key] ? "border-amber-400/60 bg-amber-500/40" : "border-white/15 bg-white/10"}`}
                 >
                   <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${sounds[row.key] ? "left-6" : "left-1"}`} />
                 </button>
@@ -268,7 +268,7 @@ export function AppearanceSoundsSettings({
       </section>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" disabled={!dirty || saving} onClick={save} className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50">
+        <button type="button" disabled={!dirty || saving} onClick={save} className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 disabled:opacity-50 nf-btn-primary">
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Save appearance and sounds
         </button>
         <button type="button" onClick={resetToDefaults} className={ghostBtn}>

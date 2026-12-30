@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Loader2 } from "lucide-react";
 import type { PictureKind, ProfileEditorData } from "@/lib/profile-api";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 
 /**
  * Crop-and-position dialog for profile pictures. The crop is drawn to a canvas at the output size
@@ -141,13 +142,8 @@ export function PictureCropDialog({
     };
   }, [file]);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !busy) onCancel();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [busy, onCancel]);
+  // Escape cancels, except while the picture is being prepared.
+  const dialog = useDialogFocus({ open: true, onClose: busy ? null : onCancel, labelledBy: "profile-crop-title" });
 
   const sizeProblem = image ? tooSmallMessage(kind, image, limits) : null;
   const geo = image ? geometry(image, frame, view) : null;
@@ -189,7 +185,7 @@ export function PictureCropDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="presentation">
-      <div role="dialog" aria-modal="true" aria-labelledby="profile-crop-title" className="w-full max-w-lg rounded-2xl border border-amber-500/20 bg-[#0d1119] p-5 shadow-2xl">
+      <div {...dialog} className="w-full max-w-lg rounded-2xl border border-amber-500/20 bg-[#0d1119] p-5 shadow-2xl nf-set-panel nf-set-dialog nf-set-pop">
         <h2 id="profile-crop-title" className="text-sm font-bold uppercase tracking-[0.16em] text-white">{title}</h2>
         <p className="mt-1 text-xs text-slate-400">Drag the picture to position it. Use the slider to zoom. The highlighted area is what gets saved.</p>
 
@@ -241,14 +237,14 @@ export function PictureCropDialog({
         {sizeProblem || error ? <p role="alert" className="mt-3 text-xs text-rose-300">{sizeProblem ?? error}</p> : null}
 
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onCancel} disabled={busy} className="rounded-lg border border-white/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 hover:border-amber-400/50 disabled:opacity-50">
+          <button type="button" onClick={onCancel} disabled={busy} className="rounded-lg border border-white/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 hover:border-amber-400/50 disabled:opacity-50 nf-btn-ghost">
             Cancel
           </button>
           <button
             type="button"
             onClick={useThis}
             disabled={!image || Boolean(sizeProblem) || busy}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 hover:bg-amber-300 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 disabled:opacity-50 nf-btn-primary"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
             Use this {LABEL[kind]}

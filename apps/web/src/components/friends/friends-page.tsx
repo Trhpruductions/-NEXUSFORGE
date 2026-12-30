@@ -11,9 +11,9 @@ import { useAuthStore, useQueryScope } from "@/store/auth-store";
 
 type Tab = "online" | "all" | "pending" | "add";
 
-const panel = "vx-panel rounded-2xl p-4";
-const goldBtn = "inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
+const panel = "vx-panel nf-page-card rounded-2xl p-4";
+const goldBtn = "nf-btn-primary inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
+const ghostBtn = "nf-btn-ghost inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
 
 const statusMeta: Record<string, { dot: string; label: string }> = {
   ONLINE: { dot: "bg-emerald-400", label: "Online" },
@@ -29,9 +29,9 @@ function initials(name: string) {
 function Avatar({ src, name, size = 44 }: { src?: string | null; name: string; size?: number }) {
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" style={{ width: size, height: size }} className="rounded-full border border-amber-500/30 object-cover" />
+    <img src={src} alt="" style={{ width: size, height: size }} className="nf-page-avatar rounded-full border border-amber-500/30 object-cover" />
   ) : (
-    <span style={{ width: size, height: size }} className="flex items-center justify-center rounded-full border border-amber-500/30 bg-gradient-to-br from-slate-800 to-slate-900 text-xs font-bold text-amber-100">{initials(name)}</span>
+    <span style={{ width: size, height: size }} className="nf-page-avatar flex items-center justify-center rounded-full border border-amber-500/30 bg-gradient-to-br from-slate-800 to-slate-900 text-xs font-bold text-amber-100">{initials(name)}</span>
   );
 }
 
@@ -103,7 +103,7 @@ export function FriendsPage() {
   const FriendCard = ({ row }: { row: (typeof rows)[number] }) => {
     const meta = statusMeta[row.other.status] ?? statusMeta.OFFLINE;
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-3 transition hover:border-amber-400/40">
+      <div className="nf-page-row flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-3">
         <span className="relative shrink-0">
           <Avatar src={row.other.avatar} name={row.other.username} />
           <span className={cn("absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#11151e]", meta.dot)} />
@@ -113,19 +113,19 @@ export function FriendsPage() {
           <p className="truncate text-[11px] text-slate-400">{row.other.game ? `Playing ${row.other.game}` : meta.label}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <Link href={`/app/chat?dm=user:${row.other.id}`} className={goldBtn} title="Message"><MessageSquare className="h-3.5 w-3.5" /><span className="hidden sm:inline">Message</span></Link>
-          <Link href={`/app/profile?user=${row.other.id}`} className={ghostBtn} title="View profile"><Eye className="h-3.5 w-3.5" /></Link>
-          <button type="button" onClick={() => window.confirm(`Remove ${row.other.username} from your friends?`) && removeMutation.mutate(row.friendship.id)} className="rounded-lg border border-white/10 p-1.5 text-slate-500 hover:border-rose-400/50 hover:text-rose-300" title="Remove friend"><UserMinus className="h-3.5 w-3.5" /></button>
+          <Link href={`/app/chat?dm=user:${row.other.id}`} className={goldBtn} title="Message" aria-label="Message"><MessageSquare className="h-3.5 w-3.5" /><span className="hidden sm:inline">Message</span></Link>
+          <Link href={`/app/profile?user=${row.other.id}`} className={ghostBtn} title="View profile" aria-label="View profile"><Eye className="h-3.5 w-3.5" /></Link>
+          <button type="button" onClick={() => window.confirm(`Remove ${row.other.username} from your friends?`) && removeMutation.mutate(row.friendship.id)} className="nf-icon-btn rounded-lg border border-white/10 p-1.5 text-slate-500 hover:border-rose-400/50 hover:text-rose-300" title="Remove friend" aria-label="Remove friend"><UserMinus className="h-3.5 w-3.5" /></button>
         </div>
       </div>
     );
   };
 
   return (
-    <div className="space-y-4">
+    <div className="nf-page-enter space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="nf-heading text-xl font-bold text-white">Friends</h1>
+          <h1 className="nf-heading nf-title-gradient text-xl font-bold text-white">Friends</h1>
           <p className="text-xs text-slate-400">People you keep in reach. {online.length} online now.</p>
         </div>
         <button type="button" onClick={() => setTab("add")} className={goldBtn}><UserPlus className="h-3.5 w-3.5" /> Add friend</button>
@@ -134,25 +134,25 @@ export function FriendsPage() {
       {notice ? (
         <div className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${notice.tone === "ok" ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-100" : "border-rose-400/30 bg-rose-500/10 text-rose-100"}`}>
           {notice.text}
-          <button type="button" onClick={() => setNotice(null)} title="Dismiss"><X className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={() => setNotice(null)} title="Dismiss" aria-label="Dismiss"><X className="h-3.5 w-3.5" /></button>
         </div>
       ) : null}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex gap-1 rounded-xl border border-white/5 bg-[#0d1119] p-1">
+            <div className="nf-page-seg flex gap-1 rounded-xl border border-white/5 bg-[#0d1119] p-1">
               {tabs.map((entry) => (
-                <button key={entry.id} type="button" onClick={() => setTab(entry.id)} className={cn("rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition", tab === entry.id ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white")}>
+                <button key={entry.id} type="button" data-active={tab === entry.id} onClick={() => setTab(entry.id)} className={cn("nf-page-tab rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em]", tab === entry.id ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white")}>
                   {entry.label}
-                  {entry.count ? <span className={cn("ml-1.5 rounded-full px-1.5 text-[9px]", tab === entry.id ? "bg-slate-950/20" : entry.id === "pending" ? "bg-rose-500 text-white" : "bg-white/10")}>{entry.count}</span> : null}
+                  {entry.count ? <span className={cn("ml-1.5 rounded-full px-1.5 text-[9px]", tab === entry.id ? "bg-slate-950/20" : entry.id === "pending" ? "nf-badge-count text-white" : "bg-white/10")}>{entry.count}</span> : null}
                 </button>
               ))}
             </div>
             {tab === "online" || tab === "all" ? (
               <div className="relative ml-auto w-full max-w-xs">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                <input aria-label="Filter friends" value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Filter friends" className="h-9 w-full rounded-full border border-white/10 bg-[#11151e] pl-9 pr-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
+                <input aria-label="Filter friends" value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Filter friends" className="nf-input h-9 w-full rounded-full border border-white/10 bg-[#11151e] pl-9 pr-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
               </div>
             ) : null}
           </div>
@@ -163,13 +163,13 @@ export function FriendsPage() {
             visible.length ? (
               <div className="grid gap-2 md:grid-cols-2">{visible.map((row) => <FriendCard key={row.friendship.id} row={row} />)}</div>
             ) : (
-              <div className={`${panel} text-sm text-slate-500`}>{tab === "online" ? "No friends online right now." : "No friends yet. Add someone to get started."}</div>
+              <div className={`${panel} nf-page-empty text-sm text-slate-500`}>{tab === "online" ? "No friends online right now." : "No friends yet. Add someone to get started."}</div>
             )
           ) : tab === "pending" ? (
             pending.length ? (
               <div className="space-y-2">
                 {pending.map((row) => (
-                  <div key={row.friendship.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-3">
+                  <div key={row.friendship.id} className="nf-page-row flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-3">
                     <Avatar src={row.other.avatar} name={row.other.username} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-white">{row.other.username}</p>
@@ -187,13 +187,13 @@ export function FriendsPage() {
                 ))}
               </div>
             ) : (
-              <div className={`${panel} text-sm text-slate-500`}>No pending requests.</div>
+              <div className={`${panel} nf-page-empty text-sm text-slate-500`}>No pending requests.</div>
             )
           ) : (
             <div className={`${panel} space-y-3`}>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by username" className="h-10 w-full rounded-full border border-white/10 bg-[#11151e] pl-9 pr-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
+                <input aria-label="Search people by username" autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by username" className="nf-input h-10 w-full rounded-full border border-white/10 bg-[#11151e] pl-9 pr-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
               </div>
               {query.trim().length < 2 ? (
                 <p className="text-xs text-slate-500">Type at least two characters.</p>
@@ -205,7 +205,7 @@ export function FriendsPage() {
                     const meta = statusMeta[entry.status] ?? statusMeta.OFFLINE;
                     const already = friendIds.has(entry.id);
                     return (
-                      <li key={entry.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-2.5">
+                      <li key={entry.id} className="nf-page-row flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-2.5">
                         <span className="relative">
                           <Avatar src={entry.avatar} name={entry.username} size={36} />
                           <span className={cn("absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#11151e]", meta.dot)} />
@@ -214,7 +214,7 @@ export function FriendsPage() {
                           <span className="block truncate text-sm font-semibold text-white">{entry.username}{entry.clanTag ? <span className="ml-1.5 text-[10px] uppercase tracking-[0.12em] text-amber-300">{entry.clanTag}</span> : null}</span>
                           <span className="block text-[11px] text-slate-500">{meta.label}</span>
                         </span>
-                        <Link href={`/app/profile?user=${entry.id}`} className={ghostBtn}><Eye className="h-3.5 w-3.5" /></Link>
+                        <Link href={`/app/profile?user=${entry.id}`} aria-label={`View profile of ${entry.username}`} className={ghostBtn}><Eye className="h-3.5 w-3.5" /></Link>
                         <button type="button" className={goldBtn} disabled={already || requestMutation.isPending} onClick={() => requestMutation.mutate(entry.id)}>
                           {already ? <><Check className="h-3.5 w-3.5" /> Added</> : <><UserPlus className="h-3.5 w-3.5" /> Add</>}
                         </button>
@@ -241,7 +241,7 @@ export function FriendsPage() {
               ].map(([label, value]) => (
                 <div key={label as string} className="flex items-center justify-between border-b border-white/5 pb-2 last:border-0">
                   <dt className="text-slate-500">{label}</dt>
-                  <dd className="text-slate-200">{value}</dd>
+                  <dd className="nf-num text-slate-200">{value}</dd>
                 </div>
               ))}
             </dl>

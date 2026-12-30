@@ -138,7 +138,7 @@ export function AgeGateReviewPanel() {
             </div>
 
             <div className="mt-4 grid gap-3">
-              <textarea
+              <textarea aria-label="Reviewer note (optional)"
                 value={reviewNotes[entry.id] ?? ""}
                 onChange={(event) =>
                   setReviewNotes((previous) => ({

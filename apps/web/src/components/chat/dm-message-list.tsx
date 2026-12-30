@@ -126,7 +126,7 @@ export const DmMessageList = memo(function DmMessageList({
   );
 });
 
-const actionButton = "rounded p-1 text-slate-400";
+const actionButton = "nf-icon-btn rounded p-1 text-slate-400";
 
 const DmRow = memo(function DmRow({
   message,
@@ -158,12 +158,12 @@ const DmRow = memo(function DmRow({
     event.preventDefault();
   };
   return (
-    <div data-message-id={message.id} className={`group group/message relative flex gap-3 rounded-[14px] px-3 py-2 hover:bg-slate-900/60 ${showActions ? "pointer-coarse:pr-10" : ""}`}>
+    <div data-message-id={message.id} className={`nf-chat-row-hover group group/message relative flex gap-3 rounded-[14px] px-3 py-2 hover:bg-slate-900/60 ${showActions ? "pointer-coarse:pr-10" : ""}`}>
       {message.author.avatar ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={message.author.avatar} alt="" className="h-9 w-9 rounded-full border border-slate-700 object-cover" />
+        <img src={message.author.avatar} alt="" className="nf-chat-avatar h-9 w-9 rounded-full border border-slate-700 object-cover" />
       ) : (
-        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-[11px] font-semibold text-amber-100">{initials(message.author.username)}</span>
+        <span className="nf-chat-avatar flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-[11px] font-semibold text-amber-100">{initials(message.author.username)}</span>
       )}
       <div className="min-w-0">
         <p className="flex items-baseline gap-2 text-xs text-slate-400"><span className="text-sm font-semibold text-white">{message.author.username}</span>{formatTime(message.createdAt)}</p>
@@ -196,7 +196,7 @@ const DmRow = memo(function DmRow({
             role="group"
             aria-label="Message actions"
             onKeyDown={onToolbarKey}
-            className={`absolute right-2 top-1 flex items-center gap-1 rounded-lg border border-white/10 bg-[#0d1119] p-0.5 ${
+            className={`nf-chat-toolbar absolute right-2 top-1 flex items-center gap-1 rounded-lg border p-0.5 ${
               actionsOpen || confirmingDelete
                 ? "opacity-100"
                 : "pointer-events-none opacity-0 group-hover/message:pointer-events-auto group-hover/message:opacity-100 group-has-[:focus-visible]/message:pointer-events-auto group-has-[:focus-visible]/message:opacity-100"
@@ -255,7 +255,7 @@ function DmEditBox({ messageId, initial, onSubmit, onCancel }: { messageId: stri
         }}
         maxLength={4000}
         aria-label="Edit message"
-        className="h-8 min-w-[200px] flex-1 rounded-lg border border-amber-400/50 bg-[#11151e] px-2 text-sm text-slate-100 outline-none"
+        className="nf-input nf-chat-field h-8 min-w-[200px] flex-1 rounded-lg px-2 text-sm text-slate-100 outline-none"
       />
       <span className="text-[10px] text-slate-500">Enter to save · Esc to cancel</span>
     </div>

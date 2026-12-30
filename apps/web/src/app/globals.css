@@ -90,6 +90,9 @@ html[data-theme-mode="admin"] {
   --color-amber-900: #0c2f5c;
   --color-amber-950: #071a36;
   --nexus-gold: #2ea4ff;
+  /* Muted text. Tailwind's #62748e is only 3.8-4.1:1 on the dark panels; this reads at 5.2:1 or more (WCAG AA).
+     Themes set their own (themes.css); tests/contrast.test.ts checks them all. */
+  --color-slate-500: #7c8aa3;
 }
 
 /* Appearance preferences (Settings → Appearance) are applied as attributes on <html>. */
@@ -437,13 +440,29 @@ body::after {
   clip-path: none;
 }
 
+/* Everything the keyboard can land on gets the same visible ring, including custom widgets (tabs, options, menu
+   items, spoilers, summary toggles). tabindex="-1" is left out: those take focus from scripts, not from Tab. */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-select:focus-visible {
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible,
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible,
+[role="option"]:focus-visible,
+[role="menuitem"]:focus-visible,
+[role="menuitemradio"]:focus-visible {
   outline: 3px solid rgba(255, 184, 108, 0.75);
   outline-offset: 3px;
+}
+
+/* The message box shows focus on its whole rounded frame (focus-within glow), so the field inside skips the ring:
+   two outlines, one square inside a rounded one, looked like a glitch. High contrast keeps its own ring. */
+.nf-composer-input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 /*
@@ -702,6 +721,9 @@ select:focus-visible {
 .glass-cut:hover {
   border-color: rgba(255, 184, 108, 0.45);
 }
+
+/* <Button variant="ghost"> styles itself with utilities now (components/ui/button.tsx: light text on glass, 4.5:1+).
+ * The nf-btn-ghost class is the polish layer's glass button (app/polish/base.css). */
 
 /* Form elements inherit the page font. In @layer base so Tailwind's text-*
  * and font-* utilities still win on buttons and inputs. */
@@ -2026,13 +2048,14 @@ body::after,
   transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
+/* A dark gap, then a solid accent ring: the old 22% ring was 1.6:1 against the page (WCAG asks 3:1). */
 .nexus-interactive-btn:focus-visible,
 .nexus-glow-button:focus-visible,
 .nexus-outline-button:focus-visible {
   outline: none;
   box-shadow:
-    0 0 0 2px rgba(8, 15, 28, 1),
-    0 0 0 4px rgba(255, 184, 108, 0.22);
+    0 0 0 2px #080f1c,
+    0 0 0 4px var(--color-amber-400);
 }
 
 .nexus-interactive-btn:hover {
@@ -3356,9 +3379,11 @@ body::after {
 .text-xs { font-size: 0.8125rem; line-height: 1.25rem; }
 .text-sm { font-size: 0.9375rem; line-height: 1.45rem; }
 
-/* Muted text was too dim to read comfortably. */
-.text-slate-500 { color: #8390a5; }
-.text-slate-600 { color: #6e7a8f; }
+/* Muted text was too dim to read comfortably. slate-500 follows the token (set for AA contrast in @theme and per theme
+   in themes.css), so themes such as High Contrast keep their own grey; slate-600 is too dark for text on these panels,
+   so text in it gets the same faintest readable grey. */
+.text-slate-500 { color: var(--color-slate-500); }
+.text-slate-600 { color: var(--color-slate-500); }
 ::placeholder { color: #6e7a8f; opacity: 1; }
 
 /* Wide tracking on all-caps labels hurts scanning; keep a little. Buttons and tabs read better in sentence case. */
@@ -3425,11 +3450,11 @@ button.bg-amber-400:hover:not(:disabled) {
 button.bg-amber-400:active:not(:disabled) { transform: translateY(0); }
 button.bg-amber-400:disabled { box-shadow: none; }
 
-/* Inputs: a clear accent ring instead of a thick outline. */
+/* Inputs: a clear accent ring instead of a thick outline. Solid, so it stands out 3:1 from the panel (a 32% tint did not). */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   outline: none;
   border-color: color-mix(in srgb, var(--color-amber-400) 70%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-amber-400) 32%, transparent);
+  box-shadow: 0 0 0 2px var(--color-amber-400);
 }

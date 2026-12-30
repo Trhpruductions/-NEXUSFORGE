@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FooterLink } from "@/components/site/footer-link";
 import { footerColumns } from "@/components/site/site-nav";
 
 /** The public website's footer. Plain links only, so it can render on the server. */
@@ -28,7 +29,7 @@ export function SiteFooter() {
             <ul className="mt-2 space-y-1">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="inline-block py-1 text-slate-400 transition hover:text-white">{link.label}</Link>
+                  <FooterLink href={link.href}>{link.label}</FooterLink>
                 </li>
               ))}
             </ul>

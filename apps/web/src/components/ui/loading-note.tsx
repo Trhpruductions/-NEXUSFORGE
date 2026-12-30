@@ -17,13 +17,13 @@ export function LoadingNote({ label, onRetry }: { label: string; onRetry?: () =>
 
   return (
     <div role="status" aria-live="polite" className="flex flex-wrap items-center gap-3 text-sm text-slate-400">
-      <Loader2 className="h-4 w-4 animate-spin" />
+      <Loader2 className="h-4 w-4 animate-spin text-amber-300" />
       <span>{slow ? "This is taking longer than usual. The server may be busy." : label}</span>
       {slow && onRetry ? (
         <button
           type="button"
           onClick={onRetry}
-          className="rounded-lg border border-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 transition hover:border-amber-400/50"
+          className="rounded-lg border border-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 transition hover:border-amber-400/50 nf-btn-ghost"
         >
           Try again
         </button>

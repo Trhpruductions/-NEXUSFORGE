@@ -21,6 +21,7 @@ import { useAuthStore } from "@/store/auth-store";
 import { ProfilePreview } from "./profile-preview";
 import { PictureCropDialog, validatePictureFile } from "./profile-picture-crop";
 import { useUnsavedChangesGuard } from "./use-unsaved-changes-guard";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 import {
   PRIVACY_KEYS,
   SOCIAL_KEYS,
@@ -49,14 +50,14 @@ const PRIVACY_COPY: Record<(typeof PRIVACY_KEYS)[number], { label: string; hint:
 };
 
 const inputClass =
-  "w-full rounded-lg border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-amber-400/60 focus:outline-none disabled:opacity-60";
+  "w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none disabled:opacity-60 outline-none nf-input nf-set-input";
 const labelClass = "block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300";
-const panelClass = "rounded-2xl border border-white/5 bg-[#0d1119] p-4 sm:p-5";
-const sectionTitle = "text-[13px] font-bold uppercase tracking-[0.18em] text-white";
+const panelClass = "rounded-2xl border border-white/5 bg-[#0d1119] p-4 sm:p-5 nf-set-panel";
+const sectionTitle = "nf-set-heading text-[13px] font-bold uppercase tracking-[0.18em] text-white";
 const goldBtn =
-  "inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
+  "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 disabled:opacity-50 nf-btn-primary";
 const ghostBtn =
-  "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
+  "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 hover:border-amber-400/50 disabled:opacity-50 nf-btn-ghost";
 
 function Shell({ children }: { children: ReactNode }) {
   return <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">{children}</div>;
@@ -601,7 +602,7 @@ function EditorForm({ initial }: { initial: ProfileEditorData }) {
                       aria-checked={draft.privacy[key]}
                       aria-label={PRIVACY_COPY[key].label}
                       onClick={() => setPrivacy(key, !draft.privacy[key])}
-                      className={`relative h-6 w-11 shrink-0 rounded-full transition ${draft.privacy[key] ? "bg-amber-400" : "bg-slate-700"}`}
+                      className={`nf-set-switch relative h-6 w-11 shrink-0 rounded-full transition ${draft.privacy[key] ? "bg-amber-400" : "bg-slate-700"}`}
                     >
                       <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition ${draft.privacy[key] ? "left-5" : "left-0.5"}`} />
                     </button>
@@ -685,14 +686,16 @@ function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  // Focus starts on the safe choice, stays inside, and Escape cancels.
+  const dialog = useDialogFocus({ open: true, onClose: onCancel, role: "alertdialog", labelledBy: "profile-confirm-title" });
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="presentation">
-      <div role="alertdialog" aria-modal="true" aria-labelledby="profile-confirm-title" aria-describedby="profile-confirm-body" className="w-full max-w-sm rounded-2xl border border-amber-500/20 bg-[#0d1119] p-5 shadow-2xl">
+      <div {...dialog} aria-describedby="profile-confirm-body" className="w-full max-w-sm rounded-2xl border border-amber-500/20 bg-[#0d1119] p-5 shadow-2xl nf-set-dialog nf-set-pop">
         <h2 id="profile-confirm-title" className="text-sm font-bold text-white">{title}</h2>
         <p id="profile-confirm-body" className="mt-2 text-xs text-slate-300">{body}</p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onCancel} className={ghostBtn} autoFocus>{cancelLabel}</button>
-          <button type="button" onClick={onConfirm} className="inline-flex items-center rounded-lg bg-rose-500 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-white hover:bg-rose-400">
+          <button type="button" onClick={onCancel} className={ghostBtn} data-autofocus>{cancelLabel}</button>
+          <button type="button" onClick={onConfirm} className="inline-flex items-center rounded-lg bg-rose-500 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-white hover:bg-rose-400 nf-set-sheen">
             {confirmLabel}
           </button>
         </div>

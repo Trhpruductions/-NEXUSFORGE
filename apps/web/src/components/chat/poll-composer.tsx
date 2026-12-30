@@ -54,10 +54,10 @@ export function PollComposer({ open, onClose, onSubmit, busy }: { open: boolean;
   return createPortal(
     <div className="fixed inset-0 z-[1100] flex items-center justify-center p-3">
       <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" onClick={onClose} />
-      <div {...dialog} className="relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0d1119] text-slate-100 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
+      <div {...dialog} className="nf-chat-dialog nf-chat-pop relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border text-slate-100">
         <header className="flex items-center justify-between gap-3 border-b border-white/5 px-4 py-3">
           <h2 id="poll-title" className="flex items-center gap-2 text-sm font-semibold"><BarChart3 className="h-4 w-4 text-violet-300" /> Create a poll</h2>
-          <button type="button" onClick={onClose} className="rounded p-1 text-slate-400 hover:text-white" aria-label="Close"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={onClose} className="nf-icon-btn rounded p-1 text-slate-400 hover:text-white" aria-label="Close"><X className="h-4 w-4" /></button>
         </header>
         <form
           className="space-y-4 overflow-y-auto px-4 py-4"
@@ -68,7 +68,7 @@ export function PollComposer({ open, onClose, onSubmit, busy }: { open: boolean;
         >
           <label className="block">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Question</span>
-            <input data-autofocus value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={QUESTION_MAX} placeholder="What should we play tonight?" className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm outline-none focus:border-violet-400/60" />
+            <input data-autofocus value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={QUESTION_MAX} placeholder="What should we play tonight?" className="nf-input nf-chat-field mt-1 h-10 w-full rounded-lg px-3 text-sm outline-none" />
           </label>
           <fieldset>
             <legend className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Answers</legend>
@@ -81,7 +81,7 @@ export function PollComposer({ open, onClose, onSubmit, busy }: { open: boolean;
                     maxLength={OPTION_MAX}
                     placeholder={`Answer ${index + 1}`}
                     aria-label={`Answer ${index + 1}`}
-                    className="h-9 min-w-0 flex-1 rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm outline-none focus:border-violet-400/60"
+                    className="nf-input nf-chat-field h-9 min-w-0 flex-1 rounded-lg px-3 text-sm outline-none"
                   />
                   {options.length > 2 ? (
                     <button type="button" onClick={() => setOptions((current) => current.filter((_, i) => i !== index))} className="rounded p-1.5 text-slate-500 hover:text-rose-300" aria-label={`Remove answer ${index + 1}`}><Trash2 className="h-3.5 w-3.5" /></button>
@@ -98,7 +98,7 @@ export function PollComposer({ open, onClose, onSubmit, busy }: { open: boolean;
           <div className="flex flex-wrap items-end gap-4">
             <label className="block">
               <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Length</span>
-              <select value={durationHours} onChange={(event) => setDurationHours(Number(event.target.value))} className="mt-1 block h-9 rounded-lg border border-white/10 bg-[#11151e] px-2 text-sm">
+              <select value={durationHours} onChange={(event) => setDurationHours(Number(event.target.value))} className="nf-input nf-chat-field mt-1 block h-9 rounded-lg px-2 text-sm">
                 {DURATIONS.map((entry) => <option key={entry.hours} value={entry.hours}>{entry.label}</option>)}
               </select>
             </label>
@@ -110,8 +110,8 @@ export function PollComposer({ open, onClose, onSubmit, busy }: { open: boolean;
           <p className="text-[11px] text-slate-500">Votes aren&apos;t anonymous: anyone in the channel can see who picked each answer.</p>
           {error ? <p className="text-xs text-rose-300">{error}</p> : null}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:border-white/25">Cancel</button>
-            <button type="submit" disabled={busy} className="rounded-lg bg-violet-500 px-4 py-2 text-xs font-bold text-white hover:bg-violet-400 disabled:opacity-50">Post poll</button>
+            <button type="button" onClick={onClose} className="nf-btn-ghost rounded-lg border px-3 py-2 text-xs text-slate-300">Cancel</button>
+            <button type="submit" disabled={busy} className="nf-btn-primary rounded-lg px-4 py-2 text-xs font-bold disabled:opacity-50">Post poll</button>
           </div>
         </form>
       </div>

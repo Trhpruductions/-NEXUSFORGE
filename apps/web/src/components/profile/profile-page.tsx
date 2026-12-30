@@ -25,6 +25,7 @@ import {
 } from "@/lib/api";
 import { AvatarRenderer, defaultAvatarConfig } from "@/components/avatar/avatar-renderer";
 import { PostCard } from "@/components/social/post-card";
+import { PostImagePicker, usePostImage } from "@/components/social/post-image-picker";
 import { useAuthStore } from "@/store/auth-store";
 import { CoverArt } from "@/components/ui/cover-art";
 import { ProfileBadgeStrip } from "@/components/profile/profile-badge-strip";
@@ -33,10 +34,10 @@ import { safeHref } from "@/lib/safe-href";
 
 type Tab = "posts" | "clips" | "streams" | "achievements" | "friends";
 
-const panel = "vx-panel rounded-2xl p-4";
+const panel = "vx-panel nf-page-card rounded-2xl p-4";
 const sectionTitle = "nf-heading text-[13px] font-bold uppercase tracking-[0.18em] text-white";
-const goldBtn = "inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
+const goldBtn = "nf-btn-primary inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
+const ghostBtn = "nf-btn-ghost inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
 
 function emoteClass(key: string) {
   if (key.includes("salute") || key.includes("gg")) return "nf-emote-salute";
@@ -78,7 +79,9 @@ function ProfileInner() {
   const [tab, setTab] = useState<Tab>("posts");
   const [draft, setDraft] = useState("");
   const [draftKind, setDraftKind] = useState<"POST" | "CLIP">("POST");
-  const [mediaUrl, setMediaUrl] = useState("");
+  const [clipUrl, setClipUrl] = useState("");
+  const image = usePostImage();
+  const mediaUrl = draftKind === "CLIP" ? clipUrl.trim() : image.url;
   const [notice, setNotice] = useState<string | null>(null);
 
   const summaryQuery = useQuery({
@@ -125,10 +128,11 @@ function ProfileInner() {
     onError: (error) => setNotice(errorText(error)),
   });
   const postMutation = useMutation({
-    mutationFn: () => createPost(accessToken!, csrfToken!, { kind: draftKind, content: draft.trim(), mediaUrl: mediaUrl.trim() || undefined, tags: (draft.match(/#[a-z0-9_]+/gi) ?? []).map((tag) => tag.slice(1)) }),
+    mutationFn: () => createPost(accessToken!, csrfToken!, { kind: draftKind, content: draft.trim(), mediaUrl: mediaUrl || undefined, tags: (draft.match(/#[a-z0-9_]+/gi) ?? []).map((tag) => tag.slice(1)) }),
     onSuccess: async () => {
       setDraft("");
-      setMediaUrl("");
+      setClipUrl("");
+      image.clear();
       await queryClient.invalidateQueries({ queryKey: ["posts"] });
       await invalidateProfile();
     },
@@ -194,16 +198,16 @@ function ProfileInner() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="nf-page-enter space-y-4">
       {notice ? (
         <div className="flex items-center justify-between rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-100">
           {notice}
-          <button type="button" onClick={() => setNotice(null)} title="Dismiss"><X className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={() => setNotice(null)} title="Dismiss" aria-label="Dismiss"><X className="h-3.5 w-3.5" aria-hidden="true" /></button>
         </div>
       ) : null}
 
       {/* Banner + identity */}
-      <section className="overflow-hidden rounded-2xl border border-amber-500/20 bg-[#0d1119]">
+      <section className="nf-page-hero overflow-hidden rounded-2xl border border-amber-500/20 bg-[#0d1119]">
         <div className="relative h-40 sm:h-52">
           {person.banner ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -219,7 +223,7 @@ function ProfileInner() {
         <div className="relative px-5 pb-5">
           <div className="-mt-12 flex flex-wrap items-end gap-4">
             <div
-              className={`relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-[#0d1119] bg-[#11151e] shadow-[0_0_30px_rgba(46,164,255,0.3)] ${person.profileEmote ? "cursor-pointer" : ""} ${emotePlaying && person.profileEmote ? emoteClass(person.profileEmote.key) : ""}`}
+              className={`nf-ring relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-[#0d1119] bg-[#11151e] ${person.profileEmote ? "cursor-pointer" : ""} ${emotePlaying && person.profileEmote ? emoteClass(person.profileEmote.key) : ""}`}
               title={person.profileEmote ? `Play ${person.profileEmote.name}` : undefined}
               onClick={() => {
                 if (!person.profileEmote) return;
@@ -239,7 +243,7 @@ function ProfileInner() {
             </div>
             <div className="min-w-0 flex-1 pb-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="nf-heading text-2xl font-bold text-white">{displayName}</h1>
+                <h1 className="nf-heading nf-title-gradient text-2xl font-bold text-white">{displayName}</h1>
                 {person.clanTag ? <span className="rounded border border-amber-400/40 px-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-200">{person.clanTag}</span> : null}
               </div>
               <p className="text-sm text-slate-400">@{person.username}</p>
@@ -252,7 +256,7 @@ function ProfileInner() {
               {badges.length || person.profileEmote ? (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {badges.map((badge) => (
-                    <span key={badge.label} className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${badge.tone}`}>
+                    <span key={badge.label} className={`nf-page-glow inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${badge.tone}`}>
                       <badge.icon className="h-3 w-3" /> {badge.label}
                     </span>
                   ))}
@@ -289,8 +293,8 @@ function ProfileInner() {
               { label: "Following", value: person._count.following },
               { label: "Points", value: person.points },
             ].map((stat) => (
-              <div key={stat.label} className="rounded-xl border border-white/5 bg-[#11151e] px-3 py-2 text-center">
-                <p className="text-lg font-semibold tabular-nums text-white">{compact(stat.value)}</p>
+              <div key={stat.label} className="nf-chip nf-page-row rounded-xl border border-white/5 bg-[#11151e] px-3 py-2 text-center">
+                <p className="nf-num text-lg font-semibold text-white">{compact(stat.value)}</p>
                 <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">{stat.label}</p>
               </div>
             ))}
@@ -301,9 +305,9 @@ function ProfileInner() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-4">
           {/* Tabs */}
-          <div className="flex gap-1 overflow-x-auto rounded-xl border border-white/5 bg-[#0d1119] p-1">
+          <div className="nf-page-seg flex gap-1 overflow-x-auto rounded-xl border border-white/5 bg-[#0d1119] p-1">
             {tabs.map((entry) => (
-              <button key={entry.id} type="button" onClick={() => setTab(entry.id)} className={`shrink-0 rounded-lg px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${tab === entry.id ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white"}`}>
+              <button key={entry.id} type="button" aria-pressed={tab === entry.id} data-active={tab === entry.id} onClick={() => setTab(entry.id)} className={`nf-page-tab shrink-0 rounded-lg px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] ${tab === entry.id ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white"}`}>
                 {entry.label}
               </button>
             ))}
@@ -313,15 +317,19 @@ function ProfileInner() {
             <div className={panel}>
               <div className="mb-2 flex items-center gap-2">
                 {(["POST", "CLIP"] as const).map((kind) => (
-                  <button key={kind} type="button" onClick={() => setDraftKind(kind)} className={`rounded-md px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${draftKind === kind ? "bg-amber-500/20 text-amber-100" : "text-slate-500 hover:text-slate-200"}`}>
+                  <button key={kind} type="button" data-active={draftKind === kind} onClick={() => setDraftKind(kind)} className={`nf-page-choice rounded-md px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${draftKind === kind ? "bg-amber-500/20 text-amber-100" : "text-slate-500 hover:text-slate-200"}`}>
                     {kind === "POST" ? "Post" : "Clip"}
                   </button>
                 ))}
               </div>
-              <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder={draftKind === "CLIP" ? "Describe your clip and paste the link below" : "Share an update with the community. Use #tags."} className="min-h-[72px] w-full rounded-lg border border-white/10 bg-[#11151e] px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
+              <textarea aria-label={draftKind === "CLIP" ? "Describe your clip" : "Write a post"} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder={draftKind === "CLIP" ? "Describe your clip and paste the link below" : "Share an update with the community. Use #tags."} className="nf-input min-h-[72px] w-full rounded-lg border border-white/10 bg-[#11151e] px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <input value={mediaUrl} onChange={(event) => setMediaUrl(event.target.value)} placeholder={draftKind === "CLIP" ? "Clip URL (YouTube, Twitch, Kick...)" : "Image URL (optional)"} className="h-9 min-w-[220px] flex-1 rounded-lg border border-white/10 bg-[#11151e] px-3 text-xs text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
-                <button type="button" className={goldBtn} disabled={!draft.trim() || postMutation.isPending || (draftKind === "CLIP" && !mediaUrl.trim())} onClick={() => postMutation.mutate()}>
+                {draftKind === "CLIP" ? (
+                  <input value={clipUrl} onChange={(event) => setClipUrl(event.target.value)} placeholder="Clip URL (YouTube, Twitch, Kick...)" aria-label="Clip link" className="nf-input h-9 min-w-[220px] flex-1 rounded-lg border border-white/10 bg-[#11151e] px-3 text-xs text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
+                ) : (
+                  <PostImagePicker image={image} />
+                )}
+                <button type="button" className={goldBtn} disabled={!draft.trim() || postMutation.isPending || image.uploading || (draftKind === "CLIP" && !mediaUrl)} onClick={() => postMutation.mutate()}>
                   {postMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Share
                 </button>
               </div>
@@ -329,7 +337,7 @@ function ProfileInner() {
           ) : null}
 
           {tab === "posts" || tab === "clips" ? (
-            <div className="space-y-3">
+            <div className="nf-page-stagger space-y-3">
               {postsQuery.isLoading ? (
                 <p className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading...</p>
               ) : postsQuery.data?.posts.length ? (
@@ -337,7 +345,7 @@ function ProfileInner() {
                   <PostCard key={post.id} post={post} selfId={self?.id} onLike={(id) => likeMutation.mutate(id)} onDelete={(id) => deleteMutation.mutate(id)} className={panel} />
                 ))
               ) : (
-                <p className={`${panel} text-sm text-slate-500`}>{tab === "clips" ? "No clips shared yet. Clips you share will appear here." : "No posts yet. Share your first update above and the community will see it here."}</p>
+                <p className={`${panel} nf-page-empty text-sm text-slate-500`}>{tab === "clips" ? "No clips shared yet. Clips you share will appear here." : "No posts yet. Share your first update above and the community will see it here."}</p>
               )}
             </div>
           ) : null}
@@ -382,8 +390,8 @@ function ProfileInner() {
                       const minutes = Math.max(1, Math.round((new Date(stream.endedAt!).getTime() - new Date(stream.startedAt).getTime()) / 60_000));
                       const duration = minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
                       return (
-                        <li key={stream.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] px-3 py-2.5">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300"><Radio className="h-4 w-4" /></span>
+                        <li key={stream.id} className="nf-page-row flex flex-wrap items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] px-3 py-2.5">
+                          <span className="nf-tile flex h-10 w-10 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300"><Radio className="h-4 w-4" /></span>
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold text-white">{stream.title || "Untitled stream"}</p>
                             <p className="text-[11px] text-slate-400">{stream.platform}{stream.game ? ` · ${stream.game}` : ""} · {new Date(stream.startedAt).toLocaleDateString()} {new Date(stream.startedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p>
@@ -415,10 +423,10 @@ function ProfileInner() {
               {achievementsQuery.isLoading ? (
                 <p className="text-sm text-slate-400">Loading...</p>
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="nf-page-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {[...achievements].sort((a, b) => Number(b.unlocked) - Number(a.unlocked)).map((entry) => (
-                    <div key={entry.key} className={`flex items-center gap-3 rounded-xl border p-3 ${entry.unlocked ? "border-amber-400/40 bg-[#11151e] shadow-[0_0_18px_rgba(46,164,255,0.12)]" : "border-white/5 bg-[#11151e] opacity-60"}`}>
-                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-xl ${entry.unlocked ? "border-amber-400/50 bg-amber-500/10" : "border-white/10 bg-slate-900 grayscale"}`}>{entry.icon || <Award className="h-5 w-5 text-amber-300" />}</span>
+                    <div key={entry.key} className={`nf-card-hover flex items-center gap-3 rounded-xl border p-3 ${entry.unlocked ? "border-amber-400/40 bg-[#11151e] shadow-[0_0_18px_rgba(46,164,255,0.12)]" : "border-white/5 bg-[#11151e] opacity-60"}`}>
+                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-xl ${entry.unlocked ? "nf-page-glow text-amber-300 border-amber-400/50 bg-amber-500/10" : "border-white/10 bg-slate-900 grayscale"}`}>{entry.icon || <Award className="h-5 w-5 text-amber-300" />}</span>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-white">{entry.name}</p>
                         <p className="truncate text-[11px] text-slate-400">{entry.description}</p>
@@ -439,7 +447,7 @@ function ProfileInner() {
                     const other = entry.senderId === self?.id ? entry.receiver : entry.sender;
                     return (
                       <li key={entry.id}>
-                        <Link href={`/app/profile?user=${other.id}`} className="flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-2.5 transition hover:border-amber-400/40">
+                        <Link href={`/app/profile?user=${other.id}`} className="nf-page-row flex items-center gap-3 rounded-xl border border-white/5 bg-[#11151e] p-2.5">
                           {other.avatar ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={other.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />
@@ -462,7 +470,7 @@ function ProfileInner() {
           ) : null}
         </div>
 
-        <aside className="space-y-4">
+        <aside className="nf-page-stagger space-y-4">
           {profile.isSelf ? (
             <div className={panel}>
               <div className="mb-3 flex items-center justify-between">
@@ -472,7 +480,7 @@ function ProfileInner() {
               {avatarQuery.data?.presets.length ? (
                 <div className="grid grid-cols-2 gap-2">
                   {avatarQuery.data.presets.slice(0, 4).map((preset) => (
-                    <button key={preset.id} type="button" onClick={() => applyPresetMutation.mutate(preset.id)} className="overflow-hidden rounded-xl border border-white/5 bg-[#11151e] text-left transition hover:border-amber-400/50" title="Apply preset">
+                    <button key={preset.id} type="button" onClick={() => applyPresetMutation.mutate(preset.id)} className="nf-card-hover overflow-hidden rounded-xl border border-white/5 bg-[#11151e] text-left" title="Apply preset">
                       <div className="flex h-24 items-end justify-center overflow-hidden">
                         <AvatarRenderer config={preset.config} size={90} />
                       </div>
@@ -494,7 +502,7 @@ function ProfileInner() {
             {unlockedAchievements.length ? (
               <div className="grid grid-cols-4 gap-2">
                 {unlockedAchievements.slice(0, 8).map((entry) => (
-                  <div key={entry.key} className="flex flex-col items-center gap-1 rounded-lg border border-amber-400/30 bg-[#11151e] px-1 py-2 text-center" title={entry.description}>
+                  <div key={entry.key} className="nf-card-hover flex flex-col items-center gap-1 rounded-lg border border-amber-400/30 bg-[#11151e] px-1 py-2 text-center" title={entry.description}>
                     <span className="text-xl">{entry.icon}</span>
                     <span className="w-full break-words text-[9px] font-semibold uppercase leading-tight tracking-[0.08em] text-slate-300">{entry.name}</span>
                   </div>
@@ -517,7 +525,7 @@ function ProfileInner() {
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between border-b border-white/5 pb-2 last:border-0">
                   <dt className="text-slate-500">{label}</dt>
-                  <dd className="text-slate-200">{value}</dd>
+                  <dd className="nf-num text-slate-200">{value}</dd>
                 </div>
               ))}
             </dl>

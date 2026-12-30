@@ -27,10 +27,10 @@ export function QuietHoursEditor({ value, onChange }: { value: QuietHours | unde
     if (quiet.enabled && quiet.timeZone === "UTC" && zone !== "UTC") onChange({ ...quiet, timeZone: zone });
   }, [quiet, zone, onChange]);
 
-  const timeClass = "rounded-lg border border-white/10 bg-[#0a0d14] px-2.5 py-1.5 text-sm text-white outline-none focus:border-amber-400/60 disabled:opacity-40 [color-scheme:dark]";
+  const timeClass = "rounded-lg border border-white/10 px-2.5 py-1.5 text-sm text-white disabled:opacity-40 [color-scheme:dark] outline-none nf-input nf-set-input";
 
   return (
-    <div className="rounded-lg border border-white/5 bg-[#11151e] px-3 py-3">
+    <div className="rounded-lg border border-white/5 bg-[#11151e] px-3 py-3 nf-set-row">
       <div className="flex items-start justify-between gap-3">
         <span>
           <span className="inline-flex items-center gap-1.5 text-sm text-slate-100"><Moon className="h-3.5 w-3.5 text-amber-300" /> Quiet hours</span>

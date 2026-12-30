@@ -58,7 +58,7 @@ export function StickersTab({ forge, setNotice }: { forge: ForgeDetail; setNotic
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-white/[0.07] bg-[#0d1119]/85 p-3">
+      <div className="rounded-xl border border-white/[0.07] bg-[#0d1119]/85 p-3 nf-set-panel">
         <p className="text-xs text-slate-300">Stickers are bigger images members send on their own from the sticker button in the message box. PNG, GIF, WebP or JPEG, up to 512 KB. {stickers.length}/{max} used.</p>
         <input ref={fileInput} type="file" accept="image/png,image/gif,image/webp,image/jpeg" className="hidden" onChange={(event) => { pick(event.target.files?.[0]); event.target.value = ""; }} />
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -66,15 +66,15 @@ export function StickersTab({ forge, setNotice }: { forge: ForgeDetail; setNotic
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview} alt="" className="h-20 w-20 rounded-lg bg-black/30 object-contain p-1" />
           ) : (
-            <button type="button" onClick={() => fileInput.current?.click()} disabled={stickers.length >= max} className="flex h-20 w-20 items-center justify-center rounded-lg border border-dashed border-violet-400/40 text-violet-200 transition hover:bg-violet-500/10 disabled:opacity-40" title="Choose an image" aria-label="Choose a sticker image">
+            <button type="button" onClick={() => fileInput.current?.click()} disabled={stickers.length >= max} className="flex h-20 w-20 items-center justify-center rounded-lg border border-dashed border-violet-400/40 text-violet-200 transition hover:bg-violet-500/10 disabled:opacity-40 nf-set-lift" title="Choose an image" aria-label="Choose a sticker image">
               <ImagePlus className="h-6 w-6" />
             </button>
           )}
           {file ? (
             <div className="flex flex-1 flex-wrap items-center gap-2">
-              <input value={name} onChange={(event) => setName(event.target.value.slice(0, 30))} placeholder="Name" aria-label="Sticker name" className="h-9 w-40 rounded-lg border border-white/10 bg-[#11151e] px-2 text-sm text-slate-100 outline-none focus:border-violet-400/60" />
-              <input value={description} onChange={(event) => setDescription(event.target.value.slice(0, 100))} placeholder="Description (optional)" aria-label="Sticker description" className="h-9 min-w-0 flex-1 rounded-lg border border-white/10 bg-[#11151e] px-2 text-sm text-slate-100 outline-none focus:border-violet-400/60" />
-              <button type="button" disabled={!nameValid || add.isPending} onClick={() => add.mutate()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-3 text-xs font-bold text-slate-950 disabled:opacity-40">
+              <input value={name} onChange={(event) => setName(event.target.value.slice(0, 30))} placeholder="Name" aria-label="Sticker name" className="h-9 w-40 rounded-lg border border-white/10 px-2 text-sm text-slate-100 outline-none nf-input nf-set-input" />
+              <input value={description} onChange={(event) => setDescription(event.target.value.slice(0, 100))} placeholder="Description (optional)" aria-label="Sticker description" className="h-9 min-w-0 flex-1 rounded-lg border border-white/10 px-2 text-sm text-slate-100 outline-none nf-input nf-set-input" />
+              <button type="button" disabled={!nameValid || add.isPending} onClick={() => add.mutate()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 px-3 text-xs font-bold text-slate-950 disabled:opacity-40 nf-set-sheen">
                 {add.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Add sticker
               </button>
               <button type="button" onClick={() => { setFile(null); setPreview(null); }} className="text-xs text-slate-400 hover:text-white">Cancel</button>
@@ -89,7 +89,7 @@ export function StickersTab({ forge, setNotice }: { forge: ForgeDetail; setNotic
       ) : stickers.length ? (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {stickers.map((sticker) => (
-            <li key={sticker.id} className="group relative rounded-lg border border-white/[0.07] bg-[#11151e] p-2 text-center">
+            <li key={sticker.id} className="group relative rounded-lg border border-white/[0.07] bg-[#11151e] p-2 text-center nf-set-row">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={sticker.imageUrl} alt={sticker.name} className="mx-auto h-20 w-20 object-contain" style={{ display: "block" }} />
               <p className="mt-1 truncate text-xs text-slate-200">{sticker.name}</p>

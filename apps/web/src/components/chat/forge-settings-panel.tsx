@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
@@ -43,6 +43,7 @@ import {
 } from "@/lib/api";
 import { useAuthStore, useQueryScope } from "@/store/auth-store";
 import { useDialogFocus } from "@/lib/use-dialog-focus";
+import { nextMenuIndex } from "@/lib/a11y/menu-keys";
 import { AutoModTab } from "@/components/chat/automod-tab";
 import { EmojiTab } from "@/components/chat/emoji-tab";
 import { StickersTab } from "@/components/chat/stickers-tab";
@@ -63,17 +64,17 @@ const permissionLabels: Record<ForgePermissionKey, { label: string; hint: string
 };
 
 const inputClass =
-  "h-10 w-full rounded-[14px] border border-slate-700/70 bg-slate-900/80 px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-500";
+  "h-10 w-full rounded-[14px] border border-slate-700/70 bg-slate-900/80 px-3 text-sm text-slate-100 placeholder:text-slate-500 outline-none nf-input nf-set-input";
 const textareaClass =
   "min-h-[84px] w-full rounded-[14px] border border-slate-700/70 bg-slate-900/80 px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-500";
 const primaryBtn =
-  "inline-flex h-9 items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/15 px-4 text-xs font-semibold uppercase tracking-[0.14em] text-amber-100 transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-9 items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/15 px-4 text-xs font-semibold uppercase tracking-[0.14em] text-amber-100 transition hover:bg-amber-500/25 nf-set-sheen disabled:cursor-not-allowed disabled:opacity-50";
 const ghostBtn =
   "inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-700/70 bg-slate-900/70 px-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-200 transition hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-50";
 const dangerBtn =
-  "inline-flex h-9 items-center gap-1.5 rounded-full border border-rose-500/50 bg-rose-950/40 px-3 text-xs font-semibold uppercase tracking-[0.14em] text-rose-100 transition hover:bg-rose-900/50 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-9 items-center gap-1.5 rounded-full border border-rose-500/50 bg-rose-950/40 px-3 text-xs font-semibold uppercase tracking-[0.14em] text-rose-100 hover:bg-rose-900/50 disabled:cursor-not-allowed disabled:opacity-50 nf-set-sheen";
 const iconBtn =
-  "inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-700/70 bg-slate-900/70 text-slate-300 transition hover:border-amber-500/40 hover:text-amber-100 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-700/70 bg-slate-900/70 text-slate-300 hover:border-amber-500/40 hover:text-amber-100 disabled:cursor-not-allowed disabled:opacity-40 nf-icon-btn";
 
 function errorText(error: unknown, fallback = "Something went wrong"): string {
   if (axios.isAxiosError(error)) {
@@ -165,7 +166,7 @@ export function ForgeSettingsPanel({
   return createPortal(
     <div {...dialog} className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-6">
       <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-md" onClick={onClose} />
-      <div className="nexus-panel-strong relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[18px] border border-slate-700/70 bg-slate-950/95 text-slate-100 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
+      <div className="nexus-panel-strong nf-set-dialog nf-set-pop relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[18px] border border-slate-700/70 bg-slate-950/95 text-slate-100 shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
         <header className="flex items-start justify-between gap-3 border-b border-slate-800/80 px-5 py-4">
           <div className="min-w-0">
             <p className="text-[10px] uppercase tracking-[0.24em] text-slate-400">Forge settings</p>
@@ -181,7 +182,7 @@ export function ForgeSettingsPanel({
           </button>
         </header>
 
-        <nav className="flex flex-wrap gap-1 border-b border-slate-800/80 px-3 py-2">
+        <nav aria-label="Server settings sections" className="flex flex-wrap gap-1 border-b border-slate-800/80 px-3 py-2">
           {tabs.map((entry) => (
             <button
               key={entry.id}
@@ -190,10 +191,11 @@ export function ForgeSettingsPanel({
                 setTab(entry.id);
                 setNotice(null);
               }}
+              aria-current={tab === entry.id ? "page" : undefined}
               className={
                 tab === entry.id
-                  ? "rounded-full border border-amber-500/45 bg-amber-950/45 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-100"
-                  : "rounded-full border border-transparent px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400 transition hover:border-slate-700 hover:text-slate-100"
+                  ? "rounded-full border border-amber-500/45 bg-amber-950/45 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-100 nf-set-pill"
+                  : "rounded-full border border-transparent px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400 transition hover:border-slate-700 hover:text-slate-100 nf-set-pill"
               }
             >
               {entry.label}
@@ -437,6 +439,10 @@ function ChannelAccessFields({
   setDraft: (update: (current: ChannelDraft) => ChannelDraft) => void;
 }) {
   const [memberQuery, setMemberQuery] = useState("");
+  // The name suggestions work as a combobox: Up and Down move, Enter picks, Escape hides them until the text changes.
+  const [memberIndex, setMemberIndex] = useState(0);
+  const [memberDismissed, setMemberDismissed] = useState(false);
+  const memberListId = useId();
   const categories = forge.channels.filter((channel) => channel.type === "CATEGORY");
   const isText = type === "TEXT" || type === "ANNOUNCEMENT" || type === "FORUM";
   const roles = [...forge.roles].filter((role) => role.position < 100).sort((a, b) => b.position - a.position);
@@ -446,6 +452,13 @@ function ChannelAccessFields({
         .filter((member) => `${member.user.username} ${member.nickname ?? ""}`.toLowerCase().includes(memberQuery.trim().toLowerCase()))
         .slice(0, 6)
     : [];
+  const membersOpen = memberMatches.length > 0 && !memberDismissed;
+  const activeMember = Math.min(memberIndex, Math.max(0, memberMatches.length - 1));
+  const addMember = (userId: string) => {
+    setDraft((current) => ({ ...current, allowedUserIds: [...current.allowedUserIds, userId] }));
+    setMemberQuery("");
+    setMemberIndex(0);
+  };
   const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((entry) => entry !== id) : [...list, id]);
 
   return (
@@ -525,7 +538,7 @@ function ChannelAccessFields({
                         {member ? member.nickname || member.user.username : "Former member"}
                         <button
                           type="button"
-                          title="Remove"
+                          title="Remove" aria-label="Remove"
                           className="text-slate-400 hover:text-rose-200"
                           onClick={() => setDraft((current) => ({ ...current, allowedUserIds: current.allowedUserIds.filter((id) => id !== userId) }))}
                         >
@@ -535,21 +548,54 @@ function ChannelAccessFields({
                     );
                   })}
                 </div>
-                <input className={inputClass} placeholder="Add a member by name" value={memberQuery} onChange={(event) => setMemberQuery(event.target.value)} />
-                {memberMatches.length ? (
-                  <ul className="mt-1 space-y-1">
-                    {memberMatches.map((member) => (
-                      <li key={member.userId}>
-                        <button
-                          type="button"
-                          className="w-full rounded-[10px] border border-slate-800 bg-slate-900/70 px-2 py-1 text-left text-xs text-slate-200 hover:border-amber-500/40"
-                          onClick={() => {
-                            setDraft((current) => ({ ...current, allowedUserIds: [...current.allowedUserIds, member.userId] }));
-                            setMemberQuery("");
-                          }}
-                        >
-                          {member.nickname || member.user.username} <span className="text-slate-500">@{member.user.username}</span>
-                        </button>
+                <input
+                  className={inputClass}
+                  placeholder="Add a member by name"
+                  aria-label="Add a member by name"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={membersOpen}
+                  aria-controls={membersOpen ? memberListId : undefined}
+                  aria-activedescendant={membersOpen ? `${memberListId}-${activeMember}` : undefined}
+                  autoComplete="off"
+                  value={memberQuery}
+                  onChange={(event) => {
+                    setMemberQuery(event.target.value);
+                    setMemberIndex(0);
+                    setMemberDismissed(false);
+                  }}
+                  onKeyDown={(event) => {
+                    if (!membersOpen) return;
+                    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                      event.preventDefault();
+                      setMemberIndex(nextMenuIndex(event.key, activeMember, memberMatches.length) ?? 0);
+                    } else if (event.key === "Enter") {
+                      event.preventDefault();
+                      addMember(memberMatches[activeMember].userId);
+                    } else if (event.key === "Escape") {
+                      // Closes the list only, not the settings window.
+                      event.preventDefault();
+                      setMemberDismissed(true);
+                    }
+                  }}
+                />
+                <p role="status" className="sr-only">
+                  {membersOpen ? `${memberMatches.length} ${memberMatches.length === 1 ? "member" : "members"} found` : memberQuery.trim() && !memberMatches.length ? "No members found" : ""}
+                </p>
+                {membersOpen ? (
+                  <ul id={memberListId} role="listbox" aria-label="Matching members" className="mt-1 space-y-1">
+                    {memberMatches.map((member, index) => (
+                      <li
+                        key={member.userId}
+                        id={`${memberListId}-${index}`}
+                        role="option"
+                        aria-selected={index === activeMember}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onMouseEnter={() => setMemberIndex(index)}
+                        onClick={() => addMember(member.userId)}
+                        className={`w-full cursor-pointer rounded-[10px] border px-2 py-1 text-left text-xs text-slate-200 hover:border-amber-500/40 ${index === activeMember ? "border-amber-500/40 bg-slate-800/80" : "border-slate-800 bg-slate-900/70"}`}
+                      >
+                        {member.nickname || member.user.username} <span className="text-slate-500">@{member.user.username}</span>
                       </li>
                     ))}
                   </ul>
@@ -667,9 +713,9 @@ function ChannelsTab({
       {editingId === channel.id ? (
         <div className="space-y-3">
           <div className="grid gap-2 md:grid-cols-[220px_1fr]">
-            <input className={inputClass} value={editDraft.name} onChange={(event) => setEditDraft((current) => ({ ...current, name: event.target.value }))} maxLength={64} />
+            <input aria-label="Channel name" className={inputClass} value={editDraft.name} onChange={(event) => setEditDraft((current) => ({ ...current, name: event.target.value }))} maxLength={64} />
             {channel.type !== "CATEGORY" ? (
-              <input className={inputClass} value={editDraft.topic} onChange={(event) => setEditDraft((current) => ({ ...current, topic: event.target.value }))} placeholder="Topic" maxLength={240} />
+              <input aria-label="Channel topic" className={inputClass} value={editDraft.topic} onChange={(event) => setEditDraft((current) => ({ ...current, topic: event.target.value }))} placeholder="Topic" maxLength={240} />
             ) : null}
           </div>
           <ChannelAccessFields forge={forge} type={channel.type} draft={editDraft} setDraft={setEditDraft} />
@@ -696,12 +742,12 @@ function ChannelsTab({
           </div>
           {editable ? (
             <div className="flex items-center gap-1">
-              <button type="button" className={iconBtn} title="Move up" disabled={index === 0 || updateMutation.isPending} onClick={() => move(list, index, -1)}><ArrowUp className="h-3.5 w-3.5" /></button>
-              <button type="button" className={iconBtn} title="Move down" disabled={index === list.length - 1 || updateMutation.isPending} onClick={() => move(list, index, 1)}><ArrowDown className="h-3.5 w-3.5" /></button>
+              <button type="button" className={iconBtn} title="Move up" aria-label="Move up" disabled={index === 0 || updateMutation.isPending} onClick={() => move(list, index, -1)}><ArrowUp className="h-3.5 w-3.5" /></button>
+              <button type="button" className={iconBtn} title="Move down" aria-label="Move down" disabled={index === list.length - 1 || updateMutation.isPending} onClick={() => move(list, index, 1)}><ArrowDown className="h-3.5 w-3.5" /></button>
               <button
                 type="button"
                 className={iconBtn}
-                title="Edit"
+                title="Edit" aria-label="Edit"
                 onClick={() => {
                   setEditingId(channel.id);
                   setEditDraft(draftFrom(channel));
@@ -715,7 +761,7 @@ function ChannelsTab({
                   {deleteMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />} Confirm delete
                 </button>
               ) : (
-                <button type="button" className={iconBtn} title="Delete" onClick={() => setConfirmDeleteId(channel.id)}><Trash2 className="h-3.5 w-3.5" /></button>
+                <button type="button" className={iconBtn} title="Delete" aria-label="Delete" onClick={() => setConfirmDeleteId(channel.id)}><Trash2 className="h-3.5 w-3.5" /></button>
               )}
             </div>
           ) : null}
@@ -730,14 +776,14 @@ function ChannelsTab({
         <div className="space-y-3 rounded-[14px] border border-slate-800/80 bg-slate-900/60 p-3">
           <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">New channel or category</p>
           <div className="grid gap-2 md:grid-cols-[1fr_150px_1fr_auto]">
-            <input
+            <input aria-label={newType === "CATEGORY" ? "Category name" : "Channel name"}
               className={inputClass}
               placeholder={newType === "CATEGORY" ? "Category name" : "channel-name"}
               value={newDraft.name}
               onChange={(event) => setNewDraft((current) => ({ ...current, name: event.target.value }))}
               maxLength={64}
             />
-            <select className={inputClass} value={newType} onChange={(event) => setNewType(event.target.value as Channel["type"])}>
+            <select aria-label="Channel type" className={inputClass} value={newType} onChange={(event) => setNewType(event.target.value as Channel["type"])}>
               <option value="TEXT">Text</option>
               <option value="ANNOUNCEMENT">Announcement</option>
               <option value="VOICE">Voice</option>
@@ -746,7 +792,7 @@ function ChannelsTab({
               <option value="CATEGORY">Category</option>
             </select>
             {newType !== "CATEGORY" ? (
-              <input className={inputClass} placeholder="Topic (optional)" value={newDraft.topic} onChange={(event) => setNewDraft((current) => ({ ...current, topic: event.target.value }))} maxLength={240} />
+              <input aria-label="Channel topic (optional)" className={inputClass} placeholder="Topic (optional)" value={newDraft.topic} onChange={(event) => setNewDraft((current) => ({ ...current, topic: event.target.value }))} maxLength={240} />
             ) : (
               <span className="hidden md:block" />
             )}
@@ -920,7 +966,7 @@ function RolesTab({
               <label className="block text-xs text-slate-300">
                 <span className="mb-1 block text-[10px] uppercase tracking-[0.18em] text-slate-400">Color</span>
                 <div className="flex items-center gap-2">
-                  <input type="color" value={draftColor} onChange={(event) => setDraftColor(event.target.value)} disabled={!editable} className="h-10 w-12 cursor-pointer rounded-[10px] border border-slate-700/70 bg-slate-900/80 p-1" />
+                  <input type="color" value={draftColor} onChange={(event) => setDraftColor(event.target.value)} disabled={!editable} className="h-10 w-12 cursor-pointer rounded-[10px] border border-slate-700/70 bg-slate-900/80 p-1 outline-none nf-input nf-set-input" />
                   <input className={inputClass} value={draftColor} onChange={(event) => setDraftColor(event.target.value)} disabled={!editable} maxLength={7} />
                 </div>
               </label>
@@ -1131,8 +1177,8 @@ function MembersTab({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <input className={`${inputClass} md:max-w-xs`} placeholder="Search members" value={search} onChange={(event) => setSearch(event.target.value)} />
-        <span className="rounded-full border border-slate-700/70 px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-slate-300">{forge.members.length} members</span>
+        <input aria-label="Search members" className={`${inputClass} md:max-w-xs`} placeholder="Search members" value={search} onChange={(event) => setSearch(event.target.value)} />
+        <span className="rounded-full border border-slate-700/70 px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-slate-300">{forge.members.length} {forge.members.length === 1 ? "member" : "members"}</span>
       </div>
 
       <ul className="space-y-1.5">
@@ -1249,7 +1295,7 @@ function MembersTab({
                           <option value={1440}>1 day</option>
                           <option value={10080}>1 week</option>
                         </select>
-                        <input className={`${inputClass} sm:flex-1`} placeholder="Reason (optional)" value={timeoutReason} onChange={(event) => setTimeoutReason(event.target.value)} maxLength={300} />
+                        <input aria-label="Timeout reason (optional)" className={`${inputClass} sm:flex-1`} placeholder="Reason (optional)" value={timeoutReason} onChange={(event) => setTimeoutReason(event.target.value)} maxLength={300} />
                         <button
                           type="button"
                           className={ghostBtn}
@@ -1270,7 +1316,7 @@ function MembersTab({
                   {canKick || canBan ? (
                     <div className="space-y-2">
                       {canBan ? (
-                        <input className={inputClass} placeholder="Ban reason (optional)" value={banReason} onChange={(event) => setBanReason(event.target.value)} maxLength={300} />
+                        <input aria-label="Ban reason (optional)" className={inputClass} placeholder="Ban reason (optional)" value={banReason} onChange={(event) => setBanReason(event.target.value)} maxLength={300} />
                       ) : null}
                       <div className="flex flex-wrap gap-2">
                         {canKick ? (
@@ -1464,10 +1510,10 @@ function InvitesTab({ forge, isOwner, setNotice, invalidate }: { forge: ForgeDet
                   {invite.uses}{invite.maxUses ? ` / ${invite.maxUses}` : ""} uses · {timeLeft(invite.expiresAt)}{invite.creator ? ` · by ${invite.creator.username}` : ""}
                 </p>
               </div>
-              <button type="button" className={iconBtn} title="Copy link" onClick={() => copy(invite.id, invite.code)}>
+              <button type="button" className={iconBtn} title="Copy link" aria-label="Copy link" onClick={() => copy(invite.id, invite.code)}>
                 {copiedId === invite.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               </button>
-              <button type="button" className={iconBtn} title="Revoke" disabled={revokeMutation.isPending} onClick={() => revokeMutation.mutate(invite.id)}>
+              <button type="button" className={iconBtn} title="Revoke" aria-label="Revoke" disabled={revokeMutation.isPending} onClick={() => revokeMutation.mutate(invite.id)}>
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </li>
@@ -1826,7 +1872,7 @@ function DangerTab({
   if (isOwner) {
     return (
       <div className="space-y-4">
-      <div className="space-y-3 rounded-[14px] border border-amber-500/30 bg-amber-950/10 p-4">
+      <div className="space-y-3 rounded-[14px] border border-amber-500/30 bg-amber-950/10 p-4 nf-set-panel">
         <h3 className="flex items-center gap-1.5 text-sm font-semibold text-amber-100"><Crown className="h-4 w-4" /> Transfer ownership</h3>
         <p className="text-xs text-slate-300">
           Hand <strong>{forge.name}</strong> to another member. They get the Owner role and full control, and you become a regular member with your other roles. Only the new owner can undo it.
@@ -1858,7 +1904,7 @@ function DangerTab({
           <p className="text-[11px] text-slate-500">Nobody else is in this forge yet.</p>
         )}
       </div>
-      <div className="space-y-3 rounded-[14px] border border-rose-500/30 bg-rose-950/20 p-4">
+      <div className="space-y-3 rounded-[14px] border border-rose-500/30 bg-rose-950/20 p-4 nf-set-danger">
         <h3 className="text-sm font-semibold text-rose-100">Delete this forge</h3>
         <p className="text-xs text-rose-200/80">
           This permanently deletes <strong>{forge.name}</strong>, its {forge.channels.length} channels, every message, and removes all {forge.members.length} members. There is no undo.
@@ -1876,7 +1922,7 @@ function DangerTab({
   }
 
   return (
-    <div className="space-y-3 rounded-[14px] border border-rose-500/30 bg-rose-950/20 p-4">
+    <div className="space-y-3 rounded-[14px] border border-rose-500/30 bg-rose-950/20 p-4 nf-set-danger">
       <h3 className="text-sm font-semibold text-rose-100">Leave this forge</h3>
       <p className="text-xs text-rose-200/80">You will lose your roles and nickname in <strong>{forge.name}</strong>. You can rejoin later with an invite link unless you are banned.</p>
       <button type="button" className={dangerBtn} disabled={leaveMutation.isPending} onClick={() => leaveMutation.mutate()}>

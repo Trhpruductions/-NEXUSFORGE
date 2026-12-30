@@ -83,7 +83,7 @@ export function UserNote({ userId }: { userId: string }) {
         rows={2}
         disabled={!query.data}
         placeholder="Click to add a note"
-        className="mt-1 w-full resize-none rounded-lg border border-white/5 bg-[#11151e] px-2 py-1.5 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-amber-400/40"
+        className="nf-input mt-1 w-full resize-none rounded-lg border border-white/5 bg-[#11151e] px-2 py-1.5 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-amber-400/40"
       />
       {save.isError ? <span className="text-[11px] text-rose-300">Couldn&apos;t save your note.</span> : null}
     </label>

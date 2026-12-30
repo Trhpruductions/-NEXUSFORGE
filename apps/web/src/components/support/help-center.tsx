@@ -38,7 +38,7 @@ const topics: Topic[] = [
     title: "Verification and two-factor",
     icon: KeyRound,
     articles: [
-      { q: "How do I verify my email or phone?", a: "Settings → Account protection. Press Send code (email) or enter your number and press Text me a code (you'll be asked for your password). Enter the 6-digit code you receive. Codes last 10 minutes and you get 5 tries." },
+      { q: "How do I verify my email or phone?", a: "Settings → Account protection. For email, press Send code. For a phone (only when text messages are switched on), enter your number and press Text me a code (you'll be asked for your password). Enter the 6-digit code you receive. Codes last 10 minutes and you get 5 tries." },
       { q: "How do I turn on two-factor sign-in?", a: "Settings → Account protection → Turn on two-factor. With a verified email, sign-ins will need a code sent to your email (and phone, if verified). For the strongest option, set up an authenticator app: scan the QR code, enter the app's code, and save the recovery codes somewhere safe." },
       { q: "I lost my authenticator app", a: "Sign in with one of the recovery codes you saved when you set it up (each works once). Then turn the authenticator off and on again in Settings to get a fresh set. If you have no recovery codes, send a problem report from the email on the account." },
       { q: "Why do I keep getting 'please wait' when requesting a code?", a: "You can request a new code every 45 seconds. Check your spam folder first; the previous code is still valid for 10 minutes." },
@@ -87,7 +87,7 @@ const topics: Topic[] = [
     icon: CreditCard,
     articles: [
       { q: "What do I get with Core+?", a: "Bigger uploads, more servers you can join and, from Plus up, ultra-quality video. Everything else, including HD video, banners and animated avatars, is already free. The Pricing page shows exactly what each plan unlocks.", links: [["Pricing", "/pricing"]] },
-      { q: "How do I pay, and how do I cancel?", a: "Payments go through Stripe by card; you're sent to Stripe's secure checkout and back. Manage or cancel any time from Settings → Billing → Manage subscription, which opens Stripe's billing portal. Your plan stays active until the end of the period you paid for." },
+      { q: "How do I pay, and how do I cancel?", a: "Payments go through Stripe by card; you're sent to Stripe's secure checkout and back. Paid plans renew automatically until you cancel. To cancel, open Settings → Billing & Subscriptions, press Manage plan, then Manage billing, which opens Stripe's billing portal. Your plan stays active until the end of the period you paid for." },
       { q: "I paid but my plan didn't switch on", a: "Give it a minute and refresh the Core+ page. If it still shows Free, send a problem report with the email you used at checkout and we'll put it right." },
     ],
   },
@@ -155,31 +155,31 @@ export function HelpCenter() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search help, e.g. two-factor, invite link, screen share"
           aria-label="Search help articles"
-          className="h-12 w-full rounded-2xl border border-white/10 bg-[#0d1119] pl-11 pr-4 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60"
+          className="h-12 w-full rounded-2xl border border-white/10 pl-11 pr-4 text-sm text-slate-100 placeholder:text-slate-500 outline-none nf-input nf-set-input"
         />
       </div>
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Topics">
-        <button type="button" role="tab" aria-selected={topicId === null} onClick={() => setTopicId(null)} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${topicId === null ? "bg-amber-400 text-slate-950" : "border border-white/10 text-slate-300 hover:border-white/25"}`}>
+        <button type="button" role="tab" aria-selected={topicId === null} onClick={() => setTopicId(null)} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${topicId === null ? "nf-set-tabon" : "border border-white/10 text-slate-300 hover:border-white/25"}`}>
           All topics
         </button>
         {topics.map((topic) => (
-          <button key={topic.id} type="button" role="tab" aria-selected={topicId === topic.id} onClick={() => setTopicId(topicId === topic.id ? null : topic.id)} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${topicId === topic.id ? "bg-amber-400 text-slate-950" : "border border-white/10 text-slate-300 hover:border-white/25"}`}>
+          <button key={topic.id} type="button" role="tab" aria-selected={topicId === topic.id} onClick={() => setTopicId(topicId === topic.id ? null : topic.id)} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${topicId === topic.id ? "nf-set-tabon" : "border border-white/10 text-slate-300 hover:border-white/25"}`}>
             <topic.icon className="h-3.5 w-3.5" /> {topic.title}
           </button>
         ))}
       </div>
 
       {total === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-[#0d1119] p-6 text-sm text-slate-300">
+        <div className="rounded-2xl border border-white/10 bg-[#0d1119] p-6 text-sm text-slate-300 nf-set-panel">
           <p className="font-semibold text-white">No articles match &ldquo;{query}&rdquo;.</p>
           <p className="mt-1 text-slate-400">Try different words, or <a href="#report" className="font-semibold text-amber-200 hover:text-white">tell us what&apos;s wrong</a> and we&apos;ll help directly.</p>
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {visible.map((topic) => (
-            <section key={topic.id} id={`help-${topic.id}`} className="scroll-mt-24 rounded-2xl border border-amber-500/15 bg-[#0d1119] p-5">
-              <h2 className="nf-heading inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-white">
+            <section key={topic.id} id={`help-${topic.id}`} className="scroll-mt-24 rounded-2xl border border-amber-500/15 bg-[#0d1119] p-5 nf-set-panel">
+              <h2 className="nf-heading nf-set-heading inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-white">
                 <topic.icon className="h-4 w-4 text-amber-300" /> {topic.title}
               </h2>
               <div className="mt-3 divide-y divide-white/5">

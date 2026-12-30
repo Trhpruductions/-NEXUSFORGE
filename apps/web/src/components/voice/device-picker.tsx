@@ -3,7 +3,7 @@
 import { realDevices, type DeviceKind } from "@/lib/media/media-prefs";
 
 /** Shared look for Voice & Video controls (same classes as the Settings page). */
-export const voiceInput = "h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60 disabled:opacity-50";
+export const voiceInput = "nf-input nf-chat-field h-10 w-full rounded-lg px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 disabled:opacity-50";
 export const voiceLabel = "mb-1 block text-[10px] uppercase tracking-[0.18em] text-slate-500";
 
 const fallbackNoun: Record<DeviceKind, string> = { audioinput: "Microphone", audiooutput: "Speakers", videoinput: "Camera" };

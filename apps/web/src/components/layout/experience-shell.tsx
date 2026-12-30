@@ -31,13 +31,13 @@ export function ExperienceShell({ eyebrow, title, subtitle, metrics = [], action
 
   return (
     <div className="min-h-app bg-[#070a10] text-slate-100">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_15%_0%,rgba(46,164,255,0.14),transparent_35%),radial-gradient(circle_at_85%_10%,rgba(30,139,255,0.1),transparent_30%)]" />
-      <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.05)_1px,transparent_1px)] bg-[size:42px_42px] [mask-image:radial-gradient(ellipse_70%_50%_at_50%_0%,#000_50%,transparent_100%)]" />
+      <div className="nf-decor pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_15%_0%,rgba(46,164,255,0.14),transparent_35%),radial-gradient(circle_at_85%_10%,rgba(30,139,255,0.1),transparent_30%)]" />
+      <div className="nf-decor pointer-events-none fixed inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.05)_1px,transparent_1px)] bg-[size:42px_42px] [mask-image:radial-gradient(ellipse_70%_50%_at_50%_0%,#000_50%,transparent_100%)]" />
 
       <SiteHeader />
 
       <div className={cn("relative mx-auto space-y-4 px-4 py-5 md:px-6", maxWidthClassName)}>
-        <section className="relative overflow-hidden rounded-2xl border border-amber-500/20 bg-[#0d1119] p-5 md:p-6">
+        <section className="nf-shell-hero relative overflow-hidden rounded-2xl border border-amber-500/20 bg-[#0d1119] p-5 md:p-6">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_90%_20%,rgba(46,164,255,0.18),transparent_45%)]" />
           <div className="relative flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
@@ -53,10 +53,11 @@ export function ExperienceShell({ eyebrow, title, subtitle, metrics = [], action
                   <Link
                     key={`${action.href}-${action.label}`}
                     href={action.href}
+                    aria-current={pathname === action.href ? "page" : undefined}
                     prefetch={false}
                     className={cn(
-                      "inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] transition",
-                      action.tone === "primary" ? "bg-amber-400 text-slate-950 hover:bg-amber-300" : "border border-white/10 text-slate-200 hover:border-amber-400/50",
+                      "inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em]",
+                      action.tone === "primary" ? "nf-btn-primary" : "nf-btn-ghost text-slate-200",
                     )}
                   >
                     {action.label}
@@ -70,9 +71,9 @@ export function ExperienceShell({ eyebrow, title, subtitle, metrics = [], action
         {metrics.length ? (
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {metrics.map((metric) => (
-              <div key={metric.label} className="rounded-2xl border border-amber-500/15 bg-[#0d1119] px-4 py-3">
+              <div key={metric.label} className="nf-shell-metric rounded-2xl border border-amber-500/15 bg-[#0d1119] px-4 py-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">{metric.label}</p>
-                <p className={cn("nf-heading mt-1 text-lg font-bold", metricToneClass(metric.tone))}>{metric.value}</p>
+                <p className={cn("nf-heading nf-num mt-1 text-lg font-bold", metricToneClass(metric.tone))}>{metric.value}</p>
               </div>
             ))}
           </div>

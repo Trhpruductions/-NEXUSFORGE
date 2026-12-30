@@ -9,6 +9,9 @@ import { hueFor, tileGradient } from "@/lib/colors";
 import { RichText } from "@/components/chat/rich-text";
 import { firstLink, LinkPreviewCard } from "@/components/chat/link-preview-card";
 import { useAuthStore, useQueryScope } from "@/store/auth-store";
+import { plainText } from "@/lib/plain-text";
+import { messageSpeech } from "@/lib/a11y/announcer";
+import { LiveLog, useAnnouncer } from "@/lib/a11y/use-announcer";
 
 function time(iso: string) {
   return new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -18,18 +21,18 @@ function time(iso: string) {
 const Row = memo(function Row({ message, emojis }: { message: Message; emojis?: Record<string, string> }) {
   const name = message.author?.username ?? message.botName ?? "Unknown";
   return (
-    <div className="flex gap-2.5 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+    <div className="nf-chat-row-hover group flex gap-2.5 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
       {message.author?.avatar ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={message.author.avatar} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
+        <img src={message.author.avatar} alt="" className="nf-chat-avatar h-7 w-7 shrink-0 rounded-full object-cover" />
       ) : (
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-slate-950" style={{ background: tileGradient(hueFor(message.authorId ?? name)) }}>
+        <span className="nf-chat-avatar flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-slate-950" style={{ background: tileGradient(hueFor(message.authorId ?? name)) }}>
           {name.slice(0, 2).toUpperCase()}
         </span>
       )}
       <div className="min-w-0 flex-1">
         <p className="flex items-baseline gap-2 text-[11px] text-slate-500">
-          <span className="text-sm font-semibold" style={{ color: hueFor(message.authorId ?? name).light }}>{name}</span>
+          <span className="nf-chat-name text-sm font-semibold" style={{ color: hueFor(message.authorId ?? name).light }}>{name}</span>
           {time(message.createdAt)}
         </p>
         <RichText content={message.content} context={{ emojis }} />
@@ -49,6 +52,8 @@ export function ThreadPanel({ threadId, channelId, canModerate, onClose, emojis 
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const key = ["thread", threadId, queryScope];
+  // Other people's replies are read out (throttled), like new messages in the channel.
+  const { entries: liveEntries, announce } = useAnnouncer(threadId);
 
   const threadQuery = useQuery({ queryKey: key, queryFn: () => getThread(accessToken!, threadId), enabled: Boolean(accessToken) });
   const data = threadQuery.data;
@@ -61,6 +66,10 @@ export function ThreadPanel({ threadId, channelId, canModerate, onClose, emojis 
     const onCreated = (payload: { message: Message }) => {
       if (payload.message.threadId !== threadId) return;
       put((current) => (current.messages.some((msg) => msg.id === payload.message.id) ? current : { ...current, messages: [...current.messages, payload.message] }));
+      if (payload.message.authorId !== user?.id) {
+        const message = payload.message;
+        announce(messageSpeech(message.botName ?? message.author?.username ?? "Someone", plainText(message.content), { attachments: message.attachments?.length, sticker: Boolean(message.sticker), poll: Boolean(message.poll) }));
+      }
     };
     const onDeleted = (payload: { messageId: string }) => put((current) => ({ ...current, messages: current.messages.filter((msg) => msg.id !== payload.messageId) }));
     const onUpdated = (payload: { message: Message }) => put((current) => ({ ...current, messages: current.messages.map((msg) => (msg.id === payload.message.id ? payload.message : msg)) }));
@@ -79,7 +88,7 @@ export function ThreadPanel({ threadId, channelId, canModerate, onClose, emojis 
       socket.off("thread:updated", onThread);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken, threadId, queryClient]);
+  }, [accessToken, threadId, queryClient, user?.id, announce]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
@@ -109,29 +118,30 @@ export function ThreadPanel({ threadId, channelId, canModerate, onClose, emojis 
   const canManage = Boolean(thread && (thread.creatorId === user?.id || canModerate));
 
   return (
-    <aside className="flex h-full w-full min-w-0 flex-col border-l border-white/[0.06] bg-[#0b0e17]/95 backdrop-blur-xl lg:w-[360px]" aria-label="Thread">
-      <header className="flex items-center gap-2 border-b border-white/[0.06] px-3 py-2.5">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-200"><MessagesSquare className="h-4 w-4" /></span>
+    <aside className="nf-chat-side flex h-full w-full min-w-0 flex-col border-l border-white/[0.06] bg-[#0b0e17]/95 backdrop-blur-xl lg:w-[360px]" aria-label="Thread">
+      <LiveLog entries={liveEntries} label="New replies" />
+      <header className="nf-chat-head flex items-center gap-2 border-b border-white/[0.06] px-3 py-2.5">
+        <span className="nf-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-lg [--tile:var(--color-violet-300)]"><MessagesSquare className="h-4 w-4" /></span>
         {renaming !== null ? (
           <form className="flex min-w-0 flex-1 gap-1" onSubmit={(event) => { event.preventDefault(); if (renaming.trim()) update.mutate({ title: renaming.trim() }); }}>
-            <input autoFocus value={renaming} onChange={(event) => setRenaming(event.target.value)} maxLength={100} className="h-8 min-w-0 flex-1 rounded-lg border border-violet-400/50 bg-[#11151e] px-2 text-sm text-white outline-none" aria-label="Thread name" />
-            <button type="button" onClick={() => setRenaming(null)} className="rounded p-1 text-slate-400 hover:text-white" title="Cancel"><X className="h-4 w-4" /></button>
+            <input autoFocus value={renaming} onChange={(event) => setRenaming(event.target.value)} maxLength={100} className="nf-input nf-chat-field h-8 min-w-0 flex-1 rounded-lg px-2 text-sm text-white outline-none" aria-label="Thread name" />
+            <button type="button" onClick={() => setRenaming(null)} className="nf-icon-btn rounded p-1 text-slate-400 hover:text-white" title="Cancel" aria-label="Cancel renaming"><X className="h-4 w-4" /></button>
           </form>
         ) : (
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-white">{thread?.title ?? "Thread"}</p>
+            <h2 className="truncate text-sm font-semibold text-white">{thread?.title ?? "Thread"}</h2>
             <p className="text-[11px] text-slate-500">{thread ? `${thread.messageCount} repl${thread.messageCount === 1 ? "y" : "ies"}${thread.archived ? " · archived" : ""}` : "Loading..."}</p>
           </div>
         )}
         {canManage && renaming === null && thread ? (
           <>
-            <button type="button" onClick={() => setRenaming(thread.title)} title="Rename" className="rounded p-1.5 text-slate-400 hover:text-white"><Pencil className="h-3.5 w-3.5" /></button>
-            <button type="button" onClick={() => update.mutate({ archived: !thread.archived })} title={thread.archived ? "Reopen thread" : "Archive thread"} className="rounded p-1.5 text-slate-400 hover:text-white">
+            <button type="button" onClick={() => setRenaming(thread.title)} title="Rename" aria-label={`Rename thread ${thread.title}`} className="nf-icon-btn rounded p-1.5 text-slate-400 hover:text-white"><Pencil className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => update.mutate({ archived: !thread.archived })} title={thread.archived ? "Reopen thread" : "Archive thread"} aria-label={thread.archived ? `Reopen thread ${thread.title}` : `Archive thread ${thread.title}`} className="nf-icon-btn rounded p-1.5 text-slate-400 hover:text-white">
               {thread.archived ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
             </button>
           </>
         ) : null}
-        <button type="button" onClick={onClose} title="Close thread" className="rounded p-1.5 text-slate-400 hover:text-white"><X className="h-4 w-4" /></button>
+        <button type="button" onClick={onClose} title="Close thread" aria-label="Close thread" className="nf-icon-btn rounded p-1.5 text-slate-400 hover:text-white"><X className="h-4 w-4" /></button>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
@@ -163,9 +173,9 @@ export function ThreadPanel({ threadId, channelId, canModerate, onClose, emojis 
         }}
       >
         {error ? <p role="alert" className="mb-1.5 text-xs text-rose-300">{error}</p> : null}
-        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#11151e] px-3 py-1.5 transition focus-within:border-violet-400/60">
-          <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000} placeholder={thread?.archived ? "Reply to reopen this thread" : "Reply in thread"} className="h-8 min-w-0 flex-1 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500" aria-label="Reply in thread" />
-          <button type="submit" disabled={!draft.trim() || send.isPending} title="Send" className="rounded-lg bg-gradient-to-br from-violet-400 to-fuchsia-500 p-1.5 text-slate-950 disabled:opacity-40">
+        <div className="nf-chat-composer flex items-center gap-2 rounded-xl border bg-[#11151e] px-3 py-1.5">
+          <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000} placeholder={thread?.archived ? "Reply to reopen this thread" : "Reply in thread"} className="nf-composer-input h-8 min-w-0 flex-1 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500" aria-label="Reply in thread" />
+          <button type="submit" disabled={!draft.trim() || send.isPending} title="Send" aria-label="Send reply" className="nf-btn-primary rounded-lg p-1.5 disabled:opacity-40">
             {send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </button>
         </div>

@@ -62,25 +62,25 @@ export function UserSafetyActions({ userId, username, blockedByMe }: { userId: s
   return (
     <div className="mt-2">
       {reporting ? (
-        <div className="space-y-2 rounded-lg border border-rose-400/25 bg-rose-500/[0.05] p-2">
+        <div className="nf-pop space-y-2 rounded-lg border border-rose-400/25 bg-rose-500/[0.05] p-2">
           <div className="flex items-center justify-between">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-rose-200">Report @{username}</p>
             <button type="button" onClick={() => setReporting(false)} className="text-slate-500 hover:text-white" aria-label="Cancel report"><X className="h-3.5 w-3.5" /></button>
           </div>
-          <select value={reason} onChange={(event) => setReason(event.target.value)} aria-label="Reason" className="h-8 w-full rounded-md border border-white/10 bg-[#11151e] px-2 text-xs text-slate-100">
+          <select value={reason} onChange={(event) => setReason(event.target.value)} aria-label="Reason" className="nf-input h-8 w-full rounded-md border border-white/10 bg-[#11151e] px-2 text-xs text-slate-100">
             {REASONS.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
-          <textarea value={details} onChange={(event) => setDetails(event.target.value)} maxLength={1000} rows={2} placeholder="What happened? (optional)" aria-label="Details" className="w-full resize-none rounded-md border border-white/10 bg-[#11151e] px-2 py-1 text-xs text-slate-100 outline-none" />
-          <button type="button" onClick={() => report.mutate()} disabled={report.isPending} className="inline-flex w-full items-center justify-center gap-1 rounded-md bg-rose-500 px-2 py-1.5 text-[11px] font-bold text-white hover:bg-rose-400 disabled:opacity-50">
+          <textarea value={details} onChange={(event) => setDetails(event.target.value)} maxLength={1000} rows={2} placeholder="What happened? (optional)" aria-label="Details" className="nf-input w-full resize-none rounded-md border border-white/10 bg-[#11151e] px-2 py-1 text-xs text-slate-100 outline-none" />
+          <button type="button" onClick={() => report.mutate()} disabled={report.isPending} className="nf-page-cta inline-flex w-full items-center justify-center gap-1 rounded-md bg-rose-500 px-2 py-1.5 text-[11px] font-bold text-white hover:bg-rose-400 disabled:opacity-50">
             {report.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Flag className="h-3 w-3" />} Send report
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => { if (blockedByMe || window.confirm(`Block ${username}? They won't be able to message you or send friend requests.`)) block.mutate(); }} disabled={block.isPending} className="inline-flex items-center justify-center gap-1 rounded-lg border border-white/10 px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-300 hover:border-rose-400/50 hover:text-rose-200">
+          <button type="button" onClick={() => { if (blockedByMe || window.confirm(`Block ${username}? They won't be able to message you or send friend requests.`)) block.mutate(); }} disabled={block.isPending} className="inline-flex items-center justify-center gap-1 rounded-lg border border-white/10 px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-300 transition hover:bg-rose-500/10 hover:border-rose-400/50 hover:text-rose-200">
             {block.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : blockedByMe ? <Check className="h-3 w-3" /> : <Ban className="h-3 w-3" />} {blockedByMe ? "Unblock" : "Block"}
           </button>
-          <button type="button" onClick={() => { setReporting(true); setDone(null); }} className="inline-flex items-center justify-center gap-1 rounded-lg border border-white/10 px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-300 hover:border-rose-400/50 hover:text-rose-200">
+          <button type="button" onClick={() => { setReporting(true); setDone(null); }} className="inline-flex items-center justify-center gap-1 rounded-lg border border-white/10 px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-300 transition hover:bg-rose-500/10 hover:border-rose-400/50 hover:text-rose-200">
             <Flag className="h-3 w-3" /> Report
           </button>
         </div>

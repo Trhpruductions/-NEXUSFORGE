@@ -13,10 +13,10 @@ import { CoverArt } from "@/components/ui/cover-art";
 import { LoadingNote } from "@/components/ui/loading-note";
 import { useDialogFocus } from "@/lib/use-dialog-focus";
 
-const panel = "vx-panel rounded-2xl p-4";
-const inputClass = "h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60";
-const goldBtn = "inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
-const ghostBtn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
+const panel = "vx-panel nf-page-card rounded-2xl p-4";
+const inputClass = "nf-input h-10 w-full rounded-lg border border-white/10 bg-[#11151e] px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60";
+const goldBtn = "nf-btn-primary inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-300 disabled:opacity-50";
+const ghostBtn = "nf-btn-ghost inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200 transition hover:border-amber-400/50 disabled:opacity-50";
 
 const templates = [
   { id: "GAMING", label: "Gaming", description: "General, announcements and squad voice.", icon: Gamepad2 },
@@ -65,10 +65,10 @@ export function CommunityPage() {
   const forges = forgesQuery.data?.forges ?? [];
 
   return (
-    <div className="space-y-4">
+    <div className="nf-page-enter space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="nf-heading text-xl font-bold text-white">Community</h1>
+          <h1 className="nf-heading nf-title-gradient text-xl font-bold text-white">Community</h1>
           <p className="text-xs text-slate-400">Your forges, in one place. Create a new one or join with an invite.</p>
         </div>
         <button type="button" onClick={() => setCreateOpen(true)} className={goldBtn}><Plus className="h-3.5 w-3.5" /> New forge</button>
@@ -77,7 +77,7 @@ export function CommunityPage() {
       {notice ? (
         <div className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${notice.tone === "ok" ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-100" : "border-rose-400/30 bg-rose-500/10 text-rose-100"}`}>
           {notice.text}
-          <button type="button" onClick={() => setNotice(null)} title="Dismiss"><X className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={() => setNotice(null)} title="Dismiss" aria-label="Dismiss"><X className="h-3.5 w-3.5" /></button>
         </div>
       ) : null}
 
@@ -93,14 +93,14 @@ export function CommunityPage() {
           ) : forgesQuery.isLoading ? (
             <LoadingNote label="Loading forges..." onRetry={() => void forgesQuery.refetch()} />
           ) : forges.length ? (
-            <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+            <div className="nf-page-stagger grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
               {forges.map((forge) => {
                 const unread = unreadByForge.get(forge.id);
                 const isOwner = forge.ownerId === user?.id;
                 const active = forge.id === selectedForgeId;
                 return (
-                  <div key={forge.id} className={cn("overflow-hidden rounded-2xl border bg-[#0d1119] transition hover:border-amber-400/50", active ? "border-amber-400/50 shadow-[0_0_24px_rgba(46,164,255,0.15)]" : "border-amber-500/15")}>
-                    <div className="relative h-24">
+                  <div key={forge.id} className={cn("nf-card-hover overflow-hidden rounded-2xl border bg-[#0d1119] bg-gradient-to-b from-white/[0.04] to-transparent", active ? "border-amber-400/50 shadow-[0_0_24px_rgba(46,164,255,0.15)]" : "border-amber-500/15")}>
+                    <div className="nf-page-cover relative h-24">
                       {forge.banner ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={forge.banner} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -126,7 +126,7 @@ export function CommunityPage() {
                       {forge.description ? <p className="mb-3 line-clamp-2 text-xs text-slate-400">{forge.description}</p> : null}
                       <div className="flex flex-wrap gap-1.5">
                         <button type="button" onClick={() => open(forge)} className={goldBtn}>Open <ArrowRight className="h-3.5 w-3.5" /></button>
-                        <button type="button" onClick={() => open(forge, "/app/chat")} className={ghostBtn} title="Chat"><MessageSquare className="h-3.5 w-3.5" /></button>
+                        <button type="button" onClick={() => open(forge, "/app/chat")} className={ghostBtn} title="Chat" aria-label="Chat"><MessageSquare className="h-3.5 w-3.5" /></button>
                         <button type="button" onClick={() => { setSelectedForgeId(forge.id); router.push(`/app/chat?forge=${forge.id}&manage=overview`); }} className={ghostBtn} title="Server settings" aria-label="Server settings"><Settings2 className="h-3.5 w-3.5" /></button>
                       </div>
                     </div>
@@ -135,8 +135,8 @@ export function CommunityPage() {
               })}
             </div>
           ) : (
-            <div className={`${panel} flex flex-col items-center py-10 text-center`}>
-              <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/40 bg-amber-500/10 text-amber-300"><Users className="h-7 w-7" /></span>
+            <div className={`${panel} nf-page-empty flex flex-col items-center py-10 text-center`}>
+              <span className="nf-page-orb mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/40 bg-amber-500/10 text-amber-300"><Users className="h-7 w-7" /></span>
               <p className="text-sm text-slate-300">You have not joined a forge yet.</p>
               <p className="text-xs text-slate-500">Create your own or paste an invite code on the right.</p>
               <button type="button" onClick={() => setCreateOpen(true)} className={`${goldBtn} mt-4`}><Plus className="h-3.5 w-3.5" /> Create the first one</button>
@@ -144,7 +144,7 @@ export function CommunityPage() {
           )}
         </div>
 
-        <aside className="space-y-4">
+        <aside className="nf-page-stagger space-y-4">
           <div className={panel}>
             <h2 className="nf-heading mb-2 text-[13px] font-bold uppercase tracking-[0.18em] text-white">Join with invite</h2>
             <p className="mb-3 text-xs text-slate-400">Paste an invite code or link from a friend.</p>
@@ -164,7 +164,7 @@ export function CommunityPage() {
               {[["Forges", forges.length], ["Owned", forges.filter((forge) => forge.ownerId === user?.id).length], ["Unread", (unreadQuery.data?.forges ?? []).reduce((sum, entry) => sum + entry.unread, 0)]].map(([label, value]) => (
                 <div key={label as string} className="flex items-center justify-between border-b border-white/5 pb-2 last:border-0">
                   <dt className="text-slate-500">{label}</dt>
-                  <dd className="text-slate-200">{value}</dd>
+                  <dd className="nf-num text-slate-200">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -202,8 +202,8 @@ function CreateForgeDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div {...dialog} className="fixed inset-0 z-[120] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-2xl rounded-2xl border border-amber-500/25 bg-[#0d1119] p-5 shadow-[0_30px_80px_rgba(0,0,0,0.7)]">
+      <div className="nf-page-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="nf-page-modal relative w-full max-w-2xl rounded-2xl border border-amber-500/25 bg-[#0d1119] p-5 shadow-[0_30px_80px_rgba(0,0,0,0.7)]">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="nf-heading text-base font-bold text-white">Create a forge</h2>
@@ -213,7 +213,7 @@ function CreateForgeDialog({ onClose }: { onClose: () => void }) {
         </div>
         <div className="mb-4 grid gap-2 sm:grid-cols-5">
           {templates.map((entry) => (
-            <button key={entry.id} type="button" onClick={() => setTemplate(entry.id)} className={cn("rounded-xl border p-3 text-left transition", template === entry.id ? "border-amber-400 bg-amber-500/10" : "border-white/10 bg-[#11151e] hover:border-white/25")}>
+            <button key={entry.id} type="button" data-active={template === entry.id} onClick={() => setTemplate(entry.id)} className={cn("nf-page-row rounded-xl border p-3 text-left", template === entry.id ? "border-amber-400 bg-amber-500/10" : "border-white/10 bg-[#11151e] hover:border-white/25")}>
               <entry.icon className={cn("mb-2 h-5 w-5", template === entry.id ? "text-amber-300" : "text-slate-400")} />
               <p className="text-xs font-semibold text-white">{entry.label}</p>
               <p className="mt-0.5 text-[10px] leading-snug text-slate-500">{entry.description}</p>
@@ -222,10 +222,10 @@ function CreateForgeDialog({ onClose }: { onClose: () => void }) {
         </div>
         <div className="space-y-3">
           <input className={inputClass} placeholder="Forge name" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} data-autofocus aria-label="Forge name" />
-          <input className={inputClass} placeholder="What is this forge about? (optional)" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={300} />
+          <input aria-label="What is this forge about? (optional)" className={inputClass} placeholder="What is this forge about? (optional)" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={300} />
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500">/invite/</span>
-            <input className={inputClass} placeholder="custom-invite (optional)" value={invite} onChange={(event) => setInvite(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} maxLength={32} />
+            <input aria-label="Custom invite code (optional)" className={inputClass} placeholder="custom-invite (optional)" value={invite} onChange={(event) => setInvite(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} maxLength={32} />
           </div>
           {error ? <p className="text-xs text-rose-300">{error}</p> : null}
           <div className="flex justify-end gap-2 pt-1">

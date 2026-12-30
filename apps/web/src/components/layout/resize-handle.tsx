@@ -98,7 +98,7 @@ export function ResizeHandle({
       onDoubleClick={() => onCommit(defaultWidth)}
       onKeyDown={onKeyDown}
       className={cn(
-        "group relative z-20 w-1.5 shrink-0 cursor-col-resize touch-none select-none outline-none",
+        "nf-shell-resize group relative z-20 w-1.5 shrink-0 cursor-col-resize touch-none select-none outline-none",
         "before:absolute before:inset-y-0 before:left-1/2 before:w-px before:-translate-x-1/2 before:bg-white/[0.06] before:transition-colors",
         "hover:before:w-0.5 hover:before:bg-amber-400/60 focus-visible:before:w-0.5 focus-visible:before:bg-amber-400",
         dragging && "before:w-0.5 before:bg-amber-400",

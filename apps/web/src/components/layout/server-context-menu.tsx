@@ -78,7 +78,7 @@ export function ServerContextMenu({
       aria-label={`${serverName} server menu`}
       onKeyDown={onKeyDown}
       style={{ left, top, width: MENU_WIDTH }}
-      className="fixed z-[90] max-h-[80vh] overflow-y-auto rounded-xl border border-white/10 bg-[#0d1119] p-1.5 shadow-2xl"
+      className="nf-glass nf-shell-menu nf-pop fixed z-[90] max-h-[80vh] overflow-y-auto rounded-xl p-1.5"
     >
       <p className="truncate px-2.5 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">{serverName}</p>
       {loading ? <p className="px-2.5 py-2 text-[11px] text-slate-500">Loading server options…</p> : null}
@@ -89,8 +89,8 @@ export function ServerContextMenu({
             type="button"
             role="menuitem"
             onClick={() => onSelect(item)}
-            className={`block w-full rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition focus:bg-white/[0.08] focus:outline-none ${
-              item.danger ? "text-rose-300 hover:bg-rose-500/10" : "text-slate-200 hover:bg-white/[0.06]"
+            className={`nf-shell-item block w-full rounded-lg px-2.5 py-2 text-left text-xs font-semibold focus:outline-none ${
+              item.danger ? "nf-shell-item-danger text-rose-300" : "text-slate-200"
             }`}
           >
             {item.label}

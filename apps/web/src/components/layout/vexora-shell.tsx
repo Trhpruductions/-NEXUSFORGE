@@ -70,6 +70,8 @@ import { VoiceEngine } from "@/components/chat/voice-engine";
 import { AppearanceRuntime } from "@/components/appearance/appearance-runtime";
 import { playCue } from "@/lib/sound/sound-engine";
 import { useDialogFocus } from "@/lib/use-dialog-focus";
+import { useMenuFocus } from "@/lib/a11y/use-menu-focus";
+import { StatusDot } from "@/components/ui/status-dot";
 
 // The sidebar, grouped so people can find their way: Home, then Community, Create, Shop and Account.
 // `matches` lists older paths that should still light up this entry (the Shop covers the outfit store).
@@ -138,13 +140,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { fetchMe } = useAuthStore();
   const [keeping, setKeeping] = useState(false);
   const [keepError, setKeepError] = useState<string | null>(null);
-  const presenceMeta: Record<string, { label: string; dot: string; text: string }> = {
-    ONLINE: { label: "Online", dot: "bg-emerald-400", text: "text-emerald-300" },
-    IDLE: { label: "Idle", dot: "bg-yellow-300", text: "text-yellow-200" },
-    DND: { label: "Do not disturb", dot: "bg-rose-400", text: "text-rose-300" },
-    OFFLINE: { label: "Offline", dot: "bg-slate-600", text: "text-slate-400" },
+  // The dots themselves are <StatusDot>: each status has its own shape as well as its colour.
+  const presenceMeta: Record<string, { label: string; text: string }> = {
+    ONLINE: { label: "Online", text: "text-emerald-300" },
+    IDLE: { label: "Idle", text: "text-yellow-200" },
+    DND: { label: "Do not disturb", text: "text-rose-300" },
+    OFFLINE: { label: "Offline", text: "text-slate-400" },
     // You're looking at the app, so your own "offline" can only mean you chose Invisible.
-    INVISIBLE: { label: "Invisible", dot: "bg-slate-500 ring-1 ring-slate-300", text: "text-slate-300" },
+    INVISIBLE: { label: "Invisible", text: "text-slate-300" },
   };
   const ownStatus = user?.status === "OFFLINE" || !user?.status ? "INVISIBLE" : user.status;
   const presence = presenceMeta[ownStatus] ?? presenceMeta.OFFLINE;
@@ -158,6 +161,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       // keep the previous status
     }
   };
+  // Keyboard for the status menu and the server switcher: focus moves into the menu, arrows move, Escape closes.
+  const statusMenu = useMenuFocus({ open: statusMenuOpen, onClose: () => setStatusMenuOpen(false), arrows: true });
+  const forgeMenu = useMenuFocus({ open: forgeMenuOpen, onClose: () => setForgeMenuOpen(false), arrows: true });
   useEffect(() => {
     if (!statusMenuOpen) return;
     const onDown = (event: MouseEvent) => {
@@ -485,11 +491,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={() => openChannel(channel)}
+          aria-current={active ? "page" : undefined}
           className={cn(
-            "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition",
-            active ? "text-white" : counts?.unread ? "text-white hover:bg-white/[0.05]" : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200",
+            "nf-shell-channel nf-mark flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition",
+            active ? "text-white" : counts?.unread ? "font-semibold text-white" : "text-slate-400 hover:text-slate-200",
           )}
-          style={active ? { background: `linear-gradient(90deg, ${alpha(hues[channelHue[channel.type]].base, 0.22)}, ${alpha(hues[channelHue[channel.type]].base, 0.04)})`, boxShadow: `inset 2px 0 0 ${hues[channelHue[channel.type]].base}` } : undefined}
+          data-unread={counts?.unread ? "true" : undefined}
+          style={{ "--mark": hues[channelHue[channel.type]].base } as React.CSSProperties}
         >
           {channel.type === "ANNOUNCEMENT" ? (
             <Megaphone className="h-3.5 w-3.5 shrink-0" style={{ color: hues.orange.base }} />
@@ -500,10 +508,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
           <span className="min-w-0 flex-1 truncate">{channel.name}</span>
           {channel.isPrivate ? <Lock className="h-3 w-3 shrink-0 text-slate-500" aria-label="Private channel" /> : null}
+          {/* The badges say it in words too; rose-700 because white on rose-500/pink-500 was under 4.5:1. */}
           {counts?.mentions ? (
-            <span className="rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-1.5 text-[10px] font-bold text-white shadow-[0_0_10px_rgba(244,63,94,0.5)]">@{counts.mentions}</span>
+            <span className="nf-badge-count nf-shell-badge rounded-full px-1.5 text-[10px] font-bold">
+              <span aria-hidden="true">@{counts.mentions}</span>
+              <span className="sr-only">, {counts.mentions} {counts.mentions === 1 ? "mention" : "mentions"}</span>
+            </span>
           ) : counts?.unread ? (
-            <span className="rounded-full bg-sky-400/15 px-1.5 text-[10px] font-semibold text-sky-200">{counts.unread}</span>
+            <span className="nf-num rounded-full bg-sky-400/15 px-1.5 text-[10px] font-semibold text-sky-200 ring-1 ring-inset ring-sky-400/30">
+              {counts.unread}
+              <span className="sr-only"> unread</span>
+            </span>
           ) : null}
         </button>
       </li>
@@ -516,9 +531,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         type="button"
         onClick={() => openChannel(channel)}
         className={cn(
-          "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition hover:bg-white/[0.05] hover:text-slate-200",
-          voiceSession?.channelId === channel.id ? "bg-emerald-500/15 text-emerald-100 shadow-[inset_2px_0_0_#34d399]" : "text-slate-400",
+          "nf-shell-channel nf-mark flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition hover:text-slate-200",
+          voiceSession?.channelId === channel.id ? "text-emerald-100" : "text-slate-400",
         )}
+        data-active={voiceSession?.channelId === channel.id ? "true" : undefined}
+        style={{ "--mark": hues[channelHue[channel.type]].base } as React.CSSProperties}
       >
         {channel.type === "STAGE" ? (
           <Radio className="h-3.5 w-3.5 shrink-0" style={{ color: hues.pink.base }} />
@@ -529,7 +546,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {channel.isPrivate ? <Lock className="h-3 w-3 shrink-0 text-slate-500" aria-label="Private channel" /> : null}
         {voiceCounts[channel.id] ? (
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300" title={`${voiceCounts[channel.id]} in voice`}>
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <span className="nf-shell-live h-1.5 w-1.5 rounded-full bg-emerald-400" />
             {voiceCounts[channel.id]}
           </span>
         ) : null}
@@ -567,16 +584,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   });
 
   const renderSidebar = (width: number) => (
-    <aside style={{ width }} className="flex h-full shrink-0 flex-col border-r border-white/[0.06] bg-[#0b0e17]/85 backdrop-blur-xl">
-      <div className={cn("relative p-3", quietWorkspace && "hidden")} ref={forgeMenuRef}>
+    <aside aria-label={serverView ? "Channels" : "Sidebar"} style={{ width }} className="nf-shell-sidebar flex h-full shrink-0 flex-col border-r border-white/[0.06] bg-[#0b0e17]/85 backdrop-blur-xl">
+      <div className={cn("relative p-3", quietWorkspace && "hidden")} ref={forgeMenuRef} onKeyDown={forgeMenu.onKeyDown}>
         <button
+          ref={forgeMenu.triggerRef}
           type="button"
           onClick={() => setForgeMenuOpen((open) => !open)}
-          className="flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition hover:brightness-110"
-          style={{
-            borderColor: alpha(hueFor(forge?.id ?? "vexora").base, 0.35),
-            background: `linear-gradient(120deg, ${alpha(hueFor(forge?.id ?? "vexora").base, 0.18)}, rgba(17,21,30,0.9) 70%)`,
-          }}
+          aria-haspopup="menu"
+          aria-expanded={forgeMenuOpen}
+          className="nf-shell-switcher flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left"
+          style={{ "--hue": hueFor(forge?.id ?? "vexora").base } as React.CSSProperties}
         >
           {forge?.icon ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -596,35 +613,39 @@ export function AppShell({ children }: { children: ReactNode }) {
                     : "No server yet")}
             </span>
             <span className="block text-[10px] uppercase tracking-[0.18em] text-slate-500">Community server</span>
+            <span className="sr-only">, switch server</span>
           </span>
           <ChevronDown className={cn("h-4 w-4 text-slate-500 transition", forgeMenuOpen && "rotate-180")} />
         </button>
         {forgeMenuOpen ? (
-          <div className="absolute inset-x-3 top-[calc(100%-4px)] z-40 max-h-72 overflow-y-auto rounded-xl border border-amber-500/25 bg-[#0d1119] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+          <div ref={forgeMenu.menuRef} role="menu" aria-label="Servers" className="nf-glass nf-shell-menu nf-pop absolute inset-x-3 top-[calc(100%-4px)] z-40 max-h-72 overflow-y-auto rounded-xl p-1.5">
             {forges.map((entry) => {
               const counts = forgeCounts[entry.id];
               return (
                 <button
                   key={entry.id}
                   type="button"
+                  role="menuitem"
+                  aria-current={entry.id === selectedForgeId ? "true" : undefined}
                   onClick={() => selectForge(entry.id)}
                   className={cn(
-                    "flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition hover:bg-white/5",
+                    "nf-shell-item flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm",
                     entry.id === selectedForgeId ? "text-amber-200" : "text-slate-200",
                   )}
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-md text-[10px] font-bold text-slate-950" style={{ background: tileGradient(hueFor(entry.id)) }}>{initials(entry.name)}</span>
+                  <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-md text-[10px] font-bold text-slate-950" style={{ background: tileGradient(hueFor(entry.id)) }}>{initials(entry.name)}</span>
                   <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                  {counts?.unread ? <span className="rounded-full bg-amber-500/20 px-1.5 text-[10px] font-semibold text-amber-200">{counts.unread}</span> : null}
+                  {counts?.unread ? <span className="nf-num rounded-full bg-amber-500/20 px-1.5 text-[10px] font-semibold text-amber-200 ring-1 ring-inset ring-amber-400/30">{counts.unread}<span className="sr-only"> unread</span></span> : null}
                 </button>
               );
             })}
             {forge ? (
               <button
                 type="button"
+                role="menuitem"
                 onClick={() => void markRead(forge.id)}
                 disabled={!forgeCounts[forge.id]?.unread && !forgeCounts[forge.id]?.mentions}
-                className="mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs text-slate-200 hover:bg-white/5 disabled:opacity-40"
+                className="nf-shell-item mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs text-slate-200 disabled:opacity-40"
               >
                 <CheckCheck className="h-3.5 w-3.5 text-emerald-300" /> Mark {forge.name} as read
               </button>
@@ -632,8 +653,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             {forges.length > 1 ? (
               <button
                 type="button"
+                role="menuitem"
                 onClick={() => void markRead("all")}
-                className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs text-slate-200 hover:bg-white/5"
+                className="nf-shell-item flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs text-slate-200"
               >
                 <CheckCheck className="h-3.5 w-3.5 text-emerald-300" /> Mark all servers as read
               </button>
@@ -641,17 +663,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             {forge ? (
               <button
                 type="button"
+                role="menuitem"
                 onClick={() => {
                   setForgeMenuOpen(false);
                   setNotifyDialogOpen(true);
                 }}
-                className="mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs text-slate-200 hover:bg-white/5"
+                className="nf-shell-item mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs text-slate-200"
               >
                 {mutedForgeIds.has(forge.id) ? <BellOff className="h-3.5 w-3.5 text-violet-300" /> : <Bell className="h-3.5 w-3.5 text-sky-300" />}
                 Notification settings for {forge.name}
               </button>
             ) : null}
-            <Link href="/app/server" onClick={() => setForgeMenuOpen(false)} className="mt-1 flex items-center gap-2 rounded-lg border border-dashed border-amber-500/30 px-2 py-2 text-xs text-amber-200 hover:bg-amber-500/10">
+            <Link href="/app/server" role="menuitem" onClick={() => setForgeMenuOpen(false)} className="mt-1 flex items-center gap-2 rounded-lg border border-dashed border-amber-500/30 px-2 py-2 text-xs text-amber-200 hover:bg-amber-500/10">
               <Plus className="h-3.5 w-3.5" /> Create or join a forge
             </Link>
           </div>
@@ -659,11 +682,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {serverView ? (
-        <Link href="/app" onClick={() => setMobileOpen(false)} className="mx-3 mb-2 flex items-center gap-2 rounded-lg border border-white/[0.06] px-2 py-1.5 text-sm text-slate-300 transition hover:bg-white/[0.04] hover:text-white">
+        <Link href="/app" onClick={() => setMobileOpen(false)} className="nf-btn-ghost mx-3 mb-2 flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-300">
           <Home className="h-4 w-4" /> Home
         </Link>
       ) : (
-      <nav className="space-y-0.5 px-3">
+      <nav aria-label="App" className="space-y-0.5 px-3">
         {navLinks.map((link, index) => {
           const active = isActive(pathname, link.href) || (link.matches ?? []).some((href) => isActive(pathname, href));
           const hue = hues[sectionHue[link.href] ?? "amber"];
@@ -671,20 +694,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           return (
             <Fragment key={link.href}>
             {startsGroup && link.group ? (
-              <p className="px-2 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{link.group}</p>
+              <p className="nf-shell-label px-2 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">{link.group}</p>
             ) : null}
             <Link
               href={link.href}
               onClick={() => setMobileOpen(false)}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "group flex items-center gap-3 rounded-lg border px-2 py-1.5 text-sm transition",
-                active ? "text-white" : "border-transparent text-slate-300 hover:bg-white/[0.04] hover:text-white",
+                "nf-shell-nav nf-mark group flex items-center gap-3 rounded-lg border px-2 py-1.5 text-sm transition",
+                active ? "text-white" : "border-transparent text-slate-300 hover:text-white",
               )}
-              style={active ? { borderColor: alpha(hue.base, 0.45), background: `linear-gradient(90deg, ${alpha(hue.base, 0.2)}, ${alpha(hue.base, 0.03)})`, boxShadow: `0 0 18px ${alpha(hue.base, 0.12)}` } : undefined}
+              style={{ "--mark": hue.base } as React.CSSProperties}
             >
               <span
-                className="flex h-7 w-7 items-center justify-center rounded-md transition group-hover:scale-105"
-                style={{ background: alpha(hue.base, active ? 0.28 : 0.13), color: active ? hue.light : hue.base }}
+                className="nf-tile flex h-7 w-7 items-center justify-center rounded-md"
+                style={{ "--tile": hue.base, ...(active ? { color: hue.light } : null) } as React.CSSProperties}
               >
                 <link.icon className="h-4 w-4" />
               </span>
@@ -700,13 +724,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className={cn("mt-4 flex-1 overflow-y-auto px-3 pb-3 no-scrollbar", quietWorkspace && "hidden")}>
         <div className="mb-1.5 flex items-center justify-between px-2">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-300/70">Text channels</p>
-          <Link href={selectedForgeId ? `/app/chat?forge=${selectedForgeId}&manage=channels` : "/app/chat"} className="text-slate-600 transition hover:text-amber-300" title="Add or manage channels">
+          <Link href={selectedForgeId ? `/app/chat?forge=${selectedForgeId}&manage=channels` : "/app/chat"} className="-my-1 inline-flex h-6 w-6 items-center justify-center rounded text-slate-400 transition hover:text-amber-300" title="Add or manage channels" aria-label="Add or manage channels">
             <Plus className="h-3.5 w-3.5" />
           </Link>
         </div>
         <ul className="space-y-0.5">
           {looseText.map((channel) => renderTextChannel(channel))}
-          {!textChannels.length && !forgeQuery.isLoading ? <li className="px-2 text-xs text-slate-600">No channels yet.</li> : null}
+          {!textChannels.length && !forgeQuery.isLoading ? <li className="px-2 text-xs text-slate-400">No channels yet.</li> : null}
         </ul>
 
         {looseVoice.length || !categories.length ? (
@@ -735,22 +759,22 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
               <ul className="space-y-0.5">
                 {visible.map((channel) => (channel.type === "VOICE" || channel.type === "STAGE" ? renderVoiceChannel(channel) : renderTextChannel(channel)))}
-                {!collapsed && !children.length ? <li className="px-2 text-[11px] text-slate-600">Empty</li> : null}
+                {!collapsed && !children.length ? <li className="px-2 text-[11px] text-slate-400">Empty</li> : null}
               </ul>
             </div>
           );
         })}
 
         {forge ? (
-          <div className="mt-5 rounded-lg border border-emerald-400/15 bg-gradient-to-r from-emerald-500/[0.08] to-sky-500/[0.05] px-3 py-2 text-[11px] text-slate-400">
-            <span className="text-emerald-300">{onlineCount}</span> online · {forge.members.length} members
+          <div className="nf-shell-members nf-num mt-5 rounded-lg border border-emerald-400/15 bg-gradient-to-r from-emerald-500/[0.08] to-sky-500/[0.05] px-3 py-2 text-[11px] text-slate-400">
+            <span className="text-emerald-300">{onlineCount}</span> online · {forge.members.length} {forge.members.length === 1 ? "member" : "members"}
           </div>
         ) : null}
       </div>
       ) : null}
 
       {voiceSession ? (
-        <div className="border-t border-emerald-400/20 bg-emerald-500/[0.06] px-3 py-2">
+        <div className="nf-shell-voicebar border-t border-emerald-400/20 bg-emerald-500/[0.06] px-3 py-2">
           <div className="flex items-center justify-between gap-2">
             <Link href={`/app/chat?forge=${voiceSession.forgeId ?? selectedForgeId ?? ""}&voice=${voiceSession.channelId}`} className="min-w-0">
               <span className={cn("block text-[10px] font-semibold uppercase tracking-[0.16em]", voiceConnection === "connected" ? "text-emerald-300" : "text-amber-300")}>
@@ -758,33 +782,33 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
               <span className="block truncate text-xs text-slate-300">{voiceSession.channelName} · {voiceRemote.length + 1} in call</span>
             </Link>
-            <button type="button" onClick={leaveVoice} title="Leave voice" className="rounded-lg border border-white/10 p-1.5 text-slate-300 transition hover:border-rose-400/50 hover:text-rose-200">
+            <button type="button" onClick={leaveVoice} title="Leave voice" aria-label={`Leave voice channel ${voiceSession.channelName}`} className="nf-shell-leave rounded-lg border border-white/10 p-1.5 text-slate-300 transition hover:border-rose-400/50 hover:bg-rose-500/15 hover:text-rose-200">
               <LogOut className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
       ) : null}
-      <div className="border-t border-white/[0.06] bg-gradient-to-r from-violet-500/[0.08] via-[#0d1119] to-sky-500/[0.06] p-3">
+      <div className="nf-shell-user border-t border-white/[0.06] bg-gradient-to-r from-violet-500/[0.08] via-[#0d1119] to-sky-500/[0.06] p-3">
         <div className="flex items-center gap-2.5">
-          <Link href="/app/profile" className="relative shrink-0">
+          <Link href="/app/profile" aria-current={pathname === "/app/profile" ? "page" : undefined} className="relative shrink-0" aria-label={`Your profile: ${displayName}, ${presence.label}`}>
             {user?.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={user.avatar} alt="" className="h-9 w-9 rounded-full border border-amber-500/40 object-cover" />
+              <img src={user.avatar} alt="" className="nf-ring nf-shell-avatar h-9 w-9 rounded-full border border-amber-500/40 object-cover" />
             ) : (
-              <span className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-slate-950" style={{ background: tileGradient(hueFor(user?.id)) }}>{initials(displayName)}</span>
+              <span className="nf-ring nf-shell-avatar flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-slate-950" style={{ background: tileGradient(hueFor(user?.id)) }}>{initials(displayName)}</span>
             )}
-            <span className={cn("absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#0d1119]", presence.dot)} />
+            <StatusDot status={ownStatus} cutout="bg-[#0d1119]" className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 border-2 border-[#0d1119]" />
           </Link>
-          <div className="relative min-w-0 flex-1" ref={statusMenuRef}>
+          <div className="relative min-w-0 flex-1" ref={statusMenuRef} onKeyDown={statusMenu.onKeyDown}>
             <p className="truncate text-sm font-semibold text-white">{displayName}</p>
-            <button type="button" onClick={() => setStatusMenuOpen((open) => !open)} className={cn("flex max-w-full items-center gap-1 whitespace-nowrap text-[11px] hover:underline", presence.text)} title="Change status">
-              <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", presence.dot)} /> <span className="truncate">{presence.label}</span>
+            <button ref={statusMenu.triggerRef} type="button" onClick={() => setStatusMenuOpen((open) => !open)} className={cn("flex max-w-full items-center gap-1 whitespace-nowrap text-[11px] hover:underline", presence.text)} title="Change status" aria-label={`Status: ${presence.label}. Change status`} aria-haspopup="menu" aria-expanded={statusMenuOpen}>
+              <StatusDot status={ownStatus} cutout="bg-[#0d1119]" className="h-2 w-2" /> <span className="truncate">{presence.label}</span>
             </button>
             {statusMenuOpen ? (
-              <div className="absolute bottom-[calc(100%+6px)] left-0 z-40 w-44 rounded-xl border border-amber-500/25 bg-[#0d1119] p-1 shadow-xl">
+              <div ref={statusMenu.menuRef} role="menu" aria-label="Set status" className="nf-glass nf-shell-menu nf-shell-menu-up nf-pop absolute bottom-[calc(100%+6px)] left-0 z-40 w-44 rounded-xl p-1">
                 {(["ONLINE", "IDLE", "DND", "INVISIBLE"] as const).map((entry) => (
-                  <button key={entry} type="button" onClick={() => void changeStatus(entry)} className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs hover:bg-white/5", ownStatus === entry ? "text-amber-100" : "text-slate-200")}>
-                    <span className={cn("h-2 w-2 rounded-full", presenceMeta[entry].dot)} />
+                  <button key={entry} type="button" role="menuitemradio" aria-checked={ownStatus === entry} onClick={() => void changeStatus(entry)} className={cn("nf-shell-item flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs", ownStatus === entry ? "text-amber-100" : "text-slate-200")}>
+                    <StatusDot status={entry} cutout="bg-[#0d1119]" className="h-2.5 w-2.5" />
                     <span>
                       {presenceMeta[entry].label}
                       {entry === "INVISIBLE" ? <span className="block text-[10px] text-slate-500">Appear offline</span> : null}
@@ -798,13 +822,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => toggleVoice("muted")}
-              className={cn("rounded-md p-1.5 transition hover:bg-white/5", voiceFlags.muted ? "text-rose-300" : "text-emerald-300")}
+              className={cn("nf-icon-btn nf-shell-mute rounded-md p-1.5", voiceFlags.muted ? "text-rose-300" : "text-emerald-300")}
               title={voiceFlags.muted ? "Unmute" : "Mute"}
+              // A toggle: the name stays "Mute microphone" and aria-pressed says whether it is on.
+              aria-label="Mute microphone"
+              aria-pressed={voiceFlags.muted}
             >
               {voiceFlags.muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
             </button>
           ) : (
-            <Link href="/app/chat?voice=1" className="rounded-md p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-white" title="Voice">
+            <Link href="/app/chat?voice=1" className="nf-icon-btn rounded-md p-1.5 text-slate-500" title="Voice" aria-label="Voice channels">
               <Mic className="h-4 w-4" />
             </Link>
           )}
@@ -814,8 +841,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               clearSession();
               router.push("/login");
             }}
-            className="rounded-md p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-rose-300"
+            className="nf-icon-btn nf-shell-signout rounded-md p-1.5 text-slate-500"
             title="Sign out"
+            aria-label="Sign out"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -829,7 +857,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative isolate flex h-app overflow-hidden bg-[#070a10] text-slate-100">
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div aria-hidden className="nf-decor pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="nf-shell-backdrop absolute inset-0" />
         <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-violet-600/20 blur-[120px]" />
         <div className="absolute -right-32 top-1/4 h-[460px] w-[460px] rounded-full bg-cyan-500/[0.13] blur-[120px]" />
         <div className="absolute bottom-[-180px] left-1/3 h-[520px] w-[620px] rounded-full bg-fuchsia-600/[0.13] blur-[140px]" />
@@ -862,12 +891,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
       ) : null}
       {/* Forge rail */}
-      <div className={cn("hidden w-[60px] shrink-0 flex-col items-center gap-2 border-r border-white/[0.06] bg-[#080b12]/80 py-3 backdrop-blur-xl lg:flex", quietWorkspace && "lg:hidden")}>
-        <Link href="/app" data-nf-logo className="mb-1 flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-amber-500/40 shadow-[0_0_18px_rgba(46,164,255,0.25)]" title="Nexus Forge Gaming">
+      <div className={cn("nf-shell-rail hidden w-[60px] shrink-0 flex-col items-center gap-2 border-r border-white/[0.06] bg-[#080b12]/80 py-3 backdrop-blur-xl lg:flex", quietWorkspace && "lg:hidden")}>
+        <Link href="/app" data-nf-logo className="nf-shell-logo mb-1 flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-amber-500/40" title="Nexus Forge Gaming">
           <Image src="/brand/nexusforge-emblem-256.png" alt="Nexus Forge" width={40} height={40} className="h-10 w-10 object-cover" />
         </Link>
         <span className="mb-1 h-px w-8 bg-gradient-to-r from-violet-400/40 via-amber-400/50 to-cyan-400/40" />
-        <div className="flex flex-1 flex-col items-center gap-2 overflow-y-auto no-scrollbar">
+        <div className="nf-shell-rail-scroll flex flex-1 flex-col items-center gap-2 overflow-y-auto no-scrollbar">
           {forges.map((entry) => {
             const counts = forgeCounts[entry.id];
             const active = entry.id === selectedForgeId && serverView;
@@ -876,19 +905,21 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={entry.id}
                 type="button"
                 onClick={() => selectForge(entry.id)}
+                aria-current={active ? "true" : undefined}
                 onContextMenu={(event) => {
                   event.preventDefault();
                   openServerMenu(entry.id, entry.name, event.clientX, event.clientY);
                 }}
                 title={`${entry.name} (right-click for server menu)`}
                 className={cn(
-                  "relative flex h-10 w-10 items-center justify-center text-[11px] font-bold text-slate-950 transition-all duration-200",
+                  "nf-shell-tile nf-mark relative flex h-10 w-10 items-center justify-center text-[11px] font-bold text-slate-950",
                   active ? "rounded-[14px]" : "rounded-[20px] opacity-85 hover:rounded-[14px] hover:opacity-100",
                 )}
                 style={{
                   background: entry.icon ? undefined : tileGradient(hueFor(entry.id)),
-                  boxShadow: active ? `0 0 0 2px #080b12, 0 0 0 4px ${hueFor(entry.id).base}, 0 0 18px ${alpha(hueFor(entry.id).base, 0.45)}` : undefined,
-                }}
+                  "--hue": hueFor(entry.id).base,
+                  "--mark": hueFor(entry.id).base,
+                } as React.CSSProperties}
               >
                 {entry.icon ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -897,20 +928,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                   initials(entry.name)
                 )}
                 {counts?.mentions ? (
-                  <span className="absolute -right-1 -top-1 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-1 text-[9px] font-bold text-white shadow-[0_0_8px_rgba(244,63,94,0.6)]">{counts.mentions}</span>
+                  <span className="nf-badge-count nf-shell-badge absolute -right-1 -top-1 rounded-full px-1 text-[9px] font-bold">{counts.mentions}</span>
                 ) : counts?.unread && !mutedForgeIds.has(entry.id) ? (
-                  <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#080b12] bg-white" />
+                  <span className="nf-shell-unread absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#080b12] bg-white" />
                 ) : null}
                 {mutedForgeIds.has(entry.id) ? (
                   <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#080b12] bg-slate-700 text-slate-200" title="Muted">
                     <BellOff className="h-2.5 w-2.5" />
                   </span>
                 ) : null}
-                {active ? <span className="absolute -left-[13px] h-7 w-1 rounded-r" style={{ background: hueFor(entry.id).base }} /> : null}
               </button>
             );
           })}
-          <Link href="/app/server" className="flex h-10 w-10 items-center justify-center rounded-[20px] border border-dashed border-emerald-400/40 text-emerald-300 transition-all hover:rounded-[14px] hover:bg-emerald-500/15" title="Create or join">
+          <Link href="/app/server" aria-current={pathname === "/app/server" ? "page" : undefined} className="nf-shell-create flex h-10 w-10 items-center justify-center rounded-[20px] border border-dashed border-emerald-400/40 text-emerald-300 hover:rounded-[14px]" title="Create or join" aria-label="Create or join">
             <Plus className="h-4 w-4" />
           </Link>
           <span className="my-1 h-px w-8 bg-gradient-to-r from-violet-400/40 via-amber-400/50 to-cyan-400/40" />
@@ -923,12 +953,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={link.href}
                 title={link.label}
                 aria-label={link.label}
-                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-transparent transition hover:scale-105"
-                style={{ color: active ? hue.light : hue.base, background: alpha(hue.base, active ? 0.25 : 0.1), borderColor: active ? alpha(hue.base, 0.5) : "transparent" }}
+                aria-current={active ? "page" : undefined}
+                data-active={active ? "true" : undefined}
+                className="nf-tile nf-shell-rail-link nf-mark relative flex h-9 w-9 items-center justify-center rounded-lg border border-transparent"
+                style={{ "--tile": hue.base, "--mark": hue.base, ...(active ? { color: hue.light } : null) } as React.CSSProperties}
               >
                 <link.icon className="h-4 w-4" />
                 {link.href === "/app/chat" && dmUnread ? (
-                  <span className="absolute -right-1 -top-1 rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">{dmUnread > 99 ? "99+" : dmUnread}</span>
+                  <span className="nf-badge-count nf-shell-badge absolute -right-1 -top-1 rounded-full px-1 text-[9px] font-bold">{dmUnread > 99 ? "99+" : dmUnread}</span>
                 ) : null}
               </Link>
             );
@@ -941,14 +973,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             if (layout.leftAutoHidden) setSidebarOverlay(true);
             else toggleSidebar("left");
           }}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/5 hover:text-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
+          className="nf-shell-rail-btn flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/5 hover:text-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
           title={layout.left ? "Hide the channel list" : layout.leftAutoHidden ? "Show the channel list (the window is too narrow to keep it open)" : "Show the channel list"}
           aria-label={layout.left ? "Hide the channel list" : "Show the channel list"}
           aria-pressed={Boolean(layout.left)}
         >
           {layout.left ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
         </button>
-        <Link href="/app/settings" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:text-amber-200" title="Settings">
+        <Link href="/app/settings" aria-current={pathname === "/app/settings" ? "page" : undefined} className="nf-shell-rail-btn nf-shell-cog flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:text-amber-200" title="Settings" aria-label="Settings">
           <Settings className="h-4 w-4" />
         </Link>
       </div>
@@ -977,13 +1009,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       {mobileOpen || sidebarOverlay ? (
         <div {...navDialog} className={cn("fixed inset-0 z-50 flex", !sidebarOverlay && "lg:hidden")}>
           <div
-            className="absolute inset-0 bg-black/70"
+            className="nf-shell-fade absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => {
               setMobileOpen(false);
               setSidebarOverlay(false);
             }}
           />
-          <div className="relative flex h-full">{renderSidebar(LAYOUT_LIMITS.left.default)}</div>
+          <div className="nf-shell-drawer relative flex h-full">{renderSidebar(LAYOUT_LIMITS.left.default)}</div>
         </div>
       ) : null}
 
@@ -1001,24 +1033,24 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {serverView ? (
           // Inside a server the channel bar is the header; on phones only the menu stays, since the server rail is hidden there.
-          <header className="relative flex h-14 shrink-0 items-center gap-3 bg-[#0b0e17]/75 px-3 backdrop-blur-xl lg:hidden">
-            <button type="button" onClick={() => setMobileOpen(true)} className="rounded-lg border border-white/10 p-2 text-slate-300" title="Menu" aria-label="Open menu" aria-expanded={mobileOpen}>
+          <header className="nf-bar relative flex h-14 shrink-0 items-center gap-3 px-3 lg:hidden">
+            <button type="button" onClick={() => setMobileOpen(true)} className="nf-icon-btn rounded-lg border border-white/10 p-2 text-slate-300" title="Menu" aria-label="Open menu" aria-expanded={mobileOpen}>
               <Layers className="h-4 w-4" />
             </button>
           </header>
         ) : (
-        <header className="relative flex h-14 shrink-0 items-center gap-3 bg-[#0b0e17]/75 px-3 backdrop-blur-xl md:px-5">
-          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-violet-500/60 via-amber-400/70 via-50% to-cyan-400/60" />
-          <button type="button" onClick={() => setMobileOpen(true)} className="rounded-lg border border-white/10 p-2 text-slate-300 lg:hidden" title="Menu" aria-label="Open menu" aria-expanded={mobileOpen}>
+        <header className="nf-bar relative flex h-14 shrink-0 items-center gap-3 px-3 md:px-5">
+          <span aria-hidden className="nf-shell-headline pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-violet-500/60 via-amber-400/70 via-50% to-cyan-400/60" />
+          <button type="button" onClick={() => setMobileOpen(true)} className="nf-icon-btn rounded-lg border border-white/10 p-2 text-slate-300 lg:hidden" title="Menu" aria-label="Open menu" aria-expanded={mobileOpen}>
             <Layers className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("vexora:quick-switcher"))}
-            className="hidden shrink-0 items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-400 transition hover:border-violet-400/50 hover:text-white md:inline-flex"
+            className="nf-btn-ghost hidden shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-slate-400 md:inline-flex"
             title="Quick switcher (Ctrl+K)"
           >
-            Jump to <kbd className="rounded border border-white/10 px-1 text-[10px]">Ctrl K</kbd>
+            Jump to <kbd className="nf-kbd rounded px-1 text-[10px]">Ctrl K</kbd>
           </button>
           <form onSubmit={onSearch} className="relative max-w-md flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -1027,33 +1059,33 @@ export function AppShell({ children }: { children: ReactNode }) {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search Nexus Forge Gaming..."
               aria-label="Search Nexus Forge Gaming"
-              className="h-9 w-full rounded-full border border-white/10 bg-[#11151e]/80 pl-9 pr-8 text-sm text-slate-100 outline-none placeholder:text-slate-500 transition focus:border-violet-400/60 focus:shadow-[0_0_0_3px_rgba(167,139,250,0.15)]"
+              className="nf-input h-9 w-full rounded-full pl-9 pr-8 text-sm text-slate-100 outline-none placeholder:text-slate-500"
             />
             {search ? (
-              <button type="button" onClick={() => setSearch("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white" title="Clear">
+              <button type="button" onClick={() => setSearch("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white" title="Clear" aria-label="Clear">
                 <X className="h-3.5 w-3.5" />
               </button>
             ) : null}
           </form>
           <div className="ml-auto flex items-center gap-1.5">
-            <Link href="/app/friends" className="rounded-lg p-2 text-slate-400 transition hover:bg-white/5 hover:text-amber-200" title="Friends">
+            <Link href="/app/friends" aria-current={pathname === "/app/friends" ? "page" : undefined} className="nf-icon-btn nf-shell-top-btn rounded-lg p-2 text-slate-400" title="Friends" aria-label="Friends">
               <Users className="h-4 w-4" />
             </Link>
-            <Link href="/app/updates" className="relative rounded-lg p-2 text-slate-400 transition hover:bg-white/5 hover:text-violet-200" title="What's new" aria-label="What's new">
+            <Link href="/app/updates" aria-current={pathname === "/app/updates" ? "page" : undefined} className="nf-icon-btn nf-shell-top-btn relative rounded-lg p-2 text-slate-400" title="What's new" aria-label="What's new">
               <Megaphone className="h-4 w-4" />
-              {hasUnseenUpdates ? <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-violet-400" /> : null}
+              {hasUnseenUpdates ? <span className="nf-shell-dot absolute right-1 top-1 h-2 w-2 rounded-full bg-violet-400 text-violet-400" /> : null}
             </Link>
-            <button type="button" onClick={() => setSavedOpen(true)} className="rounded-lg p-2 text-slate-400 transition hover:bg-white/5 hover:text-amber-200" title="Saved messages" aria-label="Saved messages">
+            <button type="button" onClick={() => setSavedOpen(true)} className="nf-icon-btn nf-shell-top-btn rounded-lg p-2 text-slate-400" title="Saved messages" aria-label="Saved messages">
               <Bookmark className="h-4 w-4" />
             </button>
-            <Link href="/app/notifications" className="relative rounded-lg p-2 text-slate-400 transition hover:bg-white/5 hover:text-amber-200" title="Notifications">
+            <Link href="/app/notifications" aria-current={pathname === "/app/notifications" ? "page" : undefined} className="nf-icon-btn nf-shell-top-btn relative rounded-lg p-2 text-slate-400" title="Notifications" aria-label="Notifications">
               <Bell className="h-4 w-4" />
-              {unreadNotifications ? <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500" /> : null}
+              {unreadNotifications ? <span className="nf-shell-dot absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500 text-rose-500" /> : null}
             </Link>
-            <Link href="/app/settings" className="rounded-lg p-2 text-slate-400 transition hover:bg-white/5 hover:text-amber-200" title="Settings">
+            <Link href="/app/settings" aria-current={pathname === "/app/settings" ? "page" : undefined} className="nf-icon-btn nf-shell-top-btn rounded-lg p-2 text-slate-400" title="Settings" aria-label="Settings">
               <Settings className="h-4 w-4" />
             </Link>
-            <Link href="/app/profile" className="ml-1 flex items-center gap-2 rounded-full border border-amber-500/30 bg-[#11151e] py-1 pl-1 pr-3 text-xs text-slate-200 transition hover:border-amber-400/60">
+            <Link href="/app/profile" aria-current={pathname === "/app/profile" ? "page" : undefined} aria-label={`Your profile: ${displayName}`} className="nf-shell-profile ml-1 flex items-center gap-2 rounded-full border border-amber-500/30 bg-[#11151e] py-1 pl-1 pr-3 text-xs text-slate-200">
               {user?.avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={user.avatar} alt="" className="h-6 w-6 rounded-full object-cover" />
@@ -1066,7 +1098,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
         )}
         {user?.deletionScheduledFor ? (
-          <div className="shrink-0 border-b border-rose-500/40 bg-rose-950/50 px-4 py-2 text-xs text-rose-100 md:px-6" role="alert">
+          <div className="nf-shell-banner nf-shell-banner-danger shrink-0 border-b border-rose-500/40 bg-rose-950/50 px-4 py-2 text-xs text-rose-100 md:px-6" role="alert">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded bg-rose-500 px-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white">Deletion scheduled</span>
               <span className="min-w-0 flex-1">
@@ -1097,12 +1129,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         ) : null}
         {showProtectionBanner ? (
-          <div className="shrink-0 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-100 md:px-6">
+          <div className="nf-shell-banner nf-shell-banner-secure shrink-0 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-100 md:px-6">
             <Link href="/app/settings?verify=1" className="flex flex-wrap items-center gap-2 hover:text-white">
               <span className="rounded bg-amber-400 px-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-slate-950">Secure your account</span>
               {!protection?.emailVerified ? "Verify your email" : "Turn on two-factor sign-in"}
               <span className="hidden sm:inline"> so nobody can take over your account.</span>
-              <span className="sm:hidden"> to secure it.</span> Open Settings →
+              <span className="sm:hidden"> to secure it.</span>
+              <span className="nf-shell-cta font-semibold">Open Settings →</span>
             </Link>
           </div>
         ) : null}

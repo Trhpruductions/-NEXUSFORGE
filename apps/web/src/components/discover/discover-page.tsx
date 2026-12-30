@@ -11,7 +11,7 @@ import { useAuthStore, useQueryScope } from "@/store/auth-store";
 import { useWorkspaceStore } from "@/store/workspace-store";
 import { CoverArt } from "@/components/ui/cover-art";
 
-const panel = "vx-panel rounded-2xl p-4";
+const panel = "vx-panel nf-page-card rounded-2xl p-4";
 const sectionTitle = "nf-heading text-[13px] font-bold uppercase tracking-[0.18em] text-white";
 
 function initials(name: string) {
@@ -59,8 +59,8 @@ export function DiscoverPage() {
   });
 
   const ForgeCard = ({ forge, featured = false }: { forge: DiscoverForge; featured?: boolean }) => (
-    <div className={`overflow-hidden rounded-xl border bg-[#11151e] transition hover:border-amber-400/50 ${featured ? "border-amber-500/30" : "border-white/5"}`}>
-      <div className="relative h-28">
+    <div className={`nf-card-hover overflow-hidden rounded-xl border bg-[#11151e] ${featured ? "border-amber-500/30" : "border-white/5"}`}>
+      <div className="nf-page-cover relative h-28">
         {forge.banner ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={forge.banner} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -76,25 +76,25 @@ export function DiscoverPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={forge.icon} alt="" className="h-9 w-9 rounded-lg border border-white/10 object-cover" />
           ) : (
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-amber-700 text-[11px] font-bold text-slate-950">{initials(forge.name)}</span>
+            <span className="nf-page-glow flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-amber-700 text-[11px] font-bold text-slate-950">{initials(forge.name)}</span>
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-white">{forge.name}</p>
-            <p className="inline-flex items-center gap-1 text-[11px] text-slate-400"><Users className="h-3 w-3" /> {compact(forge.memberCount)} members · {forge.channelCount} channels</p>
+            <p className="inline-flex items-center gap-1 text-[11px] text-slate-400"><Users className="h-3 w-3" /> {compact(forge.memberCount)} {forge.memberCount === 1 ? "member" : "members"} · {forge.channelCount} {forge.channelCount === 1 ? "channel" : "channels"}</p>
           </div>
         </div>
         {forge.description ? <p className="mt-2 line-clamp-2 text-xs text-slate-400">{forge.description}</p> : null}
         {forge.tags.length ? (
           <div className="mt-2 flex flex-wrap gap-1">
-            {forge.tags.slice(0, 4).map((tag) => <span key={tag} className="rounded-full border border-white/10 px-2 text-[10px] text-slate-300">#{tag}</span>)}
+            {forge.tags.slice(0, 4).map((tag) => <span key={tag} className="nf-chip rounded-full border border-white/10 px-2 text-[10px] text-slate-300">#{tag}</span>)}
           </div>
         ) : null}
         <button
           type="button"
           disabled={forge.joined || joinMutation.isPending}
           onClick={() => joinMutation.mutate(forge)}
-          className={`mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-bold uppercase tracking-[0.16em] transition ${
-            forge.joined ? "border border-emerald-400/40 bg-emerald-500/10 text-emerald-200" : "bg-amber-400 text-slate-950 hover:bg-amber-300"
+          className={`mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-bold uppercase tracking-[0.16em] ${
+            forge.joined ? "border border-emerald-400/40 bg-emerald-500/10 text-emerald-200" : "nf-btn-primary bg-amber-400 text-slate-950 hover:bg-amber-300"
           } disabled:cursor-default`}
         >
           {forge.joined ? <><Check className="h-3.5 w-3.5" /> Joined</> : "Join"}
@@ -104,10 +104,10 @@ export function DiscoverPage() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="nf-page-enter space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="nf-heading text-xl font-bold text-white">Discover</h1>
+          <h1 className="nf-heading nf-title-gradient text-xl font-bold text-white">Discover</h1>
           <p className="text-xs text-slate-400">Find your people. Join the movement.</p>
         </div>
         <form
@@ -118,7 +118,7 @@ export function DiscoverPage() {
           className="relative w-full max-w-sm"
         >
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search communities, tags..." className="h-10 w-full rounded-full border border-white/10 bg-[#11151e] pl-9 pr-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
+          <input aria-label="Search communities and tags" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search communities, tags..." className="nf-input h-10 w-full rounded-full border border-white/10 bg-[#11151e] pl-9 pr-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400/60" />
         </form>
       </div>
 
@@ -126,7 +126,7 @@ export function DiscoverPage() {
 
       <div className="flex flex-wrap gap-1.5">
         {(data?.categories ?? ["all", "gaming", "creators", "esports", "social", "new"]).map((entry) => (
-          <button key={entry} type="button" onClick={() => setCategory(entry)} className={`rounded-full px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition ${category === entry ? "bg-amber-400 text-slate-950" : "border border-white/10 text-slate-300 hover:border-amber-400/50"}`}>
+          <button key={entry} type="button" data-active={category === entry} onClick={() => setCategory(entry)} className={`nf-page-tab rounded-full px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] ${category === entry ? "bg-amber-400 text-slate-950" : "border border-white/10 text-slate-300 hover:border-amber-400/50"}`}>
             {entry}
           </button>
         ))}
@@ -178,7 +178,7 @@ export function DiscoverPage() {
             <ul className="space-y-1.5">
               {data.popularTags.map((entry) => (
                 <li key={entry.tag}>
-                  <button type="button" onClick={() => { setQuery(entry.tag); setSearch(entry.tag); }} className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm transition hover:bg-white/[0.04]">
+                  <button type="button" onClick={() => { setQuery(entry.tag); setSearch(entry.tag); }} className="nf-page-wash flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm">
                     <span className="inline-flex items-center gap-1.5 text-slate-200"><Hash className="h-3.5 w-3.5 text-amber-300" /> {entry.tag}</span>
                     <span className="text-[11px] text-slate-500">{compact(entry.score)}</span>
                   </button>

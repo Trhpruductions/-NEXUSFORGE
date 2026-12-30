@@ -1,0 +1,458 @@
+/* Polish for this area of the app. Paint and motion only: no layout changes. Uses the variables and classes in ../polish.css. */
+
+/* ---------------------------------------------------------------- Entrance */
+
+/*
+ * Same rise as nf-enter / nf-stagger, but filling backwards only: once it ends nothing is left on the element, so hover
+ * lifts still work and no card or page becomes the containing block for a dialog inside it.
+ */
+.nf-page-enter,
+.nf-page-stagger > * { animation: nf-polish-rise 460ms var(--nf-ease) backwards; }
+.nf-page-stagger > *:nth-child(2) { animation-delay: 50ms; }
+.nf-page-stagger > *:nth-child(3) { animation-delay: 100ms; }
+.nf-page-stagger > *:nth-child(4) { animation-delay: 150ms; }
+.nf-page-stagger > *:nth-child(5) { animation-delay: 200ms; }
+.nf-page-stagger > *:nth-child(6) { animation-delay: 250ms; }
+.nf-page-stagger > *:nth-child(n + 7) { animation-delay: 300ms; }
+
+/* ---------------------------------------------------------------- Cards and rows */
+
+/* Glass card. --tint (default: the section colour) lights the top corner and edge. No backdrop-filter or transform, so
+   fixed-position children are never trapped. */
+.nf-page-card {
+  --tint: var(--page-accent, var(--color-amber-400));
+  border: 1px solid var(--nf-line);
+  background:
+    radial-gradient(120% 110px at 0% 0%, color-mix(in srgb, var(--tint) 15%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 90px),
+    linear-gradient(180deg, rgba(20, 27, 41, 0.92), rgba(11, 15, 24, 0.94));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--tint) 46%, rgba(255, 255, 255, 0.04)),
+    var(--nf-shadow-md);
+}
+
+/* A bordered row or tile that answers the pointer. */
+.nf-page-row {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  transition: border-color 200ms var(--nf-ease), box-shadow 200ms var(--nf-ease), background-color 200ms var(--nf-ease), transform 200ms var(--nf-ease);
+}
+.nf-page-row:hover {
+  border-color: color-mix(in srgb, var(--page-accent, var(--color-amber-400)) 38%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 10px 28px -18px color-mix(in srgb, var(--page-accent, var(--color-amber-400)) 70%, transparent);
+}
+.nf-page-row[data-active="true"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 24px -12px var(--color-amber-400);
+}
+
+/* A borderless row: a soft wash that spreads past the row without moving anything. */
+.nf-page-wash {
+  border-radius: 0.625rem;
+  transition: background-color 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease);
+}
+.nf-page-wash:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.04);
+}
+
+/* A row with a coloured spine (quick actions, latest posts). */
+.nf-page-spine {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--tint) 13%, transparent), transparent 55%);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--tint) 75%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: transform 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease), border-color 180ms var(--nf-ease), color 180ms var(--nf-ease);
+}
+.nf-page-spine:hover {
+  border-color: color-mix(in srgb, var(--tint) 40%, transparent);
+  box-shadow: inset 4px 0 0 var(--tint), 0 10px 26px -16px var(--tint);
+}
+
+/* Avatar ring in --ring; brightens with its row. */
+.nf-page-avatar {
+  box-shadow: 0 0 0 2px var(--nf-panel), 0 0 0 3px color-mix(in srgb, var(--ring, var(--color-amber-400)) 45%, transparent);
+  transition: box-shadow 200ms var(--nf-ease);
+}
+.nf-page-wash:hover .nf-page-avatar,
+.nf-page-row:hover .nf-page-avatar {
+  box-shadow: 0 0 0 2px var(--nf-panel), 0 0 0 3.5px var(--ring, var(--color-amber-400)), 0 0 16px -2px var(--ring, var(--color-amber-400));
+}
+
+/* Presence dot: a little light around it (the colour comes from the element's own background class). */
+.nf-page-dot { box-shadow: 0 0 10px -1px currentColor; }
+
+/* ---------------------------------------------------------------- Heroes and banners */
+
+.nf-page-hero {
+  position: relative;
+  isolation: isolate;
+  box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.95), 0 0 50px -30px var(--nf-accent-glow);
+}
+/* Light along the top edge (still) and a slow glow across the art (moved, not repainted). Decoration only.
+   Every hero clips its overflow, so the sweep stays inside. */
+.nf-page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-amber-300) 80%, transparent) 30%, rgba(196, 181, 253, 0.7) 68%, transparent);
+}
+.nf-page-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.05) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: nf-page-sheen 11s var(--nf-ease) infinite;
+}
+@keyframes nf-page-sheen {
+  0%, 45% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.nf-page-emblem { animation: nf-page-float 6s ease-in-out infinite; }
+@keyframes nf-page-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Cover art inside a card comes alive on hover. */
+.nf-page-cover > img,
+.nf-page-cover > svg { transition: filter 300ms var(--nf-ease); }
+.nf-card-hover:hover .nf-page-cover > img,
+.nf-card-hover:hover .nf-page-cover > svg { filter: brightness(1.14) saturate(1.2); }
+
+/* ---------------------------------------------------------------- Controls */
+
+/* Segmented control: a sunken track with a raised, lit pill on the chosen tab. */
+.nf-page-seg {
+  background: color-mix(in srgb, var(--nf-sunken) 82%, transparent);
+  border-color: var(--nf-line);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.nf-page-tab {
+  transition: background-color 200ms var(--nf-ease), color 200ms var(--nf-ease), box-shadow 220ms var(--nf-ease), transform 220ms var(--nf-ease-spring), border-color 200ms var(--nf-ease);
+}
+.nf-page-tab:hover { background-color: rgba(255, 255, 255, 0.06); }
+.nf-page-tab:active { transform: scale(0.96); }
+.nf-page-tab[data-active="true"] {
+  color: #04101f;
+  background-color: var(--color-amber-400);
+  background-image: linear-gradient(180deg, var(--color-amber-300), var(--color-amber-400) 60%, var(--color-amber-500));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px -8px var(--color-amber-400), 0 0 0 1px var(--nf-accent-line);
+}
+/* Quieter choice chips (post type on profiles, report reasons). */
+.nf-page-choice { transition: background-color 180ms var(--nf-ease), color 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease), border-color 180ms var(--nf-ease); }
+.nf-page-choice[data-active="true"] { box-shadow: inset 0 0 0 1px var(--nf-accent-line), 0 0 18px -8px var(--color-amber-400); }
+
+/* Coloured call-to-action that keeps its own gradient. */
+.nf-page-cta { transition: transform 180ms var(--nf-ease), filter 180ms var(--nf-ease), box-shadow 180ms var(--nf-ease); }
+.nf-page-cta:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+.nf-page-cta:active:not(:disabled) { transform: scale(0.98); }
+
+/* Small text links in card headers. */
+.nf-page-link { transition: color 160ms var(--nf-ease), text-shadow 160ms var(--nf-ease); }
+.nf-page-link:hover { text-shadow: 0 0 14px currentColor; }
+
+/* Like and comment: a pill of light that spreads around the icon and count. */
+.nf-page-react {
+  border-radius: 999px;
+  transition: color 160ms var(--nf-ease), background-color 160ms var(--nf-ease), box-shadow 160ms var(--nf-ease), transform 160ms var(--nf-ease);
+}
+.nf-page-react:hover,
+.nf-page-react[aria-expanded="true"] {
+  background-color: color-mix(in srgb, var(--tint, var(--color-amber-400)) 13%, transparent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tint, var(--color-amber-400)) 13%, transparent);
+}
+.nf-page-react:active { transform: scale(0.92); }
+.nf-page-react svg { transition: transform 220ms var(--nf-ease-spring), filter 220ms var(--nf-ease); }
+.nf-page-react:hover svg { transform: scale(1.18); }
+.nf-page-react[aria-pressed="true"] svg {
+  filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.8));
+  animation: nf-page-beat 420ms var(--nf-ease-spring);
+}
+@keyframes nf-page-beat {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* ---------------------------------------------------------------- Empty states, tiles, badges */
+
+/* A lit stage for "nothing here yet". */
+.nf-page-empty {
+  background-image:
+    radial-gradient(60% 75% at 50% 0%, color-mix(in srgb, var(--page-accent, var(--color-amber-400)) 17%, transparent), transparent 75%),
+    linear-gradient(180deg, rgba(20, 27, 41, 0.9), rgba(11, 15, 24, 0.94));
+}
+/* The empty-state icon, with a halo drawn around it. */
+.nf-page-orb {
+  color: var(--color-amber-200);
+  border-radius: 0.75rem;
+  background-color: var(--nf-accent-soft);
+  box-shadow: 0 0 0 5px var(--nf-accent-soft), 0 0 0 6px var(--nf-accent-line), 0 0 34px 8px color-mix(in srgb, var(--color-amber-400) 26%, transparent);
+}
+/* Glow in the icon's own colour. */
+.nf-page-glow { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 18px -7px currentColor; }
+
+.nf-page-badge { transition: transform 220ms var(--nf-ease-spring), filter 220ms var(--nf-ease); }
+.nf-page-badge:hover { transform: translateY(-2px) scale(1.06); filter: brightness(1.15); }
+
+.nf-page-bubble {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+/* A glowing number (countdown). */
+.nf-page-glow-text { text-shadow: 0 0 26px color-mix(in srgb, var(--color-amber-400) 60%, transparent); }
+
+/* Calendar days. */
+.nf-page-day { transition: background-color 160ms var(--nf-ease), box-shadow 160ms var(--nf-ease), transform 160ms var(--nf-ease-spring); }
+.nf-page-day:hover { transform: scale(1.1); }
+.nf-page-day[data-selected="true"] { box-shadow: 0 0 16px -3px var(--color-amber-400), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+
+/* ---------------------------------------------------------------- Dialogs */
+
+.nf-page-backdrop { animation: nf-fade 200ms ease backwards; }
+.nf-page-modal {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-amber-400) 9%, transparent), transparent 140px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), var(--nf-shadow-lg), 0 0 60px -30px var(--nf-accent-glow);
+  animation: nf-pop 260ms var(--nf-ease) backwards;
+}
+
+/* ---------------------------------------------------------------- Welcome wizard */
+
+.nf-page-wizard {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 160px);
+  box-shadow: inset 0 1px 0 var(--nf-highlight), var(--nf-shadow-lg), 0 0 80px -40px var(--nf-accent-glow);
+}
+.nf-page-step { transition: box-shadow 260ms var(--nf-ease), background-color 260ms var(--nf-ease); }
+.nf-page-step[data-state="done"] { box-shadow: 0 0 14px -2px #34d399; }
+.nf-page-step[data-state="current"] { box-shadow: 0 0 0 4px var(--nf-accent-soft), 0 0 18px -1px var(--color-amber-400); }
+.nf-page-swatch { transition: transform 200ms var(--nf-ease-spring), box-shadow 200ms var(--nf-ease); }
+.nf-page-swatch:hover { transform: scale(1.14); }
+.nf-page-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--nf-panel), 0 0 0 4px var(--color-amber-300), 0 0 16px var(--nf-accent-glow); }
+
+/* ---------------------------------------------------------------- Respecting settings */
+
+[data-effects="off"] .nf-page-hero::before,
+[data-effects="off"] .nf-page-hero::after { display: none; }
+[data-effects="off"] .nf-page-card,
+[data-effects="off"] .nf-page-hero,
+[data-effects="off"] .nf-page-wizard,
+[data-effects="off"] .nf-page-modal { box-shadow: inset 0 1px 0 var(--nf-highlight); }
+[data-effects="off"] .nf-page-orb,
+[data-effects="off"] .nf-page-glow,
+[data-effects="off"] .nf-page-dot,
+[data-effects="off"] .nf-page-glow-text,
+[data-effects="off"] .nf-page-react[aria-pressed="true"] svg { box-shadow: none; text-shadow: none; filter: none; }
+
+[data-animation="subtle"] .nf-page-hero::after,
+[data-animation="subtle"] .nf-page-emblem { animation: none !important; }
+
+html[data-motion="reduce"] .nf-page-enter,
+html[data-motion="reduce"] .nf-page-stagger > *,
+html[data-motion="reduce"] .nf-page-hero::after,
+html[data-motion="reduce"] .nf-page-emblem,
+html[data-motion="reduce"] .nf-page-modal,
+html[data-motion="reduce"] .nf-page-backdrop,
+html[data-motion="reduce"] .nf-page-react svg,
+[data-animation="off"] .nf-page-enter,
+[data-animation="off"] .nf-page-stagger > *,
+[data-animation="off"] .nf-page-hero::after,
+[data-animation="off"] .nf-page-emblem,
+[data-animation="off"] .nf-page-modal,
+[data-animation="off"] .nf-page-backdrop,
+[data-animation="off"] .nf-page-react svg { animation: none !important; }
+html[data-motion="reduce"] .nf-page-cta:hover,
+html[data-motion="reduce"] .nf-page-day:hover,
+html[data-motion="reduce"] .nf-page-badge:hover,
+html[data-motion="reduce"] .nf-page-swatch:hover,
+html[data-motion="reduce"] .nf-page-react:hover svg,
+[data-animation="off"] .nf-page-cta:hover,
+[data-animation="off"] .nf-page-day:hover,
+[data-animation="off"] .nf-page-badge:hover,
+[data-animation="off"] .nf-page-swatch:hover,
+[data-animation="off"] .nf-page-react:hover svg { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-page-enter,
+  .nf-page-stagger > *,
+  .nf-page-hero::after,
+  .nf-page-emblem,
+  .nf-page-modal,
+  .nf-page-backdrop,
+  .nf-page-react svg { animation: none !important; }
+  .nf-page-cta:hover,
+  .nf-page-day:hover,
+  .nf-page-badge:hover,
+  .nf-page-swatch:hover,
+  .nf-page-react:hover svg { transform: none; }
+}
+
+/* High contrast: plain surfaces and solid edges. */
+[data-theme="high-contrast"] .nf-page-card,
+[data-theme="high-contrast"] .nf-page-empty,
+[data-theme="high-contrast"] .nf-page-wizard,
+[data-theme="high-contrast"] .nf-page-modal {
+  background-image: none;
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: none;
+}
+[data-theme="high-contrast"] .nf-page-row,
+[data-theme="high-contrast"] .nf-page-spine { background-image: none; }
+[data-theme="high-contrast"] .nf-page-hero::before,
+[data-theme="high-contrast"] .nf-page-hero::after { display: none; }
+[data-theme="high-contrast"] .nf-page-tab[data-active="true"] { background-image: none; box-shadow: 0 0 0 2px #fff; }
+
+
+/* ---------------------------------------------------------------- Home: extra life (29 Dec, second pass) */
+
+/* Hero stage: a breathing spotlight behind the emblem and embers drifting up through the banner. */
+.nf-home-stage { isolation: isolate; }
+.nf-home-stage::before,
+.nf-home-stage::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.nf-home-stage::before {
+  left: 50%;
+  top: 18%;
+  width: 340px;
+  height: 220px;
+  transform: translate(-50%, -30%);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--color-amber-400) 34%, transparent), transparent),
+    radial-gradient(closest-side, rgba(168, 85, 247, 0.18), transparent 80%);
+  animation: nf-home-breathe 5.5s ease-in-out infinite;
+}
+/* Taller than the stage by one tile, slid up by one tile: a seamless loop the compositor moves without repainting.
+   The hero clips it. */
+.nf-home-stage::after {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% + 220px);
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 80%, rgba(147, 214, 255, 0.9), transparent 60%),
+    radial-gradient(1px 1px at 22% 40%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(2px 2px at 34% 92%, color-mix(in srgb, var(--color-amber-300) 90%, transparent), transparent 60%),
+    radial-gradient(1px 1px at 47% 66%, rgba(196, 181, 253, 0.85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 61% 86%, rgba(147, 214, 255, 0.85), transparent 60%),
+    radial-gradient(1px 1px at 72% 30%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(2px 2px at 83% 74%, rgba(34, 211, 238, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 91% 50%, rgba(196, 181, 253, 0.8), transparent 60%);
+  background-size: 100% 220px;
+  animation: nf-home-embers 14s linear infinite;
+  opacity: 0.75;
+}
+.nf-home-stage .nf-page-emblem {
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--color-amber-400) 55%, transparent));
+}
+@keyframes nf-home-breathe {
+  0%, 100% { opacity: 0.65; transform: translate(-50%, -30%) scale(0.96); }
+  50% { opacity: 1; transform: translate(-50%, -30%) scale(1.06); }
+}
+@keyframes nf-home-embers {
+  from { transform: translateY(0); }
+  to { transform: translateY(-220px); }
+}
+
+/* Stat cards: a lit top edge and a corner glow in the card's own colour, numbers tinted towards it. */
+.nf-home-stat { position: relative; overflow: hidden; }
+.nf-home-stat::before {
+  content: "";
+  position: absolute;
+  inset: 0 18% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--page-accent, var(--color-amber-400)), transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.nf-home-stat::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  bottom: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--page-accent, var(--color-amber-400)) 30%, transparent), transparent);
+  pointer-events: none;
+  transition: transform 400ms var(--nf-ease), opacity 400ms var(--nf-ease);
+  opacity: 0.7;
+}
+.nf-home-stat:hover::after { transform: scale(1.35); opacity: 1; }
+.nf-home-stat .nf-num {
+  background: linear-gradient(180deg, #ffffff 35%, color-mix(in srgb, var(--page-accent, var(--color-amber-400)) 45%, #ffffff));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Event emblem frame: a slowly turning light around its edge. A big conic disc turns behind an inner fill that
+   leaves a thin ring showing; turning is a transform, so nothing repaints. */
+.nf-home-frame { position: relative; isolation: isolate; overflow: hidden; }
+.nf-home-frame::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  z-index: -2;
+  pointer-events: none;
+  background: conic-gradient(transparent 0deg, rgba(52, 211, 153, 0.95) 60deg, transparent 120deg, transparent 180deg, rgba(167, 139, 250, 0.9) 240deg, transparent 300deg);
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: nf-home-turn 7s linear infinite;
+}
+.nf-home-frame::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  border-radius: calc(1rem - 2.5px);
+  pointer-events: none;
+  background:
+    radial-gradient(circle, rgba(52, 211, 153, 0.3), rgba(167, 139, 250, 0.15) 45%, transparent 72%),
+    radial-gradient(circle, #123029, #0e1a1c 85%);
+}
+@keyframes nf-home-turn { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+/* Settings: effects off drops the decoration; motion settings stop it moving. */
+[data-effects="off"] .nf-home-stage::before,
+[data-effects="off"] .nf-home-stage::after,
+[data-effects="off"] .nf-home-stat::after,
+[data-effects="off"] .nf-home-frame::before { display: none; }
+[data-effects="off"] .nf-home-stage .nf-page-emblem { filter: none; }
+[data-animation="subtle"] .nf-home-stage::before,
+[data-animation="subtle"] .nf-home-stage::after,
+[data-animation="subtle"] .nf-home-frame::before,
+[data-animation="off"] .nf-home-stage::before,
+[data-animation="off"] .nf-home-stage::after,
+[data-animation="off"] .nf-home-frame::before,
+html[data-motion="reduce"] .nf-home-stage::before,
+html[data-motion="reduce"] .nf-home-stage::after,
+html[data-motion="reduce"] .nf-home-frame::before { animation: none !important; }
+html[data-motion="reduce"] .nf-home-stat:hover::after { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .nf-home-stage::before,
+  .nf-home-stage::after,
+  .nf-home-frame::before { animation: none !important; }
+  .nf-home-stat:hover::after { transform: none; }
+}
+[data-theme="high-contrast"] .nf-home-stage::before,
+[data-theme="high-contrast"] .nf-home-stage::after,
+[data-theme="high-contrast"] .nf-home-stat::after,
+[data-theme="high-contrast"] .nf-home-frame::before { display: none; }
+[data-theme="high-contrast"] .nf-home-stat .nf-num { background: none; -webkit-text-fill-color: currentColor; }
+@media (forced-colors: active) {
+  .nf-home-stat .nf-num { background: none; -webkit-text-fill-color: currentColor; }
+}
+
+/* Customize Home is in edit mode: keep its accent edge (the card's own border would otherwise replace it). */
+.nf-page-card.nf-page-card-edit { border-color: color-mix(in srgb, var(--color-amber-400) 40%, transparent); }

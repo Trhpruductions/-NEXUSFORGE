@@ -55,7 +55,7 @@ function buildTokens(ctx: MentionContext): Token[] {
   const roles = (ctx.roleNames ?? []).filter(Boolean).sort((a, b) => b.length - a.length);
   const escaped = roles.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const tokens: Token[] = [
-    { re: /`([^`\n]+)`/, render: (m, key) => <code key={key} className="rounded bg-black/40 px-1 py-0.5 font-mono text-[0.85em] text-amber-100">{m[1]}</code> },
+    { re: /`([^`\n]+)`/, render: (m, key) => <code key={key} className="nf-chat-code rounded bg-black/40 px-1 py-0.5 font-mono text-[0.85em] text-amber-100">{m[1]}</code> },
     { re: /:([a-z0-9_]{2,30}):/, render: (m, key, c) => <CustomEmoji key={key} name={m[1]} emojis={c.emojis} /> },
     { re: /\|\|([\s\S]+?)\|\|/, render: (m, key, c) => <Spoiler key={key}>{renderInline(m[1], c, key)}</Spoiler> },
     { re: /\*\*([\s\S]+?)\*\*/, render: (m, key, c) => <strong key={key} className="font-semibold text-white">{renderInline(m[1], c, key)}</strong> },
@@ -94,7 +94,7 @@ function buildTokens(ctx: MentionContext): Token[] {
 
 function MentionPill({ label, self = false, role = false }: { label: string; self?: boolean; role?: boolean }) {
   return (
-    <span className={`rounded px-1 font-medium ${self ? "bg-amber-400/25 text-amber-100" : role ? "bg-violet-500/20 text-violet-200" : "bg-sky-500/15 text-sky-200"}`}>{label}</span>
+    <span className={`nf-chat-mention rounded px-1 font-medium ${self ? "bg-amber-400/25 text-amber-100" : role ? "bg-violet-500/20 text-violet-200" : "bg-sky-500/15 text-sky-200"}`}>{label}</span>
   );
 }
 
@@ -157,7 +157,7 @@ export function RichText({ content, context = {}, className = "" }: { content: s
       }
       i += 1; // closing fence (or end)
       blocks.push(
-        <pre key={key++} className="my-1 max-w-full overflow-x-auto rounded-lg border border-white/10 bg-black/50 px-3 py-2 font-mono text-[12.5px] leading-relaxed text-slate-200">
+        <pre key={key++} className="nf-chat-pre my-1 max-w-full overflow-x-auto rounded-lg border border-white/10 bg-black/50 px-3 py-2 font-mono text-[12.5px] leading-relaxed text-slate-200">
           {lang ? <span className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-slate-500">{lang}</span> : null}
           <code>{body.join("\n")}</code>
         </pre>,
@@ -173,7 +173,7 @@ export function RichText({ content, context = {}, className = "" }: { content: s
         i += 1;
       }
       blocks.push(
-        <blockquote key={key++} className="my-0.5 border-l-[3px] border-slate-500/70 pl-2.5 text-slate-300">
+        <blockquote key={key++} className="nf-chat-quote my-0.5 border-l-[3px] border-slate-500/70 pl-2.5 text-slate-300">
           {quoted.map((q, n) => (
             <Fragment key={n}>
               {n > 0 ? <br /> : null}

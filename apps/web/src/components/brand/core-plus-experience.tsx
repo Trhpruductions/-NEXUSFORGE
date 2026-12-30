@@ -186,7 +186,7 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
           animate={{ opacity: 1 }}
           className="fixed inset-0 z-40 flex items-center justify-center bg-slate-700/35 px-4 backdrop-blur-md"
         >
-          <div className="w-full max-w-xl rounded-[28px] border border-white/10 bg-[#11151e] p-6 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl">
+          <div className="w-full max-w-xl rounded-[28px] border border-white/10 bg-[#11151e] p-6 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl nf-set-row nf-set-dialog">
             <p className="text-[11px] uppercase tracking-[0.26em] text-amber-200">Preparing Core+ checkout</p>
             <h3 className="mt-3 font-[family-name:var(--font-orbitron)] text-2xl text-white">{selectedPlan.label}</h3>
             <p className="mt-2 text-sm text-slate-400">Nexus Forge Gaming is building a secure checkout session with your selected billing cadence and premium access package.</p>
@@ -220,7 +220,7 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: "easeOut" }}
-        className="nexus-panel-strong relative overflow-hidden rounded-[28px] border border-white/10 bg-[#11151e] p-5 shadow-[0_18px_45px_rgba(15,23,42,0.07)] sm:p-7 lg:col-span-2"
+        className="nexus-panel-strong relative overflow-hidden rounded-[28px] border border-white/10 bg-[#11151e] p-5 shadow-[0_18px_45px_rgba(15,23,42,0.07)] sm:p-7 lg:col-span-2 nf-set-row nf-shop-hero"
       >
         <div className="pointer-events-none absolute -left-20 top-[-72px] h-56 w-56 rounded-full bg-amber-500/12 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 right-[-90px] h-64 w-64 rounded-full bg-amber-500/18 blur-3xl" />
@@ -239,7 +239,7 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
           </div>
         ) : null}
         <p className="text-[11px] uppercase tracking-[0.28em] text-amber-300">Core+ Membership Program</p>
-        <h2 className="mt-2 font-[family-name:var(--font-orbitron)] text-3xl leading-tight text-white sm:text-5xl">
+        <h2 className="mt-2 nf-title-gradient font-[family-name:var(--font-orbitron)] text-3xl leading-tight text-white sm:text-5xl">
           More room for the players who need it.
         </h2>
         <p className="mt-3 max-w-2xl text-sm text-slate-400 sm:text-base">
@@ -247,7 +247,7 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
           profile banners and animated avatars are already free for everyone.
         </p>
 
-        <div className="nexus-panel-glass mt-6 rounded-[28px] border border-white/10 bg-[#11151e] p-4 shadow-[0_18px_45px_rgba(15,23,42,0.07)]">
+        <div className="nexus-panel-glass mt-6 rounded-[28px] border border-white/10 bg-[#11151e] p-4 shadow-[0_18px_45px_rgba(15,23,42,0.07)] nf-set-row nf-set-panel">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-[10px] uppercase tracking-[0.24em] text-amber-300">Core+ Snapshot</p>
@@ -258,15 +258,15 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
             </div>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-[22px] border border-white/10 bg-[#0d1119] p-4">
+            <div className="rounded-[22px] border border-white/10 bg-[#0d1119] p-4 nf-set-row">
               <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Selected tier</p>
               <p className="mt-2 text-lg font-semibold text-white">{selectedPlan.label}</p>
             </div>
-            <div className="rounded-[22px] border border-white/10 bg-[#0d1119] p-4">
+            <div className="rounded-[22px] border border-white/10 bg-[#0d1119] p-4 nf-set-row">
               <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Billing cadence</p>
               <p className="mt-2 text-lg font-semibold text-white">{displayedPriceSuffix}</p>
             </div>
-            <div className="rounded-[22px] border border-white/10 bg-[#0d1119] p-4">
+            <div className="rounded-[22px] border border-white/10 bg-[#0d1119] p-4 nf-set-row">
               <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Tier outcome</p>
               <p className="mt-2 text-lg font-semibold text-white">{selectedPlan.outcome}</p>
             </div>
@@ -281,15 +281,15 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
         ) : null}
 
         <div className="mt-4 grid gap-2 sm:grid-cols-3">
-          <div className="glass-cut rounded-[22px] border border-white/10 bg-[#11151e] px-3 py-2">
+          <div className="glass-cut rounded-[22px] border border-white/10 bg-[#11151e] px-3 py-2 nf-set-row">
             <p className="text-[10px] uppercase tracking-[0.2em] text-amber-300">Uploads</p>
             <p className="mt-1 text-sm font-semibold text-white">{tierLimits ? `Up to ${megabytes(shownUploadBytes(tierLimits))}` : "…"}</p>
           </div>
-          <div className="glass-cut rounded-[22px] border border-white/10 bg-[#11151e] px-3 py-2">
+          <div className="glass-cut rounded-[22px] border border-white/10 bg-[#11151e] px-3 py-2 nf-set-row">
             <p className="text-[10px] uppercase tracking-[0.2em] text-amber-300">Servers</p>
             <p className="mt-1 text-sm font-semibold text-white">{tierLimits ? `Up to ${tierLimits.maxServers}` : "…"}</p>
           </div>
-          <div className="glass-cut rounded-[22px] border border-white/10 bg-[#11151e] px-3 py-2">
+          <div className="glass-cut rounded-[22px] border border-white/10 bg-[#11151e] px-3 py-2 nf-set-row">
             <p className="text-[10px] uppercase tracking-[0.2em] text-amber-300">Video</p>
             <p className="mt-1 text-sm font-semibold text-white">{tierLimits ? (tierLimits.ultraVideo ? "Ultra (1440p60)" : "HD") : "…"}</p>
           </div>
@@ -319,7 +319,7 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.12 + index * 0.07, ease: "easeOut" }}
-              className="nexus-metric-card nexus-interactive-card rounded-[22px] border border-white/10 bg-[#11151e] p-3"
+              className="nexus-metric-card nexus-interactive-card rounded-[22px] border border-white/10 bg-[#11151e] p-3 nf-set-row nf-shop-tier"
             >
               <p className="text-sm font-semibold text-white">{perk}</p>
             </motion.div>
@@ -332,7 +332,7 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
             onChange={(event) => setSelectedTier(event.target.value as CorePlusTier)}
             aria-label="Select Core Plus tier"
             title="Select Core Plus tier"
-            className="h-10 rounded-full border border-white/10 bg-[#11151e] px-3 text-sm text-white outline-none transition focus:border-amber-300 focus:ring-2 focus:ring-amber-500/20"
+            className="h-10 rounded-full border border-white/10 px-3 text-sm text-white outline-none nf-input nf-set-input"
           >
             <option value="CORE">Core</option>
             <option value="PLUS">Plus</option>
@@ -344,7 +344,7 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
             onChange={(event) => setBillingInterval(event.target.value as "MONTHLY" | "YEARLY")}
             aria-label="Select billing interval"
             title="Select billing interval"
-            className="h-10 rounded-full border border-white/10 bg-[#11151e] px-3 text-sm text-white outline-none transition focus:border-amber-300 focus:ring-2 focus:ring-amber-500/20"
+            className="h-10 rounded-full border border-white/10 px-3 text-sm text-white outline-none nf-input nf-set-input"
           >
             <option value="MONTHLY">Monthly</option>
             <option value="YEARLY">Yearly</option>
@@ -353,7 +353,7 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
             type="button"
             onClick={() => activationMutation.mutate()}
             disabled={!accessToken || !csrfToken || activationMutation.isPending || !billingReady}
-            className="inline-flex h-11 items-center justify-center rounded-full border border-amber-300 bg-[linear-gradient(180deg,rgba(159,216,255,1),rgba(99,192,255,0.96)_45%,rgba(30,139,255,0.96))] px-5 text-sm font-semibold text-slate-950 shadow-[0_16px_30px_rgba(30,139,255,0.26)] transition hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+            className="nf-btn-primary inline-flex h-11 items-center justify-center rounded-full border border-amber-300 px-5 text-sm font-semibold text-slate-950 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {activationCta}
           </button>
@@ -361,13 +361,13 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
             type="button"
             onClick={() => portalMutation.mutate()}
             disabled={!accessToken || !csrfToken || portalMutation.isPending || !billingReady}
-            className="inline-flex h-11 items-center justify-center rounded-full border border-amber-400/40 bg-[#0d1119] px-5 text-sm font-semibold text-amber-100 transition hover:border-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-amber-400/40 bg-[#0d1119] px-5 text-sm font-semibold text-amber-100 transition hover:border-amber-300 disabled:cursor-not-allowed disabled:opacity-60 nf-btn-ghost"
           >
             {portalMutation.isPending ? "Opening portal..." : "Manage billing"}
           </button>
           <Link
             href="/app"
-            className="nexus-interactive-btn inline-flex h-10 items-center rounded-full border border-white/10 bg-[#11151e] px-4 text-sm font-semibold text-white hover:border-amber-300"
+            className="nexus-interactive-btn inline-flex h-10 items-center rounded-full border border-white/10 bg-[#11151e] px-4 text-sm font-semibold text-white hover:border-amber-300 nf-set-row"
           >
             Return to workspace
           </Link>
@@ -381,7 +381,7 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
                 className={`rounded-full border px-2.5 py-1 ${
                   selectedTier === tierKey
                     ? "border-amber-400/55 bg-amber-500/10 text-amber-200"
-                    : "border-white/10 bg-[#11151e] text-slate-400"
+                    : "border-white/10 bg-[#11151e] text-slate-400 nf-set-row"
                 }`}
               >
                 {tier.label}
@@ -390,8 +390,8 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
           )}
         </div>
         <div className="mt-4 grid gap-3 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="nexus-display-panel rounded-[28px] border border-white/10 bg-[#11151e] p-4">
-            <div className="relative mb-3 flex h-72 items-center justify-center overflow-hidden rounded-[22px] border border-white/10 bg-[#0d1119] sm:h-80">
+          <div className="nexus-display-panel rounded-[28px] border border-white/10 bg-[#11151e] p-4 nf-set-row nf-set-panel">
+            <div className="relative mb-3 flex h-72 items-center justify-center overflow-hidden rounded-[22px] border border-white/10 bg-[#0d1119] sm:h-80 nf-shop-frame">
               <Image
                 src={tierLogoById[selectedTier].src}
                 alt={`${selectedPlan.label} tier artwork`}
@@ -407,7 +407,7 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
                 <p className="mt-1 text-sm text-slate-400">{selectedPlan.outcome}</p>
               </div>
               <div className="text-right">
-                <p className="text-2xl font-semibold text-white">{displayedPrice}</p>
+                <p className="nf-shop-price text-2xl font-semibold text-white">{displayedPrice}</p>
                 <p className="text-xs text-slate-400">{displayedPriceSuffix}</p>
               </div>
             </div>
@@ -415,7 +415,7 @@ export function CorePlusExperience({ checkoutState, checkoutSessionId }: { check
               {selectedPlan.savings}
             </div>
           </div>
-          <div className="nexus-display-panel rounded-[28px] border border-white/10 bg-[#11151e] p-4">
+          <div className="nexus-display-panel rounded-[28px] border border-white/10 bg-[#11151e] p-4 nf-set-row nf-set-panel">
             <p className="text-[11px] uppercase tracking-[0.22em] text-amber-300">Checkout Summary</p>
             <ul className="mt-3 space-y-2 text-xs text-slate-400">
               <li>• Tier: {selectedPlan.label}</li>

@@ -97,14 +97,14 @@ export function ForgeImageField({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={value} alt="" className="h-16 w-16 rounded-full border border-slate-700 object-cover" />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-dashed border-slate-600 text-[10px] text-slate-500">No icon</div>
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-dashed border-slate-600 text-[10px] text-slate-500 nf-set-lift">No icon</div>
           )}
         </div>
       ) : value ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={value} alt="" className="aspect-[3/1] w-full rounded-[14px] border border-slate-700 object-cover" />
       ) : (
-        <div className="flex aspect-[3/1] w-full items-center justify-center rounded-[14px] border border-dashed border-slate-600 text-xs text-slate-500">No banner</div>
+        <div className="flex aspect-[3/1] w-full items-center justify-center rounded-[14px] border border-dashed border-slate-600 text-xs text-slate-500 nf-set-lift">No banner</div>
       )}
       {editable ? (
         <div className="flex flex-wrap gap-2">
