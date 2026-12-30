@@ -160,7 +160,7 @@ export function LegalCenter({ slug }: { slug: string | null }) {
         <main id="main-content" className="min-w-0">
           {!slug ? (
             <section>
-              <div className="nfs-card nfs-enter p-6 sm:p-9 [--hue:#a78bfa]">
+              <div className="nfs-card nfs-enter p-6 sm:p-9 [--hue:#a78bfa]!">
                 <p className="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-200">
                   <Scale className="h-3.5 w-3.5" aria-hidden="true" /> Legal Center
                 </p>

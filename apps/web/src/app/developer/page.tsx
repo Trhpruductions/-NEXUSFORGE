@@ -9,6 +9,7 @@ import { listBotCatalog, listDeveloperOAuthClients, listMyBots, createBotApp, li
 import { ExperienceShell } from "@/components/layout/experience-shell";
 import { GuestAuthCallout } from "@/components/auth/guest-auth-callout";
 import { DeveloperIntro } from "@/components/developer/developer-intro";
+import { DeveloperQuickstart } from "@/components/developer/developer-quickstart";
 import { DeveloperUpdates, PublicBots } from "@/components/developer/developer-public-sections";
 
 export default function DeveloperPortalPage() {
@@ -115,10 +116,11 @@ export default function DeveloperPortalPage() {
       maxWidthClassName="max-w-5xl"
     >
       <DeveloperIntro />
-      <DeveloperUpdates data={updatesQuery.data} loading={updatesQuery.isLoading} failed={updatesQuery.isError} />
       {!isSignedIn ? (
         <>
+          <DeveloperQuickstart />
           <PublicBots data={publicBotsQuery.data} loading={publicBotsQuery.isLoading} failed={publicBotsQuery.isError} />
+          <DeveloperUpdates data={updatesQuery.data} loading={updatesQuery.isLoading} failed={updatesQuery.isError} />
           <GuestAuthCallout
             title="Sign in to build with Nexus Forge Gaming."
             description="Create bots, set up slash commands, register apps for Sign in with Nexus Forge, and manage webhooks. Reading the updates and public bots needs no account."
@@ -127,7 +129,8 @@ export default function DeveloperPortalPage() {
           />
         </>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1.25fr_0.9fr]">
+        <>
+        <div className="mb-8 grid gap-6 lg:grid-cols-[1.25fr_0.9fr]">
           <section className="rounded-[28px] border border-white/10 bg-[#11151e] p-6 shadow-[0_24px_60px_rgba(15,23,42,0.08)] backdrop-blur-xl">
             <p className="text-[10px] uppercase tracking-[0.28em] text-amber-300">Developer hub</p>
             <h2 className="mt-4 text-2xl font-semibold text-white">Launch your integrations</h2>
@@ -295,11 +298,14 @@ export default function DeveloperPortalPage() {
               <ul className="mt-3 space-y-2 text-sm text-slate-400">
                 <li>• Bots with preset commands that server owners can install.</li>
                 <li>• &quot;Sign in with Nexus Forge&quot; (OAuth) for your own apps and sites.</li>
-                <li>• Webhooks that tell your server when your bots are created, installed or used.</li>
+                <li>• Webhooks that tell your server when your bots are created, changed, deleted or added to a server.</li>
               </ul>
             </div>
           </section>
         </div>
+        <DeveloperQuickstart />
+        <DeveloperUpdates data={updatesQuery.data} loading={updatesQuery.isLoading} failed={updatesQuery.isError} />
+        </>
       )}
     </ExperienceShell>
   );

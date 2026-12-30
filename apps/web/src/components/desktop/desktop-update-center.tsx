@@ -70,7 +70,8 @@ const toneClass: Record<"good" | "info" | "warn" | "bad", string> = {
   bad: "border-rose-400/40 bg-rose-400/10 text-rose-200",
 };
 
-export function DesktopUpdateCenter() {
+/** Set webFallback to false to render nothing outside the desktop app (the public download page explains updates itself). */
+export function DesktopUpdateCenter({ webFallback = true }: { webFallback?: boolean } = {}) {
   // undefined: still looking for the desktop bridge. null: not running in the desktop app.
   const [bridge, setBridge] = useState<DesktopBridge | null | undefined>(undefined);
   const [state, setState] = useState<DesktopUpdateState | null>(null);
@@ -133,6 +134,8 @@ export function DesktopUpdateCenter() {
       setBusy(null);
     }
   }
+
+  if (!webFallback && !bridge) return null;
 
   if (bridge === undefined) {
     return <div className={cn(panel, "text-sm text-slate-400")}>Checking the desktop app…</div>;

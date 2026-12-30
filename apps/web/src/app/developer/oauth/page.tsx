@@ -300,7 +300,7 @@ export default function DeveloperOAuthPage() {
                     <input
                       value={scope}
                       onChange={(event) => setScope(event.target.value)}
-                      placeholder="openid profile email"
+                      placeholder="identify email"
                       className="w-full rounded-[20px] border border-white/10 bg-[#0d1119] px-4 py-3 text-sm text-white outline-none focus:border-sky-300"
                     />
                   </label>

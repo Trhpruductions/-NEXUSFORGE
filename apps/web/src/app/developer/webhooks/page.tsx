@@ -119,7 +119,7 @@ export default function DeveloperWebhooksPage() {
                 <input
                   value={events}
                   onChange={(event) => setEvents(event.target.value)}
-                  placeholder="bot.command.executed, forge.joined"
+                  placeholder="bot.installation.created, bot.app.updated"
                   className="w-full rounded-[20px] border border-white/10 bg-[#0d1119] px-4 py-3 text-sm text-white outline-none focus:border-amber-300"
                 />
                 <span className="text-xs text-slate-500">Comma-separated event names. Leave blank to receive all events.</span>

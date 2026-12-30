@@ -4,7 +4,7 @@ import { ArrowRight, Bot, KeyRound, Webhook, Workflow } from "lucide-react";
 const offers = [
   { icon: Bot, title: "Bots with /commands", text: "Register a bot, publish it to the public catalog, and let server owners add it in one click. Commands reply with templates ({user}, {forge}, {args}) and can be limited to moderators.", href: "/developer/applications" },
   { icon: KeyRound, title: "Sign in with Nexus Forge", text: "Standard OAuth 2.0 authorization-code flow. People see exactly which app is asking and what it gets before they press Allow. Client secrets can be rotated any time.", href: "/developer/oauth" },
-  { icon: Webhook, title: "Developer webhooks", text: "Get an HTTPS call when your bot is created, installed into a server, or one of its commands runs. Each delivery is signed with your webhook secret.", href: "/developer/webhooks" },
+  { icon: Webhook, title: "Developer webhooks", text: "Get an HTTPS call when your bot is created, changed, deleted or added to a server. Each delivery is signed with your webhook secret, so you can check it really came from us.", href: "/developer/webhooks" },
   { icon: Workflow, title: "Channel webhooks", text: "Server managers can create a webhook URL for any channel, so your tooling can post messages straight into it.", href: "/features#bots" },
 ];
 
