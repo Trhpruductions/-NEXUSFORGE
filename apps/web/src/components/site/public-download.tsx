@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Download, Gamepad2, Loader2, Monitor, ShieldCheck, Smartphone, Sparkles } from "lucide-react";
 import { DesktopUpdateCenter } from "@/components/desktop/desktop-update-center";
@@ -86,14 +87,19 @@ export function PublicDownload() {
             <div id="xbox" className={cn(card, "nfs-lift scroll-mt-24 [--hue:#34d399]")}>
               <span className="nfs-tile mb-4" aria-hidden="true"><Gamepad2 className="h-5 w-5" /></span>
               <h3 className={sectionTitle}>
-                Play on Xbox
+                Try it on Xbox
               </h3>
-              <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                We haven&apos;t tested Xbox yet, so there&apos;s no Xbox app. You can try the website in the console&apos;s browser:
+              </p>
+              <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-300">
                 <li>On your Xbox, open <strong className="text-white">Microsoft Edge</strong> (it&apos;s in My games &amp; apps).</li>
                 <li>Go to <strong className="text-white">nfgcord.com</strong> and sign in.</li>
-                <li>Press the <strong className="text-white">Menu</strong> button and choose <strong className="text-white">Pin to Home</strong> so it opens like an app.</li>
               </ol>
-              <p className="mt-3 text-xs leading-relaxed text-slate-400">A USB or Bluetooth keyboard makes typing on Xbox much faster.</p>
+              <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                Voice chat and file uploads may not work there. A USB or Bluetooth keyboard makes typing much faster. If you try it,{" "}
+                <Link href="/support#report" className="text-white underline underline-offset-2">tell us how it went</Link>.
+              </p>
             </div>
             <div className={cn(card, "nfs-lift [--hue:#a78bfa]")}>
               <span className="nfs-tile mb-4" aria-hidden="true"><Smartphone className="h-5 w-5" /></span>

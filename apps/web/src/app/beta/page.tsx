@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
 const ways = [
   { icon: MessageSquare, title: "In your browser", text: "Nothing to install. Sign in at nfgcord.com/app on any computer.", href: "/register", cta: "Create a free account" },
   { icon: Download, title: "Windows desktop app", text: "The installer is on the download page. Windows may show a SmartScreen warning because the app isn't code-signed yet: choose “More info”, then “Run anyway”.", href: "/download", cta: "Download for Windows" },
-  { icon: Smartphone, title: "Phone or Xbox", text: "Open the site, then use your browser's “Add to Home Screen” or “Install app”. Steps for iPhone, Android and Xbox are on the download page.", href: "/download#xbox", cta: "Install instructions" },
+  { icon: Smartphone, title: "Phone or tablet", text: "Open the site, then use your browser's “Add to Home Screen” or “Install app”. Steps for iPhone and Android are on the download page. Xbox isn't tested yet: you can try it in the console's Edge browser, but voice may not work there.", href: "/download", cta: "Install instructions" },
 ];
 
 const checklist: { icon: typeof Users; title: string; items: string[] }[] = [

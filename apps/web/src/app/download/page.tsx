@@ -4,7 +4,7 @@ import { PublicDownload } from "@/components/site/public-download";
 
 export const metadata = pageMetadata({
   title: "Download for Windows",
-  description: "Download the Nexus Forge Gaming Windows app: its own window, a taskbar icon and automatic updates. Also how to add it on Xbox and phones.",
+  description: "Download the Nexus Forge Gaming Windows app: its own window, a taskbar icon and automatic updates. Also how to add it on phones, and how to try it on Xbox.",
   path: "/download",
 });
 

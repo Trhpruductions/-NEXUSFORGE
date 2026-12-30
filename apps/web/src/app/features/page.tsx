@@ -115,7 +115,7 @@ const sections = [
     items: [
       ["Browser", "Works in any modern browser at nfgcord.com."],
       ["Windows app", "Its own window, taskbar icon and automatic updates."],
-      ["Xbox, phones and tablets", "Install it from the browser: Pin to Home on Xbox, Add to Home Screen on phones."],
+      ["Phones and tablets", "Install it from the browser with Add to Home Screen or Install app. Xbox isn't tested yet."],
       ["Push notifications", "Mentions and DMs reach you when the tab is closed."],
       ["What's new", "Release notes pop up in the app whenever something ships."],
     ],

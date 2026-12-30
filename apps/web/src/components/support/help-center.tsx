@@ -17,7 +17,7 @@ const topics: Topic[] = [
       { q: "How do I create an account?", a: "Go to Join free, enter a username, email, password and your date of birth, and accept the Terms and Privacy Policy. You must be 18 or older. We email you a 6-digit code to verify your email; you can enter it straight away or later from Settings → Account protection.", links: [["Create account", "/register"]] },
       { q: "How do I create a server?", a: "In the app, open Community and press New forge. Pick a template (gaming, esports or creator) or start empty. Your server comes with channels, roles and a permanent invite link you can share right away.", links: [["Open Community", "/app/server"]] },
       { q: "How do I join someone's server?", a: "Open their invite link (nfgcord.com/invite/…) and press Join, or paste the invite code into Community → Join with invite." },
-      { q: "Do I need to download anything?", a: "No. Nexus Forge works in your browser. If you prefer a separate window with automatic updates, there's a free Windows app on the Download page. On Xbox and phones you can install it from the browser.", links: [["Download", "/download"]] },
+      { q: "Do I need to download anything?", a: "No. Nexus Forge works in your browser. If you prefer a separate window with automatic updates, there's a free Windows app on the Download page. On phones you can install it from the browser.", links: [["Download", "/download"]] },
     ],
   },
   {
@@ -97,7 +97,7 @@ const topics: Topic[] = [
     icon: Monitor,
     articles: [
       { q: "How do I install the Windows app?", a: "Download it from the Download page and run the installer. Windows may show a blue 'Windows protected your PC' screen because the app isn't code-signed yet: choose More info → Run anyway. It downloads new versions on its own and installs them when you restart or quit the app.", links: [["Download", "/download"]] },
-      { q: "Can I use Nexus Forge on Xbox?", a: "Yes, through the console's browser: open Microsoft Edge on the Xbox, go to nfgcord.com and sign in. Press the Menu button and choose Pin to Home so it opens like an app. A keyboard makes typing much faster." },
+      { q: "Can I use Nexus Forge on Xbox?", a: "Not officially yet: we haven't tested it on Xbox and there's no Xbox app. You can try the website in the console's browser: open Microsoft Edge on the Xbox, go to nfgcord.com and sign in. Voice chat and file uploads may not work there, and a keyboard makes typing much faster. If you try it, please tell us how it went.", links: [["Report a problem", "#report"]] },
       { q: "Is there a phone app?", a: "Open nfgcord.com in your phone's browser and install it: on Android and Edge/Chrome choose Install app from the menu; on iPhone and iPad use Share → Add to Home Screen. It then opens full-screen like an app." },
       { q: "The desktop app says it can't reach the server", a: "Check that nfgcord.com opens in your browser. If it does, close the app completely and reopen it; its recovery screen also lets you retry. If the website is down too, see the status card above." },
     ],

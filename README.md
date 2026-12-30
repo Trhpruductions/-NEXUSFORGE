@@ -75,7 +75,7 @@ Releases: a new desktop version is published only after the owner approves that 
 - Avatar Studio (layered SVG avatar with presets and emotes), Wardrobe with vector item art, outfit presets and a coin store.
 - Achievements earned from real activity, profile badges, posts and clips with inline players.
 - Settings: account, privacy, notifications, appearance (accent, density, text size), voice devices, connections, integrations, roles, moderation, billing.
-- Public site: features, pricing, download (Windows installer, phone/Xbox install), developer portal, help center with status card, report-a-problem form, legal center.
+- Public site: features, pricing, download (Windows installer, phone install; Xbox not tested yet), developer portal, help center with status card, report-a-problem form, legal center.
 
 ## Optional integrations
 
