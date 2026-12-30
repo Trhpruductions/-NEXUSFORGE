@@ -348,6 +348,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
     const handleChannels = (payload: { forgeId: string }) => {
       void queryClient.invalidateQueries({ queryKey: ["forge", payload.forgeId, queryScope] });
+      // Private voice rooms only list who is inside for people who can see them, so a change in access refetches it.
+      void queryClient.invalidateQueries({ queryKey: ["voice-occupancy", payload.forgeId, queryScope] });
     };
     const handleDmActivity = (payload: { authorId: string }) => {
       if (payload.authorId === user?.id) return;

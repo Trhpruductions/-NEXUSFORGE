@@ -33,6 +33,11 @@ export function stageJoin(channelId: string, userId: string, isModerator: boolea
   }
 }
 
+/** Someone lost the role that let them run the stage. They stay where they are (a remaining moderator can move them). */
+export function stageRemoveModerator(channelId: string, userId: string) {
+  return stages.get(channelId)?.moderators.delete(userId) ?? false;
+}
+
 /** Drop anyone no longer in the room; forget the stage once it's empty. */
 export function stageSync(channelId: string, present: string[]) {
   const entry = stages.get(channelId);

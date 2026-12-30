@@ -3,6 +3,8 @@ import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { createNotification } from "../lib/notifications.js";
 import { evictUserFromChannels, evictUserFromForge, getIo } from "../lib/realtime.js";
+import { recheckRoleHolders, removeLostChannelAccess, removeLostStageModeration, roleHolderIds } from "../lib/access-recheck.js";
+import { voiceMembers } from "../lib/voice-occupancy.js";
 import { logForgeAction } from "../lib/forge-audit.js";
 import { clearAutoModCache } from "../lib/automod-runtime.js";
 import { isOwnUploadUrl, ownedForgeImageKey, storeForgeImage, swapStoredImage } from "../lib/storage.js";
@@ -246,47 +248,6 @@ async function validateChannelLinks(
     if (count !== new Set(data.allowedUserIds).size) return "One of those people isn't a member of this forge";
   }
   return null;
-}
-
-type MemberContextCache = Map<string, ReturnType<typeof loadMemberContext>>;
-
-/**
- * After a private channel's access list changes, kick anyone who can no longer see it out of its rooms. Pass one
- * cache when checking several channels, so each person's roles are loaded once.
- */
-async function evictLostViewers(
-  channel: { id: string; forgeId: string; isPrivate: boolean; allowedRoleIds: string[]; allowedUserIds: string[] },
-  members: MemberContextCache = new Map(),
-) {
-  if (!channel.isPrivate) return;
-  try {
-    const sockets = await getIo().in([`channel:${channel.id}`, `voice:${channel.id}`]).fetchSockets();
-    const userIds = [...new Set(sockets.map((socket) => socket.data?.user?.id as string | undefined).filter(Boolean))] as string[];
-    for (const userId of userIds) {
-      if (!members.has(userId)) members.set(userId, loadMemberContext(userId, channel.forgeId));
-      const member = await members.get(userId)!;
-      if (!canViewChannel(member, channel)) evictUserFromChannels(userId, [channel.id], { reason: "private" });
-    }
-  } catch {
-    // realtime not initialised (tests) - ignore
-  }
-}
-
-/**
- * After a role is edited or deleted, people may no longer see some private channels (the role was their way in, or
- * it carried manageChannels). Take them out of those text and voice rooms now instead of when they next reconnect.
- */
-async function evictLostViewersInForge(forgeId: string) {
-  try {
-    const channels = await prisma.channel.findMany({
-      where: { forgeId, isPrivate: true },
-      select: { id: true, forgeId: true, isPrivate: true, allowedRoleIds: true, allowedUserIds: true },
-    });
-    const members: MemberContextCache = new Map();
-    for (const channel of channels) await evictLostViewers(channel, members);
-  } catch (error) {
-    console.error("[FORGES] could not re-check private channels after a role change", error);
-  }
 }
 
 /** Private channels this role opens that the user can't see themselves (by name). */
@@ -988,6 +949,10 @@ forgeManagementRouter.post("/:id/transfer", async (req, res) => {
   void logForgeAction(context.forge.id, req.user!.id, "forge.transfer", { type: "member", id: newMember.userId, label: newOwnerName });
   emitForgeEvent(context.forge.id, "forge:updated", { forge: { id: context.forge.id, ownerId: newMember.userId } });
   emitForgeEvent(context.forge.id, "forge:members", { action: "roles-changed" });
+  // The previous owner saw every private channel; now only what their remaining roles open.
+  emitUserEvent(req.user!.id, "forge:channels", { forgeId: context.forge.id, action: "refresh" });
+  void removeLostChannelAccess(context.forge.id, { userIds: [req.user!.id] });
+  void removeLostStageModeration(context.forge.id, [req.user!.id]);
   void createNotification({
     userId: newMember.userId,
     type: "SYSTEM",
@@ -1235,7 +1200,7 @@ forgeManagementRouter.patch("/:id/channels/:channelId", async (req, res) => {
   // Everyone refetches the channel list (it's filtered per viewer); the payload itself
   // only goes out in full when the channel is public.
   emitForgeEvent(context.forge.id, "forge:channels", channel.isPrivate || existing.isPrivate ? { action: "refresh" } : { action: "updated", channel });
-  void evictLostViewers(channel);
+  void removeLostChannelAccess(context.forge.id, { channelIds: [channel.id] });
   res.json({ channel });
 });
 
@@ -1263,6 +1228,10 @@ forgeManagementRouter.delete("/:id/channels/:channelId", async (req, res) => {
   }
 
   await prisma.channel.delete({ where: { id: existing.id } });
+  // Nobody stays in a call in a channel that no longer exists.
+  if (existing.type === "VOICE" || existing.type === "STAGE") {
+    for (const userId of voiceMembers(existing.id)) evictUserFromChannels(userId, [existing.id], { reason: "deleted" });
+  }
 
   void logForgeAction(context.forge.id, req.user!.id, "channel.delete", { type: "channel", id: existing.id, label: existing.name }, { type: existing.type });
   emitForgeEvent(context.forge.id, "forge:channels", { action: "deleted", channelId: existing.id });
@@ -1349,12 +1318,9 @@ forgeManagementRouter.patch("/:id/roles/:roleId", async (req, res) => {
   }
 
   let nextPermissions: ReturnType<typeof normalizePermissions> | undefined;
-  // Only losing manageChannels can hide private channels from this role's members (see canViewChannel).
-  let lostChannelAccess = false;
   if (parsed.data.permissions) {
     const current = normalizePermissions(existing.permissions);
     nextPermissions = { ...current, ...parsed.data.permissions } as ReturnType<typeof normalizePermissions>;
-    lostChannelAccess = current.manageChannels && !nextPermissions.manageChannels;
     for (const key of forgePermissionKeys) {
       if (nextPermissions[key] !== current[key] && !hasForgePermission(context.access, key)) {
         res.status(403).json({ error: `You cannot change ${key} because you do not hold it` });
@@ -1377,7 +1343,8 @@ forgeManagementRouter.patch("/:id/roles/:roleId", async (req, res) => {
   emitForgeEvent(context.forge.id, "forge:roles", { action: "updated", role });
   // Role changes can open or close private channels; let clients refetch their list.
   emitForgeEvent(context.forge.id, "forge:channels", { action: "refresh" });
-  if (lostChannelAccess) void evictLostViewersInForge(context.forge.id);
+  // Permissions decide who sees private channels (manageChannels, or manageForge which implies it).
+  if (nextPermissions) void recheckRoleHolders(context.forge.id, role.id);
   res.json({ role });
 });
 
@@ -1399,13 +1366,16 @@ forgeManagementRouter.delete("/:id/roles/:roleId", async (req, res) => {
     return;
   }
 
+  // Read who holds it first: deleting the role removes those links.
+  const holders = await roleHolderIds(existing.id);
   await prisma.role.delete({ where: { id: existing.id } });
 
   void logForgeAction(context.forge.id, req.user!.id, "role.delete", { type: "role", id: existing.id, label: existing.name });
   emitForgeEvent(context.forge.id, "forge:roles", { action: "deleted", roleId: existing.id });
   emitForgeEvent(context.forge.id, "forge:channels", { action: "refresh" });
   emitForgeEvent(context.forge.id, "forge:members", { action: "roles-changed" });
-  void evictLostViewersInForge(context.forge.id);
+  void removeLostChannelAccess(context.forge.id, { userIds: holders });
+  void removeLostStageModeration(context.forge.id, holders);
   res.json({ ok: true, roleId: existing.id });
 });
 
@@ -1508,12 +1478,10 @@ forgeManagementRouter.put("/:id/members/:userId/roles", async (req, res) => {
     const names = (ids: string[]) => ids.map((id) => roleById.get(id)?.name ?? id);
     void logForgeAction(context.forge.id, req.user!.id, "member.roles", { type: "member", id: target.userId, label: await usernameOf(target.userId) }, { added: names(toAdd), removed: names(toRemove) });
     emitUserEvent(target.userId, "forge:channels", { forgeId: context.forge.id, action: "refresh" });
+    // Losing a role can close private channels they're sitting in, or end their say over a stage.
     if (toRemove.length) {
-      // Losing a role can close private channels they're sitting in.
-      const privateChannels = await prisma.channel.findMany({ where: { forgeId: context.forge.id, isPrivate: true }, select: { id: true, forgeId: true, isPrivate: true, allowedRoleIds: true, allowedUserIds: true } });
-      const member = await loadMemberContext(target.userId, context.forge.id);
-      const lost = privateChannels.filter((channel) => !canViewChannel(member, channel)).map((channel) => channel.id);
-      evictUserFromChannels(target.userId, lost, { reason: "private" });
+      void removeLostChannelAccess(context.forge.id, { userIds: [target.userId] });
+      void removeLostStageModeration(context.forge.id, [target.userId]);
     }
   }
   emitForgeEvent(context.forge.id, "forge:members", { action: "roles-changed", userId: target.userId });

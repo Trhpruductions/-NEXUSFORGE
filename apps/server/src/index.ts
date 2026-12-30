@@ -14,14 +14,15 @@ import { createServer } from "node:http";
 import { env } from "./config/env.js";
 import { prisma } from "./lib/prisma.js";
 import { onVoiceRemoved, setIo } from "./lib/realtime.js";
+import { canAccessChannel, confirmVoiceJoin, joinChannelRoom } from "./lib/room-access.js";
+import { emitVoiceOccupancy, voiceOccupancyForMember } from "./lib/voice-visibility.js";
 import { createAccessLogger } from "./lib/access-log.js";
 import { createShutdown } from "./lib/shutdown.js";
 import { stopDailyPulse } from "./lib/daily-pulse.js";
 import { pushSubscriptionGuard } from "./middleware/push-subscription-guard.js";
 import { cspReportBodyParser, reportBodyParser } from "./middleware/anonymous-limit.js";
 import { allowedOriginList, LOCAL_ORIGIN_PATTERN } from "./lib/origins.js";
-import { isTimedOut, loadMemberContext, userCanViewChannel } from "./lib/channel-access.js";
-import { hasForgePermission } from "./lib/forge-permissions.js";
+import { canModerateStage, isTimedOut, loadMemberContext } from "./lib/channel-access.js";
 import { stageJoin, stageRaise, stageSetSpeaker, stageSnapshot, stageSync } from "./lib/stage.js";
 import { isAppToken, verifyAccessToken } from "./lib/jwt.js";
 import { isSessionActive } from "./lib/sessions.js";
@@ -65,7 +66,7 @@ import { adminAgeRouter } from "./routes/admin-age.routes.js";
 import { adminEmailRouter } from "./routes/admin-email.routes.js";
 import { emailRouter, emailWebhookHandler } from "./routes/email.routes.js";
 import { requireAge, requireAuth } from "./middleware/auth.js";
-import { joinVoice, leaveAllVoice, leaveVoice, voiceMembers, voiceOccupancyFor } from "./lib/voice-occupancy.js";
+import { joinVoice, leaveAllVoice, leaveVoice, voiceMembers } from "./lib/voice-occupancy.js";
 import { startEventReminders } from "./lib/event-reminders.js";
 import { ensureAchievementCatalog } from "./lib/achievements.js";
 import { ensureCosmeticCatalog } from "./lib/cosmetic-catalog.js";
@@ -321,29 +322,16 @@ async function forgeIdForChannel(channelId: string) {
 const LIVEKIT_CONFIGURED = Boolean(env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET && env.LIVEKIT_WS_URL);
 const MESH_VOICE_LIMIT = 10;
 
-/**
- * Can this user see the channel (member of its forge, and allowed in if it's private)?
- * Voice also requires a voice-type channel and no active timeout.
- */
-async function canAccessChannel(userId: string, channelId: unknown, options: { voice?: boolean } = {}) {
-  if (typeof channelId !== "string" || !channelId) return false;
-  const view = await userCanViewChannel(userId, channelId).catch(() => null);
-  if (!view?.ok || !view.channel) return false;
-  if (options.voice && view.channel.type !== "VOICE" && view.channel.type !== "STAGE") return false;
-  if (options.voice && isTimedOut(view.member)) return false;
-  return true;
-}
-
-/** Tell the whole forge how many people are in a voice channel now. */
+/** Tell everyone who can see a voice channel who is in it now. */
 async function broadcastVoiceOccupancy(channelId: string) {
   const forgeId = await forgeIdForChannel(channelId);
   if (!forgeId) return;
   const userIds = voiceMembers(channelId);
-  io.to(`forge:${forgeId}`).emit("voice:occupancy", { forgeId, channelId, userIds, count: userIds.length });
   if (stageChannels.has(channelId)) {
     stageSync(channelId, userIds);
     broadcastStage(channelId);
   }
+  await emitVoiceOccupancy(io, forgeId, channelId);
 }
 
 // Kicks, bans, leaving a forge and losing access to a channel take people out of voice on the server
@@ -364,13 +352,12 @@ function broadcastStage(channelId: string) {
 
 /** Current occupancy of every voice channel in a forge (seeds the sidebar). */
 app.get("/api/forges/:forgeId/voice-occupancy", requireAuth, async (req, res) => {
-  const membership = await prisma.forgeMember.findFirst({ where: { forgeId: req.params.forgeId, userId: req.user!.id }, select: { id: true } });
-  if (!membership) {
+  const channels = await voiceOccupancyForMember(req.user!.id, String(req.params.forgeId));
+  if (!channels) {
     res.status(403).json({ error: "Not a member of this forge" });
     return;
   }
-  const channels = await prisma.channel.findMany({ where: { forgeId: req.params.forgeId, type: { in: ["VOICE", "STAGE"] } }, select: { id: true } });
-  res.json({ channels: voiceOccupancyFor(channels.map((channel) => channel.id)) });
+  res.json({ channels });
 });
 
 async function setPresence(userId: string, connection: "ONLINE" | "OFFLINE") {
@@ -482,7 +469,7 @@ io.on("connection", (socket) => {
   // Rooms carry live messages, typing and voice signalling, so joining one needs the
   // same access as the REST routes: membership of the channel's forge (or the DM thread).
   socket.on("channel:join", async (channelId: string) => {
-    if (await canAccessChannel(socket.data.user.id, channelId)) socket.join(`channel:${channelId}`);
+    await joinChannelRoom(socket, socket.data.user.id, channelId);
   });
 
   socket.on("channel:leave", (channelId: string) => {
@@ -509,9 +496,10 @@ io.on("connection", (socket) => {
     if (joinedChannel?.type === "STAGE") {
       stageChannels.add(channelId);
       const member = await loadMemberContext(socket.data.user.id, joinedChannel.forgeId).catch(() => null);
-      const moderator = Boolean(member && (member.access.isOwner || hasForgePermission(member.access, "moderateChat") || hasForgePermission(member.access, "manageChannels")));
-      stageJoin(channelId, socket.data.user.id, moderator);
+      stageJoin(channelId, socket.data.user.id, canModerateStage(member));
     }
+    // Their access may have changed while they were joining.
+    if (!(await confirmVoiceJoin(socket.data.user.id, channelId))) return;
     void broadcastVoiceOccupancy(channelId);
     socket.to(`voice:${channelId}`).emit("voice:presence", {
       channelId,

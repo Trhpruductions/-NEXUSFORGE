@@ -66,7 +66,13 @@ export function VoiceEngine() {
     const handleForceLeave = (payload: { channelIds?: string[]; reason?: string }) => {
       if (!payload.channelIds?.includes(sessionChannelId)) return;
       const store = useVoiceStore.getState();
-      store.setError(payload.reason === "timeout" ? "You were timed out, so you've been disconnected from voice." : "You no longer have access to this voice channel.");
+      store.setError(
+        payload.reason === "timeout"
+          ? "You were timed out, so you've been disconnected from voice."
+          : payload.reason === "deleted"
+            ? "This voice channel was deleted, so you've been disconnected."
+            : "You no longer have access to this voice channel.",
+      );
       store.leave();
     };
     socket.on("voice:force-leave", handleForceLeave);

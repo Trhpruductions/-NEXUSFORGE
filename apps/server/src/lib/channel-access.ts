@@ -89,6 +89,11 @@ export async function privateChannelViewerIds(channel: ChannelLike): Promise<str
     .map((member) => member.userId);
 }
 
+/** Owners, chat moderators and channel managers run a stage. */
+export function canModerateStage(member: MemberContext | null) {
+  return Boolean(member && (member.access.isOwner || hasForgePermission(member.access, "moderateChat") || hasForgePermission(member.access, "manageChannels")));
+}
+
 /** Moderators skip slowmode, like Discord's "Manage Messages / Manage Channel". */
 export function bypassesSlowmode(member: MemberContext) {
   return member.access.isOwner || hasForgePermission(member.access, "moderateChat") || hasForgePermission(member.access, "manageChannels");
